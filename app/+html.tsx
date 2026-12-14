@@ -1,7 +1,7 @@
 import { ScrollViewStyleReset } from 'expo-router/html';
 import type { PropsWithChildren } from 'react';
 
-// Documento HTML raiz para la version web (Expo Router, salida estatica).
+// Documento HTML raíz para la versión web (Expo Router, salida estática).
 export default function Root({ children }: PropsWithChildren) {
   return (
     <html lang="es">

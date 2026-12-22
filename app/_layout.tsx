@@ -42,6 +42,10 @@ export default function RootLayout() {
               name="(driver-tabs)"
               options={{ headerShown: false }}
             />
+            <Stack.Screen
+              name="(restaurante-tabs)"
+              options={{ headerShown: false }}
+            />
           </Stack>
           <StatusBar style="auto" />
         </ThemeProvider>

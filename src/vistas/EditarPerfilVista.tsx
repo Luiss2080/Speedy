@@ -1,114 +1,110 @@
-import { FontAwesome5 } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
-import {
-  Alert,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import { API_URL } from "../../src/servicios/BaseDeDatos";
-import { authHeaders, useAuthStore } from "../../src/stores/useAuthStore";
+import { KeyboardAvoidingView, Platform, View } from "react-native";
+
+import { Aparece, Aviso, BotonDegradado, Campo, DialogoApp, Hoja, OpcionHoja, Pantalla } from "../componentes";
+import { actualizarPerfil } from "../servicios/BaseDeDatos";
+import { authHeaders, useAuthStore } from "../stores/useAuthStore";
+
+const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/** Errores del formulario de perfil (vacío si está bien). */
+export function validarPerfil(nombre: string, email: string): { nombre?: string; email?: string } {
+  const e: { nombre?: string; email?: string } = {};
+  if (nombre.trim().length < 2) e.nombre = "Escribe tu nombre (al menos 2 letras).";
+  if (!CORREO.test(email.trim())) e.email = "Escribe un correo válido, por ejemplo ana@correo.com.";
+  return e;
+}
 
 export default function EditarPerfilVista() {
   const router = useRouter();
-  const { user, login } = useAuthStore(); // Login used to update store
-
+  const { user, login } = useAuthStore();
   const [nombre, setNombre] = useState(user?.nombre || "");
   const [email, setEmail] = useState(user?.email || "");
-  const [password, setPassword] = useState("");
+  const [errores, setErrores] = useState<{ nombre?: string; email?: string }>({});
+  const [errorServidor, setErrorServidor] = useState<string | null>(null);
+  const [guardando, setGuardando] = useState(false);
+  const [listo, setListo] = useState(false);
 
-  const guardarCambios = async () => {
-    try {
-      await fetch(`${API_URL}/usuarios/${user?.id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json", ...authHeaders() },
-        body: JSON.stringify({
-          nombre,
-          email,
-          password: password || undefined,
-        }),
-      });
-      // Update local store
-      if (user) {
-        login({ ...user, nombre, email }, undefined);
-      }
-      Alert.alert("Éxito", "Perfil actualizado");
-      router.back();
-    } catch (e) {
-      Alert.alert("Error", "No se pudo actualizar");
+  const guardar = async () => {
+    const e = validarPerfil(nombre, email);
+    setErrores(e);
+    setErrorServidor(null);
+    if (e.nombre || e.email || !user) return;
+    setGuardando(true);
+    const r = await actualizarPerfil(user.id, { nombre: nombre.trim(), email: email.trim() }, authHeaders());
+    setGuardando(false);
+    if (!r.success) {
+      setErrorServidor(r.message || "No se pudo guardar el perfil.");
+      return;
     }
+    login({ ...user, nombre: nombre.trim(), email: email.trim() }, undefined);
+    setListo(true);
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()}>
-          <FontAwesome5 name="arrow-left" size={20} color="#333" />
-        </TouchableOpacity>
-        <Text style={styles.title}>Editar Perfil</Text>
-      </View>
-
-      <View style={styles.form}>
-        <Text style={styles.label}>Nombre Completo</Text>
-        <TextInput
-          style={styles.input}
-          value={nombre}
-          onChangeText={setNombre}
-        />
-
-        <Text style={styles.label}>Correo Electrónico</Text>
-        <TextInput
-          style={styles.input}
-          value={email}
-          onChangeText={setEmail}
-          keyboardType="email-address"
-        />
-
-        <Text style={styles.label}>Contraseña (Dejar vacío para mantener)</Text>
-        <TextInput
-          style={styles.input}
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          placeholder="******"
-        />
-
-        <TouchableOpacity style={styles.saveBtn} onPress={guardarCambios}>
-          <Text style={styles.saveBtnText}>Guardar</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <Stack.Screen options={{ headerShown: false }} />
+      <Pantalla
+        etiqueta="Tu cuenta"
+        titulo="Editar perfil"
+        subtitulo="Así te verán los repartidores"
+        avatar={{ inicial: nombre || "?", uri: user?.avatar }}
+        onAtras={() => router.back()}
+        alto={130}
+        pie={<BotonDegradado texto="Guardar cambios" icono="save-outline" onPress={guardar} cargando={guardando} />}
+      >
+        <Aparece>
+          <Hoja relleno={20}>
+            <Campo
+              etiqueta="Nombre"
+              icono="person-outline"
+              value={nombre}
+              onChangeText={(t) => {
+                setNombre(t);
+                if (errores.nombre) setErrores({ ...errores, nombre: undefined });
+              }}
+              autoCapitalize="words"
+              textContentType="name"
+              error={errores.nombre}
+            />
+            <Campo
+              etiqueta="Correo"
+              icono="mail-outline"
+              value={email}
+              onChangeText={(t) => {
+                setEmail(t);
+                if (errores.email) setErrores({ ...errores, email: undefined });
+              }}
+              autoCapitalize="none"
+              keyboardType="email-address"
+              textContentType="emailAddress"
+              error={errores.email}
+            />
+          </Hoja>
+        </Aparece>
+        <Aparece indice={1} style={{ marginTop: 16 }}>
+          <Hoja relleno={12}>
+            <OpcionHoja icono="key-outline" titulo="Cambiar contraseña" detalle="Pide la actual y una nueva" onPress={() => router.push("/perfil/clave" as any)} ultima />
+          </Hoja>
+        </Aparece>
+        {errorServidor ? (
+          <View style={{ marginTop: 16 }}>
+            <Aviso tipo="error" texto={errorServidor} />
+          </View>
+        ) : null}
+      </Pantalla>
+      <DialogoApp
+        visible={listo}
+        icono="checkmark-circle"
+        titulo="Perfil actualizado"
+        mensaje="Guardamos tu nombre y tu correo."
+        textoAceptar="Listo"
+        onAceptar={() => {
+          setListo(false);
+          router.back();
+        }}
+      />
+    </KeyboardAvoidingView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff" },
-  header: {
-    padding: 20,
-    paddingTop: 50,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 20,
-  },
-  title: { fontSize: 20, fontWeight: "bold" },
-  form: { padding: 20 },
-  label: { marginBottom: 5, color: "#666", fontWeight: "600" },
-  input: {
-    borderWidth: 1,
-    borderColor: "#ddd",
-    padding: 12,
-    borderRadius: 8,
-    marginBottom: 20,
-    fontSize: 16,
-  },
-  saveBtn: {
-    backgroundColor: "#C21833",
-    padding: 15,
-    borderRadius: 8,
-    alignItems: "center",
-  },
-  saveBtnText: { color: "#fff", fontWeight: "bold", fontSize: 16 },
-});

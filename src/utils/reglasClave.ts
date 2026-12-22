@@ -26,3 +26,19 @@ export function validarCambioClave(actual: string, nueva: string, confirmar: str
   else if (confirmar !== nueva) e.confirmar = "Las contraseñas no coinciden.";
   return e;
 }
+
+export type ErroresRegistro = { nombre?: string; email?: string; clave?: string; confirmar?: string };
+
+const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/** Errores por campo del registro: las mismas reglas que POST /api/registro. */
+export function validarRegistro(nombre: string, email: string, clave: string, confirmar: string): ErroresRegistro {
+  const e: ErroresRegistro = {};
+  if (nombre.trim().length < 2) e.nombre = "Escribe tu nombre.";
+  if (!CORREO.test(email.trim())) e.email = "Escribe un correo válido, por ejemplo ana@correo.com.";
+  const falla = reglasClave(clave, "").slice(0, 3).find((r) => !r.cumple);
+  if (!clave) e.clave = "Escribe una contraseña.";
+  else if (falla) e.clave = `Falta: ${falla.texto.toLowerCase()}.`;
+  if (confirmar !== clave) e.confirmar = "Las contraseñas no coinciden.";
+  return e;
+}

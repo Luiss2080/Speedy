@@ -1,375 +1,219 @@
-import { FontAwesome5, Fontisto } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
-import React, { useEffect, useRef, useState } from "react";
-import {
-  ActivityIndicator,
-  Animated,
-  Easing,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import { loginUsuario } from "../servicios/BaseDeDatos";
-import { useAuthStore } from "../stores/useAuthStore";
-import { colores } from "../tema/tokens";
+import { useEffect, useRef, useState } from "react";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, type TextInput } from "react-native";
 
-// Color de marca: viene del tema central.
-const APP_COLOR = colores.carmesiOscuro;
+import { Aparece, Aviso, BotonDegradado, Campo, DialogoApp, Hoja } from "../componentes";
+import { CabeceraLogin } from "../componentes/login/CabeceraLogin";
+import { PieLogin } from "../componentes/login/PieLogin";
+import { loginUsuario } from "../servicios/BaseDeDatos";
+import { guardarUsuarioRecordado, leerUsuarioRecordado } from "../servicios/usuarioRecordado";
+import { useAuthStore } from "../stores/useAuthStore";
+import { colores, radios } from "../tema/tokens";
+
+type Errores = { usuario?: string; clave?: string };
+
+/** Valida el formulario de login. Devuelve los errores por campo (vacío si está bien). */
+export function validarLogin(usuario: string, clave: string): Errores {
+  const e: Errores = {};
+  if (!usuario.trim()) e.usuario = "Escribe tu usuario o correo.";
+  if (!clave) e.clave = "Escribe tu contraseña.";
+  else if (clave.length < 4) e.clave = "La contraseña tiene al menos 4 caracteres.";
+  return e;
+}
+
+const vibrar = (tipo: "ok" | "error") => {
+  if (Platform.OS === "web") return;
+  if (tipo === "ok") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+  else Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
+};
 
 export default function LoginVista() {
   const router = useRouter();
   const { login } = useAuthStore();
+  const refClave = useRef<TextInput>(null);
 
   const [usuario, setUsuario] = useState("");
-  const [password, setPassword] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [secureTextEntry, setSecureTextEntry] = useState(true);
-
-  // Animation Values
-  const fadeAnim = useRef(new Animated.Value(0)).current;
-  const slideAnim = useRef(new Animated.Value(50)).current;
+  const [clave, setClave] = useState("");
+  const [recordar, setRecordar] = useState(false);
+  const [errores, setErrores] = useState<Errores>({});
+  const [errorServidor, setErrorServidor] = useState<string | null>(null);
+  const [cargando, setCargando] = useState(false);
+  const [dialogo, setDialogo] = useState<{ titulo: string; mensaje: string } | null>(null);
 
   useEffect(() => {
-    Animated.parallel([
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 800,
-        useNativeDriver: true,
-      }),
-      Animated.timing(slideAnim, {
-        toValue: 0,
-        duration: 600,
-        easing: Easing.out(Easing.exp),
-        useNativeDriver: true,
-      }),
-    ]).start();
+    leerUsuarioRecordado().then((u) => {
+      if (u) {
+        setUsuario(u);
+        setRecordar(true);
+      }
+    });
   }, []);
 
-  const handleLogin = async () => {
-    if (usuario.length === 0 || password.length === 0) {
-      alert("Por favor completa todos los campos.");
+  const entrar = async () => {
+    const e = validarLogin(usuario, clave);
+    setErrores(e);
+    setErrorServidor(null);
+    if (e.usuario || e.clave) {
+      vibrar("error");
       return;
     }
+    setCargando(true);
+    vibrar("ok");
+    const res = await loginUsuario(usuario.trim(), clave);
+    setCargando(false);
 
-    setIsLoading(true);
-    if (Platform.OS !== "web") {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (!res?.success) {
+      vibrar("error");
+      setErrorServidor(res?.message || "Usuario o contraseña incorrectos.");
+      return;
     }
-
-    const res = await loginUsuario(usuario, password);
-    setIsLoading(false);
-
-    if (res.success) {
-      login(res.user, res.repartidor, res.token);
-      if (res.user.rol === "repartidor") {
-        router.replace("/(driver-tabs)/" as any);
-      } else {
-        router.replace("/(client-tabs)/inicio" as any);
-      }
-    } else {
-      if (Platform.OS !== "web") {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      }
-      alert(res.message || "Credenciales incorrectas");
-    }
+    await guardarUsuarioRecordado(recordar ? usuario.trim() : null);
+    login(res.user, res.repartidor, res.token);
+    router.replace((res.user.rol === "repartidor" ? "/(driver-tabs)/" : "/(client-tabs)/inicio") as any);
   };
 
   return (
-    <View style={styles.container}>
-      {/* Top Section - Animated Brand */}
-      <View style={styles.topSection}>
-        <Animated.View
-          style={[
-            styles.logoContainer,
-            { opacity: fadeAnim, transform: [{ translateY: slideAnim }] },
-          ]}
-        >
-          <View style={styles.iconCircle}>
-            <FontAwesome5 name="shipping-fast" size={50} color={APP_COLOR} />
-          </View>
-          <Text style={styles.brandTitle}>Speedy</Text>
-          <Text style={styles.brandSlogan}>Tu delivery, al instante</Text>
-        </Animated.View>
-      </View>
+    <KeyboardAvoidingView style={estilos.raiz} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }} bounces={false}>
+        <CabeceraLogin eslogan="Tu delivery, al instante" />
 
-      {/* Bottom Section - White Sheet */}
-      <View style={styles.bottomSheet}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
-          style={{ flex: 1 }}
-        >
-          <ScrollView
-            contentContainerStyle={styles.scrollContent}
-            showsVerticalScrollIndicator={false}
-          >
-            <View style={styles.welcomeContainer}>
-              <Text style={styles.welcomeTitle}>Bienvenido Nuevamente</Text>
-              <Text style={styles.welcomeSubtitle}>
-                Accede a tu cuenta para continuar
-              </Text>
-            </View>
-
-            <View style={styles.form}>
-              {/* Username Input */}
-              <View style={styles.inputContainer}>
-                <FontAwesome5
-                  name="user"
-                  size={18}
-                  color={colores.gris}
-                  style={styles.inputIcon}
-                />
-                <TextInput
-                  style={styles.input}
-                  placeholder="Nombre de usuario o correo"
-                  placeholderTextColor={colores.grisClaro}
-                  value={usuario}
-                  onChangeText={setUsuario}
-                  autoCapitalize="none"
-                />
-              </View>
-
-              {/* Password Input */}
-              <View style={styles.inputContainer}>
-                <FontAwesome5
-                  name="lock"
-                  size={18}
-                  color={colores.gris}
-                  style={styles.inputIcon}
-                />
-                <TextInput
-                  style={styles.input}
-                  placeholder="Contraseña"
-                  placeholderTextColor={colores.grisClaro}
-                  secureTextEntry={secureTextEntry}
-                  value={password}
-                  onChangeText={setPassword}
-                />
-                <TouchableOpacity
-                  onPress={() => setSecureTextEntry(!secureTextEntry)}
-                >
-                  <FontAwesome5
-                    name={secureTextEntry ? "eye-slash" : "eye"}
-                    size={18}
-                    color={colores.grisClaro}
-                  />
-                </TouchableOpacity>
-              </View>
-
-              {/* Login Button */}
-              <TouchableOpacity
-                style={styles.loginButton}
-                onPress={handleLogin}
-                activeOpacity={0.8}
-                disabled={isLoading}
-              >
-                {isLoading ? (
-                  <ActivityIndicator color="#fff" />
-                ) : (
-                  <Text style={styles.loginButtonText}>INGRESAR</Text>
-                )}
-              </TouchableOpacity>
-
-              <TouchableOpacity style={{ alignSelf: "center", marginTop: 10 }}>
-                <Text style={{ color: colores.gris, fontWeight: "bold" }}>
-                  ¿Olvidaste tu contraseña?
+        <Aparece indice={1} style={estilos.contenido}>
+          <Hoja relleno={22}>
+            <View style={estilos.tituloFila}>
+              <View style={estilos.barra} />
+              <View>
+                <Text style={estilos.titulo} accessibilityRole="header">
+                  Iniciar sesión
                 </Text>
-              </TouchableOpacity>
-
-              {/* Divider */}
-              <View style={styles.dividerContainer}>
-                <View style={styles.line} />
-                <Text style={styles.dividerText}>O continúa con</Text>
-                <View style={styles.line} />
-              </View>
-
-              {/* Social Login */}
-              <View style={styles.socialContainer}>
-                <TouchableOpacity style={styles.socialBtn}>
-                  <Fontisto name="google" size={22} color="#DB4437" />
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.socialBtn}>
-                  <FontAwesome5 name="facebook" size={24} color="#4267B2" />
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.socialBtn}>
-                  <FontAwesome5 name="apple" size={24} color="#000" />
-                </TouchableOpacity>
-              </View>
-
-              {/* Footer Info */}
-              <View style={styles.footer}>
-                <Text style={styles.footerText}>¿No tienes cuenta?</Text>
-                <TouchableOpacity>
-                  <Text style={styles.signupText}>Regístrate</Text>
-                </TouchableOpacity>
+                <Text style={estilos.subtitulo}>Entra para pedir o repartir</Text>
               </View>
             </View>
-          </ScrollView>
-        </KeyboardAvoidingView>
-      </View>
-    </View>
+
+            <Campo
+              etiqueta="Usuario o correo"
+              icono="person-outline"
+              value={usuario}
+              onChangeText={(t) => {
+                setUsuario(t);
+                if (errores.usuario) setErrores({ ...errores, usuario: undefined });
+              }}
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType="email-address"
+              textContentType="username"
+              returnKeyType="next"
+              onSubmitEditing={() => refClave.current?.focus()}
+              error={errores.usuario}
+            />
+            <Campo
+              ref={refClave}
+              etiqueta="Contraseña"
+              icono="lock-closed-outline"
+              clave
+              value={clave}
+              onChangeText={(t) => {
+                setClave(t);
+                if (errores.clave) setErrores({ ...errores, clave: undefined });
+              }}
+              textContentType="password"
+              returnKeyType="go"
+              onSubmitEditing={entrar}
+              error={errores.clave}
+            />
+
+            <View style={estilos.opciones}>
+              <Pressable
+                style={estilos.recordar}
+                onPress={() => setRecordar((r) => !r)}
+                hitSlop={8}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: recordar }}
+                accessibilityLabel="Recordarme"
+              >
+                <View style={[estilos.casilla, recordar && estilos.casillaMarcada]}>
+                  {recordar ? <Ionicons name="checkmark" size={15} color={colores.blanco} /> : null}
+                </View>
+                <Text style={estilos.textoOpcion}>Recordarme</Text>
+              </Pressable>
+              <Pressable
+                hitSlop={8}
+                accessibilityRole="link"
+                onPress={() =>
+                  setDialogo({
+                    titulo: "Recuperar acceso",
+                    mensaje:
+                      "La recuperación por correo todavía no está disponible. Pide al administrador que restablezca tu contraseña y luego cámbiala desde tu perfil.",
+                  })
+                }
+              >
+                <Text style={estilos.enlace}>¿Olvidaste tu contraseña?</Text>
+              </Pressable>
+            </View>
+
+            {errorServidor ? (
+              <View style={{ marginBottom: 14 }}>
+                <Aviso tipo="error" texto={errorServidor} />
+              </View>
+            ) : null}
+
+            <BotonDegradado texto="Entrar" icono="log-in-outline" onPress={entrar} cargando={cargando} />
+
+            <View style={estilos.registro}>
+              <Text style={estilos.textoOpcion}>¿No tienes cuenta?</Text>
+              <Pressable
+                hitSlop={8}
+                accessibilityRole="link"
+                onPress={() =>
+                  setDialogo({
+                    titulo: "Crear cuenta",
+                    mensaje: "El registro desde la app llega pronto. Por ahora las cuentas las crea el administrador.",
+                  })
+                }
+              >
+                <Text style={estilos.enlace}> Regístrate</Text>
+              </Pressable>
+            </View>
+          </Hoja>
+        </Aparece>
+
+        <View style={{ flex: 1 }} />
+        <PieLogin texto="Pide fácil, recibe rápido con" />
+      </ScrollView>
+
+      <DialogoApp
+        visible={!!dialogo}
+        titulo={dialogo?.titulo ?? ""}
+        mensaje={dialogo?.mensaje ?? ""}
+        icono="help-circle"
+        textoAceptar="Entendido"
+        onAceptar={() => setDialogo(null)}
+      />
+    </KeyboardAvoidingView>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: APP_COLOR,
-  },
-  topSection: {
-    flex: 1,
+const estilos = StyleSheet.create({
+  raiz: { flex: 1, backgroundColor: colores.fondo },
+  contenido: { paddingHorizontal: 20, marginTop: -36 },
+  tituloFila: { flexDirection: "row", alignItems: "center", marginBottom: 20 },
+  barra: { width: 5, height: 40, borderRadius: 3, backgroundColor: colores.carmesi, marginRight: 12 },
+  titulo: { fontSize: 22, fontWeight: "800", color: colores.tinta },
+  subtitulo: { fontSize: 14, color: colores.gris, marginTop: 2 },
+  opciones: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18, marginTop: 2 },
+  recordar: { flexDirection: "row", alignItems: "center", gap: 8 },
+  casilla: {
+    width: 22,
+    height: 22,
+    borderRadius: 7,
+    borderWidth: 1.5,
+    borderColor: colores.grisClaro,
+    alignItems: "center",
     justifyContent: "center",
-    alignItems: "center",
-    paddingBottom: 20,
   },
-  logoContainer: {
-    alignItems: "center",
-  },
-  iconCircle: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    backgroundColor: "#fff",
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 15,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 8,
-  },
-  brandTitle: {
-    fontSize: 42,
-    fontWeight: "bold",
-    color: "#fff",
-    letterSpacing: 1,
-    textShadowColor: "rgba(0,0,0,0.1)",
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 2,
-  },
-  brandSlogan: {
-    fontSize: 16,
-    color: "rgba(255,255,255,0.9)",
-    marginTop: 5,
-    letterSpacing: 0.5,
-  },
-  bottomSheet: {
-    flex: 1.8,
-    backgroundColor: "#fff",
-    borderTopLeftRadius: 35,
-    borderTopRightRadius: 35,
-    paddingHorizontal: 30,
-    paddingTop: 40,
-    overflow: "hidden",
-  },
-  scrollContent: {
-    paddingBottom: 30,
-  },
-  welcomeContainer: {
-    marginBottom: 25,
-  },
-  welcomeTitle: {
-    fontSize: 26,
-    fontWeight: "bold",
-    color: colores.tintaFuerte,
-    marginBottom: 8,
-  },
-  welcomeSubtitle: {
-    fontSize: 15,
-    color: colores.gris,
-  },
-  form: {
-    gap: 15,
-  },
-  inputContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: colores.campo,
-    borderRadius: 16,
-    paddingHorizontal: 20,
-    height: 60,
-    borderWidth: 1,
-    borderColor: colores.linea,
-  },
-  inputIcon: {
-    marginRight: 15,
-  },
-  input: {
-    flex: 1,
-    height: "100%",
-    fontSize: 16,
-    color: colores.tinta,
-    fontWeight: "500",
-  },
-  loginButton: {
-    backgroundColor: colores.tinta, // Dark charcoal/black for modernization
-    height: 60,
-    borderRadius: 16,
-    justifyContent: "center",
-    alignItems: "center",
-    marginTop: 10,
-    shadowColor: colores.tinta,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 10,
-    elevation: 6,
-  },
-  loginButtonText: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "bold",
-    letterSpacing: 1.5,
-  },
-  dividerContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginVertical: 20,
-  },
-  line: {
-    flex: 1,
-    height: 1,
-    backgroundColor: colores.linea,
-  },
-  dividerText: {
-    marginHorizontal: 15,
-    color: colores.grisClaro,
-    fontSize: 12,
-  },
-  socialContainer: {
-    flexDirection: "row",
-    justifyContent: "center", // Center aligned per common patterns
-    gap: 20,
-    marginBottom: 20,
-  },
-  socialBtn: {
-    width: 55,
-    height: 55,
-    borderRadius: 15,
-    borderWidth: 1,
-    borderColor: colores.linea,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "#fff",
-  },
-  footer: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 5,
-  },
-  footerText: {
-    color: colores.gris,
-    fontSize: 14,
-  },
-  signupText: {
-    color: APP_COLOR,
-    fontWeight: "bold",
-    fontSize: 14,
-  },
+  casillaMarcada: { backgroundColor: colores.carmesi, borderColor: colores.carmesi },
+  textoOpcion: { color: colores.gris, fontSize: 14 },
+  enlace: { color: colores.carmesiOscuro, fontWeight: "700", fontSize: 14 },
+  registro: { flexDirection: "row", justifyContent: "center", marginTop: 18, borderRadius: radios.pildora },
 });

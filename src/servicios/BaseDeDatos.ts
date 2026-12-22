@@ -256,3 +256,23 @@ export const cargarInicio = async (): Promise<{ categorias: any[]; restaurantes:
   if (!rc.ok || !rr.ok) throw new Error("El servidor respondió con error");
   return { categorias: await rc.json(), restaurantes: await rr.json() };
 };
+
+/** Guarda nombre y correo del usuario (PUT /usuarios/:id con el token). */
+export const actualizarPerfil = async (
+  usuarioId: number,
+  datos: { nombre: string; email: string },
+  headers: Record<string, string>,
+): Promise<{ success: boolean; message?: string }> => {
+  try {
+    const response = await fetchWithTimeout(
+      `${API_URL}/usuarios/${usuarioId}`,
+      { method: "PUT", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(datos) },
+      8000,
+    );
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) return { success: false, message: data.message || data.error || "No se pudo guardar el perfil." };
+    return { success: true };
+  } catch {
+    return { success: false, message: "No se pudo conectar al servidor." };
+  }
+};

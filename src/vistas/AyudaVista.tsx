@@ -1,99 +1,79 @@
-import { FontAwesome5 } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
-import { useRouter } from "expo-router";
-import {
-  Linking,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import { AyudaEstilos } from "../estilos/AyudaEstilos";
+import { Ionicons } from "@expo/vector-icons";
+import { Stack, useRouter } from "expo-router";
+import { useState } from "react";
+import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 
-const FAQ = [
-  { PREGUNTA: "¿Cómo rastreo mi pedido?", ID: 1 },
-  { PREGUNTA: "¿Puedo cancelar mi orden?", ID: 2 },
-  { PREGUNTA: "Métodos de reembolso", ID: 3 },
+import { Aparece, Hoja, OpcionHoja, Pantalla, TituloSeccion } from "../componentes";
+import { colores } from "../tema/tokens";
+
+const PREGUNTAS = [
+  {
+    p: "¿Cómo sigo mi pedido?",
+    r: "Entra a Pedidos y toca el pedido en curso. Verás en el mapa dónde está el repartidor y cuánto falta.",
+  },
+  {
+    p: "¿Puedo cancelar un pedido?",
+    r: "Sí, mientras el restaurante no lo haya aceptado. Después, escríbenos y lo revisamos contigo.",
+  },
+  {
+    p: "¿Cómo me devuelven el dinero?",
+    r: "Si pagaste con tarjeta, el reembolso vuelve a la misma tarjeta en 3 a 7 días hábiles. En efectivo no se cobra hasta la entrega.",
+  },
+  {
+    p: "Me llegó algo mal o incompleto",
+    r: "Escríbenos desde aquí con el número de pedido y una foto. Te respondemos el mismo día.",
+  },
 ];
 
 export default function AyudaVista() {
   const router = useRouter();
+  const [abierta, setAbierta] = useState<number | null>(0);
 
   return (
-    <View style={AyudaEstilos.contenedor}>
-      <LinearGradient
-        colors={["#C21833", "#9f1239"]}
-        style={AyudaEstilos.encabezado}
-      >
-        <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <TouchableOpacity
-            onPress={() => router.back()}
-            style={{ marginRight: 15 }}
-          >
-            <FontAwesome5 name="arrow-left" size={20} color="#fff" />
-          </TouchableOpacity>
-          <View>
-            <Text style={AyudaEstilos.tituloEncabezado}>Centro de Ayuda</Text>
-            <Text style={AyudaEstilos.subtituloEncabezado}>
-              Estamos aquí para ayudarte 24/7
-            </Text>
-          </View>
-        </View>
-      </LinearGradient>
+    <>
+      <Stack.Screen options={{ headerShown: false }} />
+      <Pantalla etiqueta="Soporte" titulo="Centro de ayuda" subtitulo="Estamos para ayudarte" onAtras={() => router.back()} alto={120}>
+        <TituloSeccion titulo="Preguntas frecuentes" />
+        <Aparece>
+          <Hoja relleno={6}>
+            {PREGUNTAS.map((q, i) => {
+              const abierto = abierta === i;
+              return (
+                <View key={q.p} style={[estilos.pregunta, i < PREGUNTAS.length - 1 && estilos.linea]}>
+                  <Pressable
+                    onPress={() => setAbierta(abierto ? null : i)}
+                    style={estilos.preguntaFila}
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded: abierto }}
+                    accessibilityLabel={q.p}
+                  >
+                    <Text style={estilos.preguntaTexto}>{q.p}</Text>
+                    <Ionicons name={abierto ? "chevron-up" : "chevron-down"} size={18} color={colores.gris} />
+                  </Pressable>
+                  {abierto ? <Text style={estilos.respuesta}>{q.r}</Text> : null}
+                </View>
+              );
+            })}
+          </Hoja>
+        </Aparece>
 
-      <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
-        <View style={AyudaEstilos.seccion}>
-          <Text style={AyudaEstilos.tituloSeccion}>Preguntas Frecuentes</Text>
-          {FAQ.map((faq) => (
-            <TouchableOpacity key={faq.ID} style={AyudaEstilos.itemPregunta}>
-              <Text style={AyudaEstilos.textoPregunta}>{faq.PREGUNTA}</Text>
-              <FontAwesome5 name="chevron-right" size={14} color="#ccc" />
-            </TouchableOpacity>
-          ))}
-        </View>
-
-        <Text style={AyudaEstilos.tituloSeccion}>Contáctanos</Text>
-
-        <TouchableOpacity
-          style={AyudaEstilos.botonContacto}
-          onPress={() => Linking.openURL("tel:123456789")}
-        >
-          <View
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: 20,
-              backgroundColor: "#ffe4e6",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <FontAwesome5 name="phone-alt" size={18} color="#C21833" />
-          </View>
-          <Text style={AyudaEstilos.textoContacto}>Llámanos</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={AyudaEstilos.botonContacto}
-          onPress={() => Linking.openURL("mailto:soporte@delivery.com")}
-        >
-          <View
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: 20,
-              backgroundColor: "#e0f2fe",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <FontAwesome5 name="envelope" size={18} color="#0284c7" />
-          </View>
-          <Text style={[AyudaEstilos.textoContacto, { color: "#0284c7" }]}>
-            Envíanos un Email
-          </Text>
-        </TouchableOpacity>
-      </ScrollView>
-    </View>
+        <TituloSeccion titulo="Contáctanos" />
+        <Aparece indice={1}>
+          <Hoja relleno={12}>
+            <OpcionHoja icono="call-outline" titulo="Llámanos" detalle="De 8:00 a 23:00, todos los días" onPress={() => Linking.openURL("tel:+59170000000")} />
+            <OpcionHoja icono="logo-whatsapp" titulo="WhatsApp" detalle="Respuesta en minutos" onPress={() => Linking.openURL("https://wa.me/59170000000")} />
+            <OpcionHoja icono="mail-outline" titulo="Correo" detalle="soporte@speedy.app" onPress={() => Linking.openURL("mailto:soporte@speedy.app")} ultima />
+          </Hoja>
+        </Aparece>
+      </Pantalla>
+    </>
   );
 }
+
+const estilos = StyleSheet.create({
+  pregunta: { paddingHorizontal: 12, paddingVertical: 4 },
+  linea: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colores.linea },
+  preguntaFila: { flexDirection: "row", alignItems: "center", minHeight: 52, gap: 10 },
+  preguntaTexto: { flex: 1, fontSize: 15.5, fontWeight: "700", color: colores.tinta },
+  respuesta: { fontSize: 14, color: colores.gris, lineHeight: 20, paddingBottom: 12 },
+});

@@ -1,370 +1,151 @@
-import { FontAwesome5 } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import React, { useEffect, useState } from "react";
-import {
-  ActivityIndicator,
-  FlatList,
-  Image,
-  RefreshControl,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { getPedidosUsuario } from "../../servicios/BaseDeDatos";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+
+import { Aparece, Aviso, BotonDegradado, Cargando, ChipEstado, EstadoVacio, Hoja, MarcadorImagen, Pantalla } from "../../componentes";
+import { API_URL } from "../../servicios/BaseDeDatos";
 import { useAuthStore } from "../../stores/useAuthStore";
+import { imagenes } from "../../tema/imagenes";
+import { colores, formatoMonto, radios } from "../../tema/tokens";
+import { pedidoActivo } from "../../utils/estadosPedido";
+
+type Filtro = "todos" | "activos" | "pasados";
+const FILTROS: { id: Filtro; texto: string }[] = [
+  { id: "todos", texto: "Todos" },
+  { id: "activos", texto: "En curso" },
+  { id: "pasados", texto: "Anteriores" },
+];
 
 export default function HistorialPedidosVista() {
   const router = useRouter();
   const { user } = useAuthStore();
   const [pedidos, setPedidos] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
+  const [estado, setEstado] = useState<"cargando" | "listo" | "error">("cargando");
+  const [filtro, setFiltro] = useState<Filtro>("todos");
+  const [recargando, setRecargando] = useState(false);
 
-  useEffect(() => {
-    console.log("Current User in View:", JSON.stringify(user));
-    if (user) {
-      loadPedidos();
-    } else {
-      // Fallback for demo if no user logged in
-      console.log("No user logged in, forcing load for ID 1 (Demo)");
-      // We temporarily force ID 1 to ensure UI shows something if auth is broken
-      loadPedidos(1);
+  const cargar = useCallback(async () => {
+    if (!user) return;
+    try {
+      const res = await fetch(`${API_URL}/pedidos?usuario_id=${user.id}`);
+      if (!res.ok) throw new Error(String(res.status));
+      const data = await res.json();
+      const lista = Array.isArray(data) ? data : [];
+      lista.sort((a, b) => new Date(b.fecha_creacion).getTime() - new Date(a.fecha_creacion).getTime());
+      setPedidos(lista);
+      setEstado("listo");
+    } catch {
+      setEstado("error");
     }
   }, [user]);
 
-  const loadPedidos = async (forceId?: number) => {
-    setLoading(true);
-    try {
-      const targetId = forceId || user?.id || 1;
-      console.log(`Fetching orders for user: ${targetId}`);
-      const data = await getPedidosUsuario(targetId);
-      console.log(`Fetched ${data.length} orders`);
+  useEffect(() => {
+    cargar();
+  }, [cargar]);
 
-      // Sort by date desc
-      data.sort(
-        (a: any, b: any) =>
-          new Date(b.fecha_creacion).getTime() -
-          new Date(a.fecha_creacion).getTime(),
-      );
-      setPedidos(data);
-    } catch (error) {
-      console.error("Error loading orders:", error);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  };
-
-  const onRefresh = () => {
-    setRefreshing(true);
-    loadPedidos();
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status?.toLowerCase()) {
-      case "entregado":
-      case "completado":
-        return {
-          bg: "#DCFCE7",
-          text: "#166534",
-          icon: "check-circle",
-          iconColor: "#166534",
-        };
-      case "cancelado":
-        return {
-          bg: "#FEE2E2",
-          text: "#991B1B",
-          icon: "times-circle",
-          iconColor: "#991B1B",
-        };
-      case "preparando":
-      case "en_camino":
-        return {
-          bg: "#FEF9C3",
-          text: "#854D0E",
-          icon: "clock",
-          iconColor: "#854D0E",
-        };
-      default:
-        return {
-          bg: "#F3F4F6",
-          text: "#374151",
-          icon: "info-circle",
-          iconColor: "#374151",
-        };
-    }
-  };
-
-  const getValidImageSource = (image: string | null | undefined) => {
-    if (!image) return { uri: "https://via.placeholder.com/150" };
-    if (image.startsWith("http")) return { uri: image };
-    // Robust fallback for partial IDs or random strings
-    // Use a simple hash to generate a consistent index
-    let hash = 0;
-    for (let i = 0; i < image.length; i++) {
-      hash = (hash << 5) - hash + image.charCodeAt(i);
-      hash |= 0;
-    }
-    const seed = Math.abs(hash);
-    return { uri: `https://picsum.photos/seed/${seed}/200` };
-  };
-
-  const renderItem = ({ item }: { item: any }) => {
-    const statusStyle = getStatusColor(item.estado);
-    const date = new Date(item.fecha_creacion);
-
-    return (
-      <TouchableOpacity
-        style={styles.card}
-        activeOpacity={0.9}
-        onPress={() =>
-          router.push({
-            pathname: "/(client-tabs)/inicio",
-            params: { openOrder: item.id },
-          } as any)
-        }
-      >
-        <View style={styles.cardHeader}>
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <Image
-              source={getValidImageSource(item.imagen_restaurante)}
-              style={styles.logo}
-              resizeMode="cover"
-            />
-            <View style={{ marginLeft: 12 }}>
-              <Text style={styles.restName} numberOfLines={1}>
-                {item.nombre_restaurante || "Restaurante"}
-              </Text>
-              <Text style={styles.dateText}>
-                {date.toLocaleDateString()} •{" "}
-                {date.toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
-              </Text>
-            </View>
-          </View>
-          <View
-            style={[styles.statusBadge, { backgroundColor: statusStyle.bg }]}
-          >
-            <FontAwesome5
-              name={statusStyle.icon}
-              size={10}
-              color={statusStyle.iconColor}
-              style={{ marginRight: 4 }}
-            />
-            <Text style={[styles.statusText, { color: statusStyle.text }]}>
-              {item.estado ? item.estado.toUpperCase() : "PENDIENTE"}
-            </Text>
-          </View>
-        </View>
-
-        <View style={styles.divider} />
-
-        <View style={styles.cardContent}>
-          <View style={styles.orderInfo}>
-            <Text style={styles.orderLabel}>
-              Pedido #{item.codigo_seguimiento || item.id}
-            </Text>
-            <Text style={styles.itemCount}>Ver detalles {">"}</Text>
-          </View>
-          <View style={styles.totalContainer}>
-            <Text style={styles.totalLabel}>Total</Text>
-            <Text style={styles.totalValue}>
-              ${parseFloat(item.total_final || item.total).toFixed(2)}
-            </Text>
-          </View>
-        </View>
-
-        {(item.estado === "entregado" || item.estado === "cancelado") && (
-          <View style={styles.actionsFooter}>
-            <TouchableOpacity style={styles.actionBtn}>
-              <Text style={styles.actionBtnText}>Ayuda</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.actionBtn, styles.primaryBtn]}>
-              <Text style={[styles.actionBtnText, styles.primaryBtnText]}>
-                Reordenar
-              </Text>
-            </TouchableOpacity>
-          </View>
-        )}
-      </TouchableOpacity>
-    );
-  };
+  const visibles = useMemo(
+    () => pedidos.filter((p) => filtro === "todos" || (filtro === "activos") === pedidoActivo(p.estado)),
+    [pedidos, filtro],
+  );
+  const enCurso = pedidos.filter((p) => pedidoActivo(p.estado)).length;
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Mis Pedidos</Text>
-        <TouchableOpacity style={styles.filterBtn}>
-          <FontAwesome5 name="sliders-h" size={16} color="#1E293B" />
-        </TouchableOpacity>
-      </View>
+    <Pantalla
+      etiqueta="Historial"
+      titulo="Mis pedidos"
+      subtitulo={enCurso ? `${enCurso} en curso` : "Tus pedidos de siempre"}
+      imagen={imagenes.cabeceraInicio}
+      alto={130}
+      recargando={recargando}
+      onRecargar={async () => {
+        setRecargando(true);
+        await cargar();
+        setRecargando(false);
+      }}
+    >
+      <Aparece style={estilos.chips}>
+        {FILTROS.map((f) => {
+          const activo = f.id === filtro;
+          return (
+            <Pressable
+              key={f.id}
+              onPress={() => setFiltro(f.id)}
+              style={[estilos.chip, activo && estilos.chipActivo]}
+              accessibilityRole="button"
+              accessibilityState={{ selected: activo }}
+            >
+              <Text style={[estilos.chipTexto, activo && { color: colores.blanco }]}>{f.texto}</Text>
+            </Pressable>
+          );
+        })}
+      </Aparece>
 
-      {loading ? (
-        <View style={styles.centerContainer}>
-          <ActivityIndicator size="large" color="#EA052C" />
-        </View>
-      ) : (
-        <FlatList
-          data={pedidos}
-          keyExtractor={(item) => item.id.toString()}
-          renderItem={renderItem}
-          contentContainerStyle={styles.list}
-          showsVerticalScrollIndicator={false}
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={onRefresh}
-              colors={["#EA052C"]}
-            />
-          }
-          ListEmptyComponent={
-            <View style={styles.centerContainer}>
-              <FontAwesome5 name="receipt" size={48} color="#CBD5E1" />
-              <Text style={styles.emptyText}>No tienes pedidos recientes.</Text>
-              <Text style={styles.emptySubtext}>¡Pide algo delicioso hoy!</Text>
-              <Text style={{ fontSize: 10, color: "#ccc", marginTop: 20 }}>
-                Debug: {user ? `User ${user.id}` : "No Auth"}
-              </Text>
-            </View>
-          }
-        />
-      )}
-    </SafeAreaView>
+      <View style={{ marginTop: 16 }}>
+        {estado === "cargando" ? (
+          <Cargando texto="Cargando tus pedidos…" />
+        ) : estado === "error" ? (
+          <Aviso tipo="error" texto="No pudimos cargar tus pedidos." accion="Reintentar" onAccion={() => { setEstado("cargando"); cargar(); }} />
+        ) : visibles.length === 0 ? (
+          <EstadoVacio
+            icono="receipt-outline"
+            imagen={imagenes.vacioPedidos}
+            titulo={pedidos.length ? "Nada por aquí" : "Aún no pediste nada"}
+            mensaje={pedidos.length ? "No hay pedidos con este filtro." : "Cuando hagas tu primer pedido, lo vas a seguir desde aquí."}
+            accion={pedidos.length ? undefined : "Buscar comida"}
+            onAccion={() => router.push("/(client-tabs)/inicio" as any)}
+          />
+        ) : (
+          visibles.map((p, i) => <TarjetaPedido key={p.id} p={p} indice={i} onPress={() => router.push(`/seguimiento/${p.id}` as any)} />)
+        )}
+      </View>
+    </Pantalla>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F8FAFC" },
-  header: {
-    paddingHorizontal: 20,
-    paddingVertical: 15,
-    backgroundColor: "#fff",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 5,
-    borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
-  },
-  title: { fontSize: 28, fontWeight: "800", color: "#1E293B" },
-  filterBtn: {
-    padding: 10,
-    backgroundColor: "#F1F5F9",
-    borderRadius: 8,
-  },
-  list: { padding: 20, paddingBottom: 100 },
-  centerContainer: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    marginTop: 50,
-  },
-  emptyText: {
-    color: "#64748B",
-    fontSize: 18,
-    fontWeight: "bold",
-    marginTop: 15,
-  },
-  emptySubtext: { color: "#94A3B8", fontSize: 14, marginTop: 5 },
+function TarjetaPedido({ p, indice, onPress }: { p: any; indice: number; onPress: () => void }) {
+  const fecha = new Date(p.fecha_creacion);
+  const activo = pedidoActivo(p.estado);
+  const cuando = Number.isFinite(fecha.getTime())
+    ? `${fecha.toLocaleDateString("es-BO", { day: "numeric", month: "short" })} · ${fecha.toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit" })}`
+    : "";
+  return (
+    <Aparece indice={indice} style={{ marginBottom: 12 }}>
+      <Hoja relleno={14} onPress={onPress} etiqueta={`Pedido ${p.codigo_seguimiento || p.id} de ${p.restaurante_nombre || "restaurante"}`}>
+        <View style={estilos.fila}>
+          <MarcadorImagen valor={p.restaurante_logo} tipo="portada" nombre={p.restaurante_nombre} style={estilos.logo} />
+          <View style={{ flex: 1 }}>
+            <Text style={estilos.restaurante} numberOfLines={1}>
+              {p.restaurante_nombre || "Restaurante"}
+            </Text>
+            <Text style={estilos.fecha}>{cuando}</Text>
+          </View>
+          <ChipEstado estado={p.estado} />
+        </View>
+        <View style={estilos.separador} />
+        <View style={estilos.fila}>
+          <Text style={estilos.codigo}>Pedido #{p.codigo_seguimiento || p.id}</Text>
+          <Text style={estilos.total}>{formatoMonto(parseFloat(p.total_final ?? p.total) || 0)}</Text>
+        </View>
+        {activo ? (
+          <View style={{ marginTop: 12 }}>
+            <BotonDegradado texto="Seguir pedido" icono="navigate-outline" onPress={onPress} />
+          </View>
+        ) : null}
+      </Hoja>
+    </Aparece>
+  );
+}
 
-  card: {
-    backgroundColor: "#fff",
-    borderRadius: 16,
-    marginBottom: 16,
-    shadowColor: "#64748B",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 3,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: "#F1F5F9",
-  },
-  cardHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-  },
-  logo: {
-    width: 48,
-    height: 48,
-    borderRadius: 12,
-    backgroundColor: "#F1F5F9",
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-  },
-  restName: {
-    fontSize: 16,
-    fontWeight: "bold",
-    color: "#1E293B",
-    marginBottom: 2,
-    maxWidth: 150,
-  },
-  dateText: { fontSize: 12, color: "#94A3B8" },
-
-  statusBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 20,
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  statusText: { fontSize: 10, fontWeight: "800", letterSpacing: 0.5 },
-
-  divider: { height: 1, backgroundColor: "#F1F5F9", marginVertical: 12 },
-
-  cardContent: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 5,
-  },
-  orderInfo: { flex: 1 },
-  orderLabel: { color: "#64748B", fontSize: 13, fontWeight: "500" },
-  itemCount: {
-    color: "#EA052C",
-    fontSize: 12,
-    marginTop: 2,
-    fontWeight: "600",
-  },
-
-  totalContainer: { alignItems: "flex-end" },
-  totalLabel: {
-    fontSize: 11,
-    color: "#94A3B8",
-    textTransform: "uppercase",
-    fontWeight: "bold",
-  },
-  totalValue: { fontSize: 18, fontWeight: "800", color: "#1E293B" },
-
-  actionsFooter: {
-    flexDirection: "row",
-    marginTop: 15,
-    justifyContent: "flex-end",
-    gap: 10,
-  },
-  actionBtn: {
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: 8,
-    backgroundColor: "#F8FAFC",
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-  },
-  actionBtnText: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: "#475569",
-  },
-  primaryBtn: {
-    backgroundColor: "#FEF2F2",
-    borderColor: "#FECACA",
-  },
-  primaryBtnText: {
-    color: "#EA052C",
-  },
+const estilos = StyleSheet.create({
+  chips: { flexDirection: "row", gap: 8 },
+  chip: { paddingHorizontal: 16, height: 38, borderRadius: radios.pildora, backgroundColor: colores.blanco, justifyContent: "center", borderWidth: 1, borderColor: colores.linea },
+  chipActivo: { backgroundColor: colores.carmesi, borderColor: colores.carmesi },
+  chipTexto: { fontSize: 14, fontWeight: "700", color: colores.tinta },
+  fila: { flexDirection: "row", alignItems: "center", gap: 12 },
+  logo: { width: 48, height: 48, borderRadius: 14 },
+  restaurante: { fontSize: 16, fontWeight: "800", color: colores.tinta },
+  fecha: { fontSize: 13, color: colores.gris, marginTop: 2 },
+  separador: { height: StyleSheet.hairlineWidth, backgroundColor: colores.linea, marginVertical: 12 },
+  codigo: { flex: 1, fontSize: 14, color: colores.gris, fontWeight: "600" },
+  total: { fontSize: 17, fontWeight: "800", color: colores.tinta },
 });

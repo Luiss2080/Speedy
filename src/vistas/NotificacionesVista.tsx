@@ -4,11 +4,11 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { Aparece, Aviso, Cargando, EstadoVacio, Hoja, IconoMarca, Pantalla } from "../componentes";
 import { API_URL } from "../servicios/BaseDeDatos";
-import { useAuthStore } from "../stores/useAuthStore";
+import { authHeaders, useAuthStore } from "../stores/useAuthStore";
 import { imagenes } from "../tema/imagenes";
 import { colores } from "../tema/tokens";
 
-type Notificacion = { id: number; titulo: string; mensaje: string; fecha: string; leida?: number | boolean };
+type Notificacion = { id: number; titulo: string; mensaje: string; fecha: string; leido?: number | boolean };
 
 /** «Hace 5 min», «Hace 3 h», «Ayer» o la fecha. */
 export function haceCuanto(fecha: string, ahora = Date.now()): string {
@@ -33,7 +33,7 @@ export default function NotificacionesVista() {
   const cargar = useCallback(async () => {
     if (!user) return;
     try {
-      const res = await fetch(`${API_URL}/notificaciones/${user.id}`);
+      const res = await fetch(`${API_URL}/notificaciones`, { headers: authHeaders() });
       if (!res.ok) throw new Error(String(res.status));
       const data = await res.json();
       setLista(Array.isArray(data) ? data : []);
@@ -79,7 +79,7 @@ export default function NotificacionesVista() {
             <Aparece key={n.id} indice={i} style={{ marginBottom: 12 }}>
               <Hoja relleno={14}>
                 <View style={estilos.fila}>
-                  <IconoMarca icono="notifications" tam={44} oscuro={!!n.leida} />
+                  <IconoMarca icono="notifications" tam={44} oscuro={!!n.leido} />
                   <View style={{ flex: 1 }}>
                     <View style={estilos.cabecera}>
                       <Text style={estilos.titulo} numberOfLines={1}>
@@ -89,7 +89,7 @@ export default function NotificacionesVista() {
                     </View>
                     <Text style={estilos.mensaje}>{n.mensaje}</Text>
                   </View>
-                  {!n.leida ? <View style={estilos.punto} accessibilityLabel="Sin leer" /> : null}
+                  {!n.leido ? <View style={estilos.punto} accessibilityLabel="Sin leer" /> : null}
                 </View>
               </Hoja>
             </Aparece>

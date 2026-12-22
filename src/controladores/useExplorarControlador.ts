@@ -71,7 +71,7 @@ export const useExplorarControlador = () => {
           else if (
             lowerName.includes("bebida") ||
             lowerName.includes("refresco") ||
-            lowerName.includes("coca") ||
+            lowerName.includes("gaseosa") ||
             lowerName.includes("agua")
           )
             cat = "Bebidas";

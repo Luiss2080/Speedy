@@ -23,7 +23,7 @@ export default function EntregaActivaVista() {
   // Mock Active Order
   const order = {
     id: "#12345",
-    restaurant: { name: "Burger King", lat: -17.393835, long: -66.156946 },
+    restaurant: { name: "Parrilla Brava", lat: -17.393835, long: -66.156946 },
     customer: {
       name: "Juan Pérez",
       lat: -17.396835,

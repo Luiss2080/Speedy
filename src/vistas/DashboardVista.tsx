@@ -229,13 +229,13 @@ export default function DashboardVista() {
               {[
                 {
                   id: "1",
-                  nombre: "Burger King",
+                  nombre: "Parrilla Brava",
                   desc: "Hamburguesas • 30 min",
                   color: "#fff",
                 },
                 {
                   id: "2",
-                  nombre: "Pizza Hut",
+                  nombre: "Horno Napolitano",
                   desc: "Italiana • 45 min",
                   color: "#fff",
                 },

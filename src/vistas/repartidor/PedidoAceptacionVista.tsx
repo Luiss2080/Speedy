@@ -14,7 +14,7 @@ export default function PedidoAceptacionVista() {
   // Mock Data (In real app, fetch from ID)
   const pedido = {
     id: params.id || "#12345",
-    restaurante: "Burger King",
+    restaurante: "Parrilla Brava",
     direccion_restaurante: "Av. Libertador 123",
     cliente: "Juan Pérez",
     direccion_cliente: "Calle 10, Nro 45",

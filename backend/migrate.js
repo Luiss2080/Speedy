@@ -19,7 +19,9 @@ async function migrate() {
     connection = await mysql.createConnection(serverConfig);
 
     console.log(`📦 Checking Database '${database}'...`);
-    await connection.query(`CREATE DATABASE IF NOT EXISTS ${database}`);
+    await connection.query(
+      `CREATE DATABASE IF NOT EXISTS \`${database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`,
+    );
     await connection.end();
 
     // 2. Connect to the actual database

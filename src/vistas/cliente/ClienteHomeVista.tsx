@@ -1,7 +1,7 @@
-import { FontAwesome5, Ionicons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
 
 import {
   AccesoRapido,
@@ -21,10 +21,11 @@ import { cargarInicio } from "../../servicios/BaseDeDatos";
 import { useAuthStore } from "../../stores/useAuthStore";
 import { colores, formatoMonto, radios, sombra } from "../../tema/tokens";
 import { saludoPorHora } from "../../utils/saludo";
+import { fuenteImagen, imagenes } from "../../tema/imagenes";
 
 const PROMOS = [
-  { etiqueta: "HOY", titulo: "Envío gratis", detalle: "En tu primer pedido del día", icono: "motorcycle", colores: ["#FF7A18", "#E11D48"] as const },
-  { etiqueta: "COMBOS", titulo: "Hasta 30% menos", detalle: "En combos para compartir", icono: "hamburger", colores: ["#E11D48", "#9F1239"] as const },
+  { etiqueta: "HOY", titulo: "Envío gratis", detalle: "En tu primer pedido", icono: "motorcycle", colores: ["#FF7A18", "#E11D48"] as const, imagen: imagenes.bannerPromo1 },
+  { etiqueta: "MARTES", titulo: "2x1 en pizzas", detalle: "Todos los martes", icono: "pizza-slice", colores: ["#E11D48", "#9F1239"] as const, imagen: imagenes.bannerPromo2 },
   { etiqueta: "NUEVO", titulo: "Postres y café", detalle: "Algo dulce para la tarde", icono: "coffee", colores: ["#1E293B", "#C21833"] as const },
 ];
 
@@ -85,6 +86,7 @@ export default function ClienteHomeVista() {
         { icono: "notifications-outline", etiqueta: "Notificaciones", onPress: () => router.push("/notificaciones" as any) },
         { icono: "bag-handle-outline", etiqueta: "Carrito", onPress: () => router.push("/carrito" as any), insignia: cantidadItems },
       ]}
+      imagen={imagenes.cabeceraInicio}
       alto={170}
       solape={48}
       recargando={recargando}
@@ -167,7 +169,7 @@ export default function ClienteHomeVista() {
                         style={[estilos.categoria, activa && estilos.categoriaActiva]}
                       >
                         <View style={[estilos.categoriaIcono, { backgroundColor: activa ? colores.blanco : c.color || colores.carmesiSuave }]}>
-                          <FontAwesome5 name={c.icono || "utensils"} size={20} color={colores.carmesi} />
+                          <Image source={fuenteImagen(c.imagen, "categoria", `${c.nombre} ${c.slug ?? ""}`)} style={estilos.categoriaImagen} />
                         </View>
                         <Text style={[estilos.categoriaTexto, activa && { color: colores.blanco }]} numberOfLines={1}>
                           {c.nombre}
@@ -268,7 +270,8 @@ const estilos = StyleSheet.create({
     ...sombra,
   },
   categoriaActiva: { backgroundColor: colores.carmesi },
-  categoriaIcono: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center", marginBottom: 6 },
+  categoriaIcono: { width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center", marginBottom: 6, overflow: "hidden" },
+  categoriaImagen: { width: 46, height: 46 },
   categoriaTexto: { fontSize: 12.5, fontWeight: "700", color: colores.tinta, paddingHorizontal: 4 },
   portada: { width: "100%", height: 150, borderTopLeftRadius: radios.tarjeta, borderTopRightRadius: radios.tarjeta },
   tiempo: {

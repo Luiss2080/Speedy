@@ -1,551 +1,222 @@
-import { FontAwesome5, MaterialCommunityIcons } from "@expo/vector-icons";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
-import {
-  Alert,
-  Linking,
-  Platform,
-  ScrollView,
-  StatusBar,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import MapView from "react-native-maps";
-import { API_URL } from "../servicios/BaseDeDatos";
+import { Ionicons } from "@expo/vector-icons";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
+import { Image, Linking, Pressable, StyleSheet, Text, View } from "react-native";
 
-const interpolate = (start: number, end: number, factor: number) => {
-  return start + (end - start) * factor;
-};
+import { Aparece, Aviso, BotonDegradado, Cargando, ChipEstado, EstadoVacio, Hoja, IconoMarca, OpcionHoja, Pantalla, TituloSeccion } from "../componentes";
+import { API_URL } from "../servicios/BaseDeDatos";
+import { imagenes } from "../tema/imagenes";
+import { colores, formatoMonto } from "../tema/tokens";
+import { infoEstado, pedidoActivo } from "../utils/estadosPedido";
+
+const PASOS_DELIVERY = ["Pedido recibido", "En la cocina", "En camino", "Entregado"];
+const PASOS_RETIRO = ["Pedido recibido", "En la cocina", "Listo para recoger", "Entregado"];
+const CADA_MS = 15000;
+
+/** Ilustración según el paso del pedido. */
+export function ilustracionDe(paso: number) {
+  if (paso >= 3) return imagenes.pedidoEntregado;
+  if (paso === 2) return imagenes.pedidoEnCamino;
+  return imagenes.pedidoConfirmado;
+}
 
 export default function SeguimientoVista() {
-  const { id } = useLocalSearchParams();
+  const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const mapRef = useRef<MapView>(null);
-
   const [pedido, setPedido] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [driverLoc, setDriverLoc] = useState<any>(null);
-  const [userLoc, setUserLoc] = useState<any>(null);
-  const [detalleVisible, setDetalleVisible] = useState(false);
+  const [estado, setEstado] = useState<"cargando" | "listo" | "error" | "noExiste">("cargando");
 
-  // Simulation state
-  const [progress, setProgress] = useState(0);
-  const [eta, setEta] = useState("");
-  const [status, setStatus] = useState("Cargando...");
-  const [step, setStep] = useState(0); // 0: Confirmado, 1: Cocina, 2: Camino/Listo, 3: Entregado
-
-  useEffect(() => {
-    cargarPedido();
-  }, [id]);
-
-  const cargarPedido = async () => {
+  const cargar = useCallback(async () => {
     try {
       const res = await fetch(`${API_URL}/pedidos/${id}`);
-      const data = await res.json();
-
-      if (data.error) {
-        Alert.alert("Error", "No se encontró el pedido");
-        router.back();
+      if (res.status === 404) {
+        setEstado("noExiste");
         return;
       }
-
-      setPedido(data);
-
-      // Setup locations
-      const startLat =
-        parseFloat(data.repartidor_lat) ||
-        parseFloat(data.restaurante_lat) ||
-        -12.125;
-      const startLon =
-        parseFloat(data.repartidor_lon) ||
-        parseFloat(data.restaurante_lon) ||
-        -77.025;
-      const endLat = startLat + 0.005; // Make distance closer for demo visibility
-      const endLon = startLon + 0.005;
-
-      const start = { latitude: startLat, longitude: startLon };
-      const end = { latitude: endLat, longitude: endLon };
-
-      setDriverLoc(start);
-      setUserLoc(end);
-      setLoading(false);
-
-      if (data.tipo_servicio === "retiro") {
-        startPickupSimulation();
-      } else {
-        startDeliverySimulation(start, end);
-      }
-    } catch (e) {
-      console.error(e);
-      Alert.alert("Error", "Error de conexión");
+      if (!res.ok) throw new Error(String(res.status));
+      setPedido(await res.json());
+      setEstado("listo");
+    } catch {
+      setEstado((e) => (e === "listo" ? e : "error"));
     }
-  };
+  }, [id]);
 
-  const startPickupSimulation = () => {
-    setStatus("Confirmado");
-    setEta("15 min");
-    setStep(0);
+  useEffect(() => {
+    cargar();
+  }, [cargar]);
 
-    setTimeout(() => {
-      setStatus("En Cocina");
-      setStep(1);
-      setProgress(0.3);
-    }, 2000);
+  // Mientras el pedido siga en curso se actualiza solo.
+  const activo = pedidoActivo(pedido?.estado);
+  useEffect(() => {
+    if (!activo) return;
+    const t = setInterval(cargar, CADA_MS);
+    return () => clearInterval(t);
+  }, [activo, cargar]);
 
-    setTimeout(() => {
-      setStatus("Listo para retirar");
-      setEta("¡Ven por él!");
-      setStep(2);
-      setProgress(1);
-    }, 8000);
-  };
-
-  const startDeliverySimulation = (start: any, end: any) => {
-    let t = 0;
-    const duration = 20000; // Faster simulation
-    const interval = 50;
-    const stepMove = interval / duration;
-
-    setStatus("Confirmado");
-    setStep(0);
-
-    const timer = setInterval(() => {
-      t += stepMove;
-
-      if (t < 0.2) {
-        setStatus("Preparando");
-        setStep(1);
-      } else if (t < 0.8) {
-        setStatus("En Camino");
-        setStep(2);
-      } else {
-        setStatus("Entregado");
-        setStep(3);
-      }
-
-      if (t >= 1) {
-        t = 1;
-        clearInterval(timer);
-        setEta("-");
-      } else {
-        const remainingSecs = Math.ceil((1 - t) * (duration / 1000));
-        setEta(`${Math.ceil(remainingSecs / 60)} min`);
-      }
-
-      const newLat = interpolate(start.latitude, end.latitude, t);
-      const newLon = interpolate(start.longitude, end.longitude, t);
-      setDriverLoc({ latitude: newLat, longitude: newLon });
-      setProgress(t);
-    }, interval);
-  };
-
-  const handleCall = () => {
-    if (pedido?.repartidor_telefono)
-      Linking.openURL(`tel:${pedido.repartidor_telefono}`);
-    else Alert.alert("Info", "No hay teléfono registrado");
-  };
-
-  if (loading)
-    return (
-      <View
-        style={{
-          flex: 1,
-          justifyContent: "center",
-          alignItems: "center",
-          backgroundColor: "#f8fafc",
-        }}
-      >
-        <Text style={{ color: "#64748b", fontWeight: "600" }}>
-          Cargando pedido...
-        </Text>
-      </View>
-    );
-
-  const isPickup = pedido.tipo_servicio === "retiro";
-
-  // --- UI COMPONENTS ---
-
-  const TimelineItem = ({
-    title,
-    time,
-    active,
-    completed,
-    isLast,
-  }: {
-    title: string;
-    time: string;
-    active: boolean;
-    completed: boolean;
-    isLast?: boolean;
-  }) => (
-    <View style={{ flexDirection: "row", height: 50 }}>
-      {/* Line & Dot */}
-      <View style={{ alignItems: "center", width: 30 }}>
-        <View
-          style={{
-            width: 12,
-            height: 12,
-            borderRadius: 6,
-            backgroundColor: completed || active ? "#10b981" : "#e2e8f0",
-            zIndex: 1,
-          }}
-        />
-        {!isLast && (
-          <View
-            style={{
-              width: 2,
-              flex: 1,
-              backgroundColor: completed ? "#10b981" : "#e2e8f0",
-              marginTop: -2,
-              marginBottom: -2,
-            }}
-          />
-        )}
-      </View>
-      {/* Content */}
-      <View style={{ flex: 1, paddingLeft: 10, justifyContent: "flex-start" }}>
-        <Text
-          style={{
-            fontSize: 16,
-            fontWeight: completed || active ? "bold" : "500",
-            color: completed || active ? "#1e293b" : "#94a3b8",
-          }}
-        >
-          {title}
-        </Text>
-        <Text style={{ fontSize: 12, color: "#94a3b8" }}>{time}</Text>
-      </View>
-    </View>
-  );
+  const info = infoEstado(pedido?.estado);
+  const retiro = pedido?.tipo_servicio === "retiro";
+  const pasos = retiro ? PASOS_RETIRO : PASOS_DELIVERY;
+  const items: any[] = pedido?.items ?? [];
+  const fecha = pedido ? new Date(pedido.fecha_creacion) : null;
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#F1F5F9" }}>
-      <StatusBar barStyle="dark-content" />
-
-      {/* HEADER */}
-      <View
-        style={{
-          paddingTop: Platform.OS === "android" ? 40 : 50,
-          paddingHorizontal: 20,
-          paddingBottom: 15,
-          backgroundColor: "#fff",
-          flexDirection: "row",
-          alignItems: "center",
-          shadowColor: "#000",
-          shadowOpacity: 0.05,
-          shadowRadius: 5,
-          elevation: 3,
-          zIndex: 10,
-        }}
+    <>
+      <Stack.Screen options={{ headerShown: false }} />
+      <Pantalla
+        etiqueta={pedido ? `Pedido #${pedido.codigo_seguimiento || pedido.id}` : "Seguimiento"}
+        titulo={pedido ? info.texto : estado === "cargando" ? "Cargando…" : "Tu pedido"}
+        subtitulo={pedido?.restaurante_nombre}
+        onAtras={() => (router.canGoBack() ? router.back() : router.replace("/(client-tabs)/pedidos" as any))}
+        alto={130}
+        pie={
+          pedido && !activo ? (
+            <BotonDegradado texto="Volver a mis pedidos" icono="receipt-outline" secundario onPress={() => router.replace("/(client-tabs)/pedidos" as any)} />
+          ) : undefined
+        }
       >
-        <TouchableOpacity onPress={() => router.back()}>
-          <FontAwesome5 name="arrow-left" size={20} color="#1e293b" />
-        </TouchableOpacity>
-        <Text
-          style={{
-            flex: 1,
-            textAlign: "center",
-            fontSize: 18,
-            fontWeight: "bold",
-            color: "#1e293b",
-          }}
-        >
-          Pedido #{pedido.codigo_seguimiento || id}
-        </Text>
-        <View style={{ width: 20 }} />
-      </View>
+        {estado === "cargando" ? (
+          <Cargando texto="Buscando tu pedido…" />
+        ) : estado === "error" ? (
+          <Aviso tipo="error" texto="No pudimos cargar el pedido." accion="Reintentar" onAccion={() => { setEstado("cargando"); cargar(); }} />
+        ) : estado === "noExiste" || !pedido ? (
+          <EstadoVacio icono="receipt-outline" imagen={imagenes.vacioPedidos} titulo="Pedido no encontrado" mensaje="Revisa tus pedidos para ver los que hiciste." accion="Mis pedidos" onAccion={() => router.replace("/(client-tabs)/pedidos" as any)} />
+        ) : (
+          <>
+            <Aparece>
+              <Hoja relleno={16}>
+                {info.paso >= 0 ? (
+                  <Image source={ilustracionDe(info.paso)} style={estilos.ilustracion} resizeMode="contain" accessibilityElementsHidden />
+                ) : null}
+                <View style={estilos.cabeceraEstado}>
+                  <ChipEstado estado={pedido.estado} />
+                  {activo ? <Text style={estilos.actualiza}>Se actualiza solo</Text> : null}
+                </View>
+                {info.paso < 0 ? (
+                  <Aviso tipo="error" texto="Este pedido fue cancelado. Si ya pagaste, te devolvemos el dinero." />
+                ) : (
+                  <View style={{ marginTop: 14 }}>
+                    {pasos.map((p, i) => {
+                      const hecho = i < info.paso || info.paso === 3;
+                      const ahora = i === info.paso && info.paso < 3;
+                      return (
+                        <View key={p} style={estilos.paso} accessible accessibilityLabel={`${p}${hecho ? ", listo" : ahora ? ", en curso" : ""}`}>
+                          <View style={{ alignItems: "center" }}>
+                            <View style={[estilos.punto, (hecho || ahora) && estilos.puntoActivo, ahora && estilos.puntoAhora]}>
+                              {hecho ? <Ionicons name="checkmark" size={12} color={colores.blanco} /> : null}
+                            </View>
+                            {i < pasos.length - 1 ? <View style={[estilos.raya, hecho && { backgroundColor: colores.exito }]} /> : null}
+                          </View>
+                          <Text style={[estilos.pasoTexto, (hecho || ahora) && estilos.pasoActivo]}>{p}</Text>
+                        </View>
+                      );
+                    })}
+                  </View>
+                )}
+              </Hoja>
+            </Aparece>
 
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 100 }}>
-        {/* STATUS CARD */}
-        <View
-          style={{
-            backgroundColor: "#fff",
-            borderRadius: 16,
-            marginTop: 10,
-            padding: 20,
-            shadowColor: "#000",
-            shadowOpacity: 0.05,
-            shadowRadius: 10,
-            elevation: 2,
-          }}
-        >
-          <Text
-            style={{
-              fontSize: 18,
-              fontWeight: "bold",
-              color: "#1e293b",
-              marginBottom: 20,
-            }}
-          >
-            Estado del Pedido
-          </Text>
+            {!retiro && pedido.repartidor_nombre ? (
+              <>
+                <TituloSeccion titulo="Tu repartidor" />
+                <Aparece indice={1}>
+                  <Hoja relleno={14}>
+                    <View style={estilos.fila}>
+                      <Image source={imagenes.repartidor} style={estilos.repartidor} />
+                      <View style={{ flex: 1 }}>
+                        <Text style={estilos.nombre}>{pedido.repartidor_nombre}</Text>
+                        {pedido.repartidor_vehiculo ? <Text style={estilos.detalle}>{pedido.repartidor_vehiculo}</Text> : null}
+                      </View>
+                      {pedido.repartidor_telefono ? (
+                        <Pressable onPress={() => Linking.openURL(`tel:${pedido.repartidor_telefono}`)} accessibilityRole="button" accessibilityLabel={`Llamar a ${pedido.repartidor_nombre}`} hitSlop={6}>
+                          <IconoMarca icono="call" tam={44} />
+                        </Pressable>
+                      ) : null}
+                    </View>
+                  </Hoja>
+                </Aparece>
+              </>
+            ) : null}
 
-          <TimelineItem
-            title="Confirmado"
-            time="14:30"
-            active={step === 0}
-            completed={step > 0}
-          />
-          <TimelineItem
-            title="Preparando"
-            time="14:35"
-            active={step === 1}
-            completed={step > 1}
-          />
-          <TimelineItem
-            title="En Camino"
-            time="14:50"
-            active={step === 2}
-            completed={step > 2}
-          />
-          <TimelineItem
-            title="Entregado"
-            time="-"
-            active={step === 3}
-            completed={step > 3}
-            isLast
-          />
-        </View>
+            <TituloSeccion titulo="Entrega" />
+            <Aparece indice={2}>
+              <Hoja relleno={12}>
+                <OpcionHoja icono="storefront-outline" titulo={pedido.restaurante_nombre || "Restaurante"} detalle={pedido.restaurante_direccion || "Origen"} />
+                {retiro ? (
+                  <OpcionHoja icono="walk-outline" titulo="Retiro en el local" detalle="Muestra el número de pedido al recoger" ultima />
+                ) : (
+                  <OpcionHoja icono="location-outline" titulo={pedido.direccion_entrega_titulo || "Tu dirección"} detalle={pedido.direccion_entrega_texto || "Destino"} ultima />
+                )}
+              </Hoja>
+            </Aparece>
 
-        {/* DELIVERY INFO CARD */}
-        <View
-          style={{
-            backgroundColor: "#fff",
-            borderRadius: 16,
-            marginTop: 15,
-            padding: 20,
-            flexDirection: "row",
-            alignItems: "center",
-            shadowColor: "#000",
-            shadowOpacity: 0.05,
-            shadowRadius: 10,
-            elevation: 2,
-          }}
-        >
-          <View
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: 20,
-              backgroundColor: "#fee2e2",
-              justifyContent: "center",
-              alignItems: "center",
-              marginRight: 15,
-            }}
-          >
-            <FontAwesome5 name="map-marker-alt" size={20} color="#C21833" />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 12, color: "#94a3b8" }}>
-              Dirección de Entrega
-            </Text>
-            <Text style={{ fontSize: 15, fontWeight: "600", color: "#1e293b" }}>
-              {pedido.direccion_entrega_direccion ||
-                pedido.direccion_entrega_texto ||
-                "Av. Banzer, Calle 3 #450"}
-            </Text>
-          </View>
-        </View>
+            <TituloSeccion titulo="Detalle del pedido" />
+            <Aparece indice={3}>
+              <Hoja relleno={16}>
+                {items.map((it) => (
+                  <View key={it.id} style={estilos.item}>
+                    <Text style={estilos.itemCantidad}>{it.cantidad}×</Text>
+                    <Text style={estilos.itemNombre} numberOfLines={2}>
+                      {it.nombre_producto_snapshot || "Plato"}
+                    </Text>
+                    <Text style={estilos.itemPrecio}>{formatoMonto((Number(it.precio_unitario) || 0) * (Number(it.cantidad) || 0))}</Text>
+                  </View>
+                ))}
+                <View style={estilos.separador} />
+                {Number(pedido.costo_envio) ? <Fila texto="Envío" valor={formatoMonto(Number(pedido.costo_envio))} /> : null}
+                <Fila texto="Pago" valor={pedido.metodo_pago || "Efectivo"} />
+                <Fila texto="Total" valor={formatoMonto(Number(pedido.total_final) || 0)} fuerte />
+                {fecha && Number.isFinite(fecha.getTime()) ? (
+                  <Text style={estilos.fecha}>
+                    Pedido el {fecha.toLocaleDateString("es-BO", { day: "numeric", month: "long" })} a las {fecha.toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit" })}
+                  </Text>
+                ) : null}
+              </Hoja>
+            </Aparece>
 
-        {/* DRIVER CARD */}
-        {!isPickup && (
-          <View
-            style={{
-              backgroundColor: "#fff",
-              borderRadius: 16,
-              marginTop: 15,
-              padding: 20,
-              flexDirection: "row",
-              alignItems: "center",
-              shadowColor: "#000",
-              shadowOpacity: 0.05,
-              shadowRadius: 10,
-              elevation: 2,
-            }}
-          >
-            <View
-              style={{
-                width: 50,
-                height: 50,
-                borderRadius: 25,
-                backgroundColor: "#e2e8f0",
-                justifyContent: "center",
-                alignItems: "center",
-                marginRight: 15,
-                overflow: "hidden",
-              }}
-            >
-              {pedido.repartidor_foto ? (
-                // Use Image if available, keeping simplistic for now
-                <FontAwesome5 name="user" size={24} color="#64748b" />
-              ) : (
-                <FontAwesome5 name="user" size={24} color="#64748b" />
-              )}
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text
-                style={{
-                  fontSize: 12,
-                  color: "#94a3b8",
-                  textTransform: "uppercase",
-                  fontWeight: "bold",
-                }}
-              >
-                Tu Repartidor
-              </Text>
-              <Text
-                style={{ fontSize: 16, fontWeight: "bold", color: "#1e293b" }}
-              >
-                {pedido.repartidor_nombre || "Buscando..."}
-              </Text>
-              <Text style={{ fontSize: 13, color: "#64748b" }}>
-                {pedido.repartidor_vehiculo || "Honda Cargo"} • 2839-XYZ
-              </Text>
-            </View>
-            <TouchableOpacity
-              onPress={handleCall}
-              style={{
-                width: 44,
-                height: 44,
-                borderRadius: 22,
-                backgroundColor: "#10b981",
-                justifyContent: "center",
-                alignItems: "center",
-                shadowColor: "#10b981",
-                shadowOpacity: 0.3,
-                shadowRadius: 5,
-                elevation: 3,
-              }}
-            >
-              <FontAwesome5 name="phone-alt" size={18} color="#fff" />
-            </TouchableOpacity>
-          </View>
+            <Aparece indice={4} style={{ marginTop: 16 }}>
+              <Hoja relleno={12}>
+                <OpcionHoja icono="help-circle-outline" titulo="¿Algún problema con el pedido?" detalle="Escríbenos y lo resolvemos" onPress={() => router.push("/perfil/ayuda" as any)} ultima />
+              </Hoja>
+            </Aparece>
+          </>
         )}
+      </Pantalla>
+    </>
+  );
+}
 
-        {/* ORDER SUMMARY */}
-        <View
-          style={{
-            backgroundColor: "#fff",
-            borderRadius: 16,
-            marginTop: 15,
-            padding: 20,
-            shadowColor: "#000",
-            shadowOpacity: 0.05,
-            shadowRadius: 10,
-            elevation: 2,
-          }}
-        >
-          <Text
-            style={{
-              fontSize: 18,
-              fontWeight: "bold",
-              color: "#1e293b",
-              marginBottom: 15,
-            }}
-          >
-            Resumen
-          </Text>
-          {pedido.items?.map((item: any, i: number) => (
-            <View
-              key={i}
-              style={{
-                flexDirection: "row",
-                justifyContent: "space-between",
-                marginBottom: 10,
-                borderBottomWidth: i === pedido.items.length - 1 ? 0 : 1,
-                borderColor: "#f1f5f9",
-                paddingBottom: i === pedido.items.length - 1 ? 0 : 8,
-              }}
-            >
-              <Text style={{ color: "#334155" }}>
-                <Text style={{ fontWeight: "bold" }}>{item.cantidad}x</Text>{" "}
-                {item.nombre || "Producto"}
-              </Text>
-              <Text style={{ fontWeight: "600", color: "#334155" }}>
-                ${parseFloat(item.precio_unitario).toFixed(2)}
-              </Text>
-            </View>
-          ))}
-          <View
-            style={{
-              marginTop: 15,
-              paddingTop: 15,
-              borderTopWidth: 1,
-              borderColor: "#e2e8f0",
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-            }}
-          >
-            <Text
-              style={{ fontSize: 16, fontWeight: "bold", color: "#0f172a" }}
-            >
-              Total Pagado
-            </Text>
-            <Text
-              style={{ fontSize: 20, fontWeight: "bold", color: "#C21833" }}
-            >
-              ${parseFloat(pedido.total_final).toFixed(2)}
-            </Text>
-          </View>
-        </View>
-
-        {/* BOTTOM ICONS (Extra Actions) */}
-        <View
-          style={{
-            marginTop: 20,
-            flexDirection: "row",
-            justifyContent: "space-around",
-          }}
-        >
-          <TouchableOpacity
-            style={{ alignItems: "center" }}
-            onPress={() => router.push("/ayuda" as any)}
-          >
-            <View
-              style={{
-                width: 50,
-                height: 50,
-                borderRadius: 25,
-                backgroundColor: "#fff",
-                justifyContent: "center",
-                alignItems: "center",
-                marginBottom: 5,
-                elevation: 2,
-              }}
-            >
-              <MaterialCommunityIcons
-                name="face-agent"
-                size={24}
-                color="#64748b"
-              />
-            </View>
-            <Text style={{ fontSize: 12, color: "#64748b" }}>Soporte</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={{ alignItems: "center" }}
-            onPress={() => Alert.alert("Cancelar", "Contacta a soporte")}
-          >
-            <View
-              style={{
-                width: 50,
-                height: 50,
-                borderRadius: 25,
-                backgroundColor: "#fff",
-                justifyContent: "center",
-                alignItems: "center",
-                marginBottom: 5,
-                elevation: 2,
-              }}
-            >
-              <MaterialCommunityIcons name="cancel" size={24} color="#ef4444" />
-            </View>
-            <Text style={{ fontSize: 12, color: "#64748b" }}>Cancelar</Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
+function Fila({ texto, valor, fuerte }: { texto: string; valor: string; fuerte?: boolean }) {
+  return (
+    <View style={estilos.filaResumen}>
+      <Text style={[estilos.filaTexto, fuerte && estilos.fuerte]}>{texto}</Text>
+      <Text style={[estilos.filaValor, fuerte && estilos.fuerte]}>{valor}</Text>
     </View>
   );
 }
+
+const estilos = StyleSheet.create({
+  ilustracion: { width: "100%", height: 170, marginBottom: 8 },
+  cabeceraEstado: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  actualiza: { fontSize: 12, color: colores.grisClaro },
+  paso: { flexDirection: "row", gap: 12, minHeight: 40 },
+  punto: { width: 20, height: 20, borderRadius: 10, backgroundColor: colores.linea, alignItems: "center", justifyContent: "center" },
+  puntoActivo: { backgroundColor: colores.exito },
+  puntoAhora: { backgroundColor: colores.carmesi, borderWidth: 4, borderColor: colores.carmesiSuave, width: 22, height: 22, borderRadius: 11 },
+  raya: { width: 2, flex: 1, backgroundColor: colores.linea, marginVertical: 2 },
+  pasoTexto: { fontSize: 15, color: colores.grisClaro, fontWeight: "600", paddingTop: 1 },
+  pasoActivo: { color: colores.tinta, fontWeight: "800" },
+  fila: { flexDirection: "row", alignItems: "center", gap: 12 },
+  repartidor: { width: 52, height: 52, borderRadius: 26, backgroundColor: colores.carmesiSuave },
+  nombre: { fontSize: 16, fontWeight: "800", color: colores.tinta },
+  detalle: { fontSize: 13, color: colores.gris, marginTop: 2 },
+  item: { flexDirection: "row", alignItems: "flex-start", gap: 8, paddingVertical: 5 },
+  itemCantidad: { width: 30, fontSize: 15, fontWeight: "800", color: colores.carmesiOscuro },
+  itemNombre: { flex: 1, fontSize: 15, color: colores.tinta },
+  itemPrecio: { fontSize: 15, fontWeight: "700", color: colores.tinta },
+  separador: { height: StyleSheet.hairlineWidth, backgroundColor: colores.linea, marginVertical: 10 },
+  filaResumen: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 4 },
+  filaTexto: { fontSize: 15, color: colores.gris },
+  filaValor: { fontSize: 15, color: colores.tinta, fontWeight: "600" },
+  fuerte: { fontSize: 18, fontWeight: "800", color: colores.tinta },
+  fecha: { fontSize: 12.5, color: colores.grisClaro, marginTop: 10 },
+});

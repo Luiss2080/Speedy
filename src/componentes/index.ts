@@ -13,3 +13,5 @@ export { Pantalla } from "./Pantalla";
 export { Pulsa } from "./Pulsa";
 export { TituloSeccion } from "./TituloSeccion";
 export { useReducirMovimiento } from "./useReducirMovimiento";
+export { BannerPromo } from "./BannerPromo";
+export { MarcadorImagen } from "./MarcadorImagen";

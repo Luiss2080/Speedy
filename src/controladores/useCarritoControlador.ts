@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { useContext, useEffect, useState } from "react";
 
 import { ContextoCarrito } from "../context/ContextoCarrito";
-import { crearPedido } from "../servicios/BaseDeDatos";
+import { API_URL, crearPedido } from "../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../stores/useAuthStore";
 
 /** Qué falta para poder confirmar el pedido (null si está todo). */
@@ -28,6 +28,23 @@ export const useCarritoControlador = () => {
     if (restauranteId) cotizarEnvio(restauranteId, direccionEntrega?.id ?? 0, tipoServicio);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [restauranteId, direccionEntrega?.id, tipoServicio]);
+
+  // Si todavía no eligió dirección, se propone la primera que tenga guardada.
+  const { setDireccionEntrega } = ctx;
+  useEffect(() => {
+    if (!user || direccionEntrega || tipoServicio !== "delivery" || !items.length) return;
+    let vigente = true;
+    fetch(`${API_URL}/direcciones`, { headers: authHeaders() })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((d) => {
+        if (vigente && Array.isArray(d) && d.length) setDireccionEntrega({ ...d[0], direccion: d[0].calle_numero });
+      })
+      .catch(() => {});
+    return () => {
+      vigente = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id, tipoServicio, items.length > 0]);
 
   const envio = tipoServicio === "retiro" ? 0 : costoEnvio;
   const totalPagar = total + envio;

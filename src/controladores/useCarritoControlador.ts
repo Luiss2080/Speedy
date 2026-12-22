@@ -4,7 +4,7 @@ import { useContext, useEffect, useState } from "react";
 
 import { ContextoCarrito } from "../context/ContextoCarrito";
 import { crearPedido } from "../servicios/BaseDeDatos";
-import { useAuthStore } from "../stores/useAuthStore";
+import { authHeaders, useAuthStore } from "../stores/useAuthStore";
 
 /** Qué falta para poder confirmar el pedido (null si está todo). */
 export function faltaParaPedir(o: { cantidad: number; tipoServicio: string; direccion: unknown; metodoPago: string; tarjeta: unknown }): string | null {
@@ -25,7 +25,7 @@ export const useCarritoControlador = () => {
 
   const restauranteId = items[0]?.restaurante_id;
   useEffect(() => {
-    if (restauranteId && direccionEntrega?.id) cotizarEnvio(restauranteId, direccionEntrega.id, tipoServicio);
+    if (restauranteId) cotizarEnvio(restauranteId, direccionEntrega?.id ?? 0, tipoServicio);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [restauranteId, direccionEntrega?.id, tipoServicio]);
 
@@ -40,16 +40,16 @@ export const useCarritoControlador = () => {
     setEnviando(true);
     setError(null);
     const res = await crearPedido({
-      usuario_id: user.id,
       restaurante_id: restauranteId,
-      total: totalPagar,
+      // Con cupón de envío gratis el servidor cobra la tarifa y se descuenta igual.
+      descuento: ctx.descuento + (ctx.cupon?.tipo === "envio_gratis" && tipoServicio === "delivery" ? ctx.envioBase : 0),
       items: items.map((i) => ({ producto_id: Number(i.producto_id), cantidad: i.cantidad, precio: i.precio })),
       metodo_pago: metodoPago === "Tarjeta" && tarjeta ? `Tarjeta ${tarjeta.marca} ${tarjeta.ultimos_digitos}` : metodoPago,
       notas,
       direccion_entrega_id: tipoServicio === "delivery" ? direccionEntrega?.id : null,
       direccion_origen: items[0]?.restaurante,
       tipo_servicio: tipoServicio,
-    });
+    }, authHeaders());
     setEnviando(false);
     if (!res?.success) {
       setError(res?.message || "No se pudo hacer el pedido. Inténtalo de nuevo.");

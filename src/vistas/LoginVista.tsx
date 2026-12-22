@@ -165,12 +165,7 @@ export default function LoginVista() {
               <Pressable
                 hitSlop={8}
                 accessibilityRole="link"
-                onPress={() =>
-                  setDialogo({
-                    titulo: "Crear cuenta",
-                    mensaje: "El registro desde la app llega pronto. Por ahora las cuentas las crea el administrador.",
-                  })
-                }
+                onPress={() => router.push("/registro" as any)}
               >
                 <Text style={estilos.enlace}> Regístrate</Text>
               </Pressable>

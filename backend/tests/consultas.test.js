@@ -37,7 +37,7 @@ test("la consulta del detalle de pedido solo usa columnas que existen", () => {
 test("los INSERT de direcciones y pedidos usan columnas que existen", () => {
   const archivos = ["server.js", ...fs.readdirSync(path.join(raiz, "routes")).map((f) => path.join("routes", f))];
   const server = archivos.map((f) => fs.readFileSync(path.join(raiz, f), "utf8")).join("\n");
-  for (const tabla of ["direcciones", "detalle_pedido", "favoritos", "metodos_pago"]) {
+  for (const tabla of ["direcciones", "detalle_pedido", "favoritos", "metodos_pago", "resenas", "usuarios", "pedidos"]) {
     const re = new RegExp(`INSERT (?:IGNORE )?INTO ${tabla} \\(([^)]*)\\)`, "g");
     for (const [, lista] of server.matchAll(re)) {
       for (const col of lista.split(",").map((c) => c.trim())) {

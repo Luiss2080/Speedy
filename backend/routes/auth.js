@@ -8,7 +8,7 @@ const {
 } = require("../auth");
 const { problemasClave } = require("../reglasClave");
 
-const MIN_PASSWORD = 4; // el cliente usa un PIN (ver loginUsuario); las cuentas de demo tienen claves cortas
+const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 // Login y perfil de usuario. `pool` es el pool de mysql2/promise (inyectable para tests).
 function createAuthRouter(pool) {
@@ -80,6 +80,35 @@ function createAuthRouter(pool) {
     }
   });
 
+  // Registro de clientes: contraseña de 8 o más caracteres con letras y números, guardada con bcrypt.
+  router.post("/registro", async (req, res) => {
+    try {
+      const { nombre, email, password, telefono } = req.body || {};
+      const errores = {};
+      if (typeof nombre !== "string" || nombre.trim().length < 2) errores.nombre = "Escribe tu nombre.";
+      if (typeof email !== "string" || !CORREO.test(email.trim())) errores.email = "Escribe un correo válido.";
+      const problemas = problemasClave(password);
+      if (problemas.length) errores.password = problemas[0];
+      if (Object.keys(errores).length) {
+        return res.status(400).json({ success: false, message: Object.values(errores)[0], errores, problemas });
+      }
+      const correo = email.trim().toLowerCase();
+      const [existe] = await pool.query("SELECT id FROM usuarios WHERE email = ?", [correo]);
+      if (existe.length) {
+        return res.status(409).json({ success: false, message: "Ya hay una cuenta con ese correo." });
+      }
+      const [r] = await pool.query(
+        "INSERT INTO usuarios (nombre, email, password, telefono, rol) VALUES (?, ?, ?, ?, 'cliente')",
+        [nombre.trim(), correo, await hashPassword(password), telefono ? String(telefono).slice(0, 20) : null],
+      );
+      const user = { id: r.insertId, nombre: nombre.trim(), email: correo, rol: "cliente", avatar: null };
+      res.status(201).json({ success: true, token: signToken(user), user, repartidor: null });
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ success: false, message: "Error en el servidor" });
+    }
+  });
+
   // Perfil: nunca devuelve la contrasena y solo el propio usuario puede leerlo/editarlo.
   router.get("/usuarios/:id", requireAuth, requireSelf("id"), async (req, res) => {
     try {
@@ -105,11 +134,9 @@ function createAuthRouter(pool) {
           .json({ success: false, message: "Nombre y email son obligatorios" });
       }
       if (password !== undefined && password !== null && password !== "") {
-        if (typeof password !== "string" || password.length < MIN_PASSWORD) {
-          return res.status(400).json({
-            success: false,
-            message: `La contraseña debe tener al menos ${MIN_PASSWORD} caracteres`,
-          });
+        const problemas = problemasClave(password);
+        if (problemas.length) {
+          return res.status(400).json({ success: false, message: problemas[0], problemas });
         }
         await pool.query(
           "UPDATE usuarios SET nombre = ?, email = ?, password = ? WHERE id = ?",

@@ -33,16 +33,16 @@ export const comida: Record<string, ImageSourcePropType> = {
   "comida/cat-postres": require("../../assets/images/comida/categorias/cat-postres.png"),
   "comida/cat-saludable": require("../../assets/images/comida/categorias/cat-saludable.png"),
   "comida/cat-tradicional": require("../../assets/images/comida/categorias/cat-tradicional.png"),
-  "comida/combo-pollo": require("../../assets/images/comida/combo-pollo.png"),
-  "comida/hamburguesa-doble": require("../../assets/images/comida/hamburguesa-doble.png"),
-  "comida/papas-queso": require("../../assets/images/comida/papas-queso.png"),
-  "comida/pizza-pepperoni": require("../../assets/images/comida/pizza-pepperoni.png"),
-  "comida/refresco": require("../../assets/images/comida/refresco.png"),
+  "comida/combo-pollo": require("../../assets/images/comida/productos/combo-pollo.png"),
+  "comida/hamburguesa-doble": require("../../assets/images/comida/productos/hamburguesa-doble.png"),
+  "comida/papas-queso": require("../../assets/images/comida/productos/papas-queso.png"),
+  "comida/pizza-pepperoni": require("../../assets/images/comida/productos/pizza-pepperoni.png"),
+  "comida/refresco": require("../../assets/images/comida/productos/refresco.png"),
   "comida/portada-generica": require("../../assets/images/comida/portadas/portada-generica.png"),
   "comida/portada-hamburguesas": require("../../assets/images/comida/portadas/portada-hamburguesas.png"),
   "comida/portada-pizzeria": require("../../assets/images/comida/portadas/portada-pizzeria.png"),
   "comida/portada-pollo": require("../../assets/images/comida/portadas/portada-pollo.png"),
-  "comida/producto-generico": require("../../assets/images/comida/producto-generico.png"),
+  "comida/producto-generico": require("../../assets/images/comida/productos/producto-generico.png"),
 };
 
 export type TipoImagen = "portada" | "producto" | "categoria";

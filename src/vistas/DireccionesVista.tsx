@@ -45,7 +45,7 @@ export default function DireccionesVista() {
   const cargar = useCallback(async () => {
     if (!user) return;
     try {
-      const res = await fetch(`${API_URL}/direcciones?usuario_id=${user.id}`, { headers: authHeaders() });
+      const res = await fetch(`${API_URL}/direcciones`, { headers: authHeaders() });
       if (!res.ok) throw new Error(String(res.status));
       const d = await res.json();
       setLista(Array.isArray(d) ? d : []);
@@ -85,7 +85,7 @@ export default function DireccionesVista() {
       const res = await fetch(`${API_URL}/direcciones`, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...authHeaders() },
-        body: JSON.stringify({ usuario_id: user.id, titulo: titulo.trim(), direccion: direccion.trim(), referencia: referencia.trim() }),
+        body: JSON.stringify({ titulo: titulo.trim(), direccion: direccion.trim(), referencia: referencia.trim() }),
       });
       if (!res.ok) throw new Error(String(res.status));
       const { id } = await res.json();

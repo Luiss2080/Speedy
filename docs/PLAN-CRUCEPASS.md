@@ -42,31 +42,73 @@
 
 Cada tarea se hace en uno o más commits pequeños. Antes de cada commit se corren `npx tsc --noEmit`, `npm run lint` y `npm test` en `backend/`.
 
-1. [ ] **Quitar marcas reales.** Se renombran restaurantes, productos y bebidas en las migraciones, las semillas, `backup.sql` y las vistas de ejemplo. La migración `012_renombrar_marcas.sql` corrige una base ya cargada, y se quitan los logos alojados en Wikimedia, Twitter, TripAdvisor e Imgur.
+1. [x] **Quitar marcas reales.** Se renombran restaurantes, productos y bebidas en las migraciones, las semillas, `backup.sql` y las vistas de ejemplo. La migración `012_renombrar_marcas.sql` corrige una base ya cargada, y se quitan los logos alojados en Wikimedia, Twitter, TripAdvisor e Imgur.
    *Aceptación:* `backend/tests/marcas.test.js` pasa. Ninguna marca de la lista aparece fuera de la migración 012.
-2. [ ] **Tema central.** Crear `src/tema/tokens.ts` con la paleta de IMAGENES-CODEX.md (carmesí `#E11D48`, carmesí oscuro `#C21833`, naranja `#FF7A18`, tinta `#1E293B`, gris `#64748B`, fondo `#F1F4F7`, línea `#DCE3E9`, éxito `#10B981`, peligro `#EF4444`), el degradado de marca, los radios (24 / 18 / 999), la sombra suave y el formato de dinero.
+2. [x] **Tema central.** Crear `src/tema/tokens.ts` con la paleta de IMAGENES-CODEX.md (carmesí `#E11D48`, carmesí oscuro `#C21833`, naranja `#FF7A18`, tinta `#1E293B`, gris `#64748B`, fondo `#F1F4F7`, línea `#DCE3E9`, éxito `#10B981`, peligro `#EF4444`), el degradado de marca, los radios (24 / 18 / 999), la sombra suave y el formato de dinero.
    *Aceptación:* el archivo existe y es la única fuente del rojo de marca en las pestañas y el login.
-3. [ ] **Usar el tema en las pestañas y el login.** Cambiar `#C21833`, `#EA052C` y `#94a3b8` de `app/(client-tabs)/_layout.tsx`, `app/(driver-tabs)/_layout.tsx` y `LoginVista.tsx` por los tokens.
+3. [x] **Usar el tema en las pestañas y el login.** Cambiar `#C21833`, `#EA052C` y `#94a3b8` de `app/(client-tabs)/_layout.tsx`, `app/(driver-tabs)/_layout.tsx` y `LoginVista.tsx` por los tokens.
    *Aceptación:* ningún hex de marca en esos archivos; la app se ve igual.
-4. [ ] **Sin imágenes de terceros en el Inicio y Explorar.** Los banners de freepik y ftcdn pasan a ser banners con el degradado de marca, un ícono y un texto. Los respaldos de picsum y via.placeholder pasan a un marcador local (fondo suave con el ícono del plato).
+4. [x] **Sin imágenes de terceros en el Inicio y Explorar.** Los banners de freepik y ftcdn pasan a ser banners con el degradado de marca, un ícono y un texto. Los respaldos de picsum y via.placeholder pasan a un marcador local (fondo suave con el ícono del plato).
    *Aceptación:* `grep -r "freepik\|ftcdn\|picsum\|placeholder.com" src app` no encuentra nada.
-5. [ ] **Borrar las 10 vistas sin usar.**
+5. [x] **Borrar las 10 vistas sin usar.**
    *Aceptación:* `tsc` y lint siguen limpios; ninguna ruta cambia.
-6. [ ] **Carga, error y vacío en el Inicio del cliente.** Un indicador mientras carga, un aviso con «Reintentar» si falla el servidor y un mensaje si no hay restaurantes.
+6. [x] **Carga, error y vacío en el Inicio del cliente.** Un indicador mientras carga, un aviso con «Reintentar» si falla el servidor y un mensaje si no hay restaurantes.
    *Aceptación:* con el backend apagado se ve el aviso y no queda la pantalla en blanco.
-7. [ ] **Componentes base.** Pasar a React Native `Hoja`, `EncabezadoApp`, `TituloSeccion`, `AccesoRapido`, `Campo`, `BotonDegradado`, `Aviso`, `EstadoVacio`, `DialogoApp` y `BarraInferior`, con el tema de la tarea 2.
+7. [x] **Componentes base.** Pasar a React Native `Hoja`, `EncabezadoApp`, `TituloSeccion`, `AccesoRapido`, `Campo`, `BotonDegradado`, `Aviso`, `EstadoVacio`, `DialogoApp` y `BarraInferior`, con el tema de la tarea 2.
    *Aceptación:* cada componente en `src/componentes/` y usado al menos en una pantalla.
-8. [ ] **Llevar las pantallas a los componentes.** Primero las de cliente (Inicio, Explorar, Pedidos, Perfil), después las del repartidor (Inicio, Ganancias, Perfil, Pedido, Entrega).
+8. [x] **Llevar las pantallas a los componentes.** Primero las de cliente (Inicio, Explorar, Pedidos, Perfil), después las del repartidor (Inicio, Ganancias, Perfil, Pedido, Entrega).
    *Aceptación:* menos de 100 hex sueltos en `src/` y `app/`.
-9. [ ] **Diálogos propios** en lugar de `Alert.alert`.
-10. [ ] **Accesibilidad:** etiquetas en todos los botones con solo ícono, pestañas y campos; objetivos táctiles de 44 px o más.
-11. [ ] **Animaciones** `Aparece` y `Pulsa` en listas y tarjetas.
+9. [x] **Diálogos propios** en lugar de `Alert.alert`.
+10. [~] **Accesibilidad:** etiquetas en todos los botones con solo ícono, pestañas y campos; objetivos táctiles de 44 px o más.
+11. [x] **Animaciones** `Aparece` y `Pulsa` en listas y tarjetas.
 12. [ ] **Pruebas de la app:** agregar Jest (`jest-expo`) y probar el formato de dinero, el carrito (`ContextoCarrito`) y el store de sesión.
-13. [ ] **Imágenes nuevas:** usar las de IMAGENES-CODEX.md cuando estén generadas (ícono, splash, cabecera y pie del login, cabecera del inicio, vacíos y comida).
-14. [ ] **Limpieza:** quitar `console.log`, reducir los `any` y sacar los scripts `check_*.js` y `run_0*.js` del backend a una carpeta `backend/scripts/`.
+13. [x] **Imágenes nuevas:** usar las de IMAGENES-CODEX.md cuando estén generadas (ícono, splash, cabecera y pie del login, cabecera del inicio, vacíos y comida).
+14. [~] **Limpieza:** quitar `console.log`, reducir los `any` y sacar los scripts `check_*.js` y `run_0*.js` del backend a una carpeta `backend/scripts/`.
 15. [ ] **Documentación:** README con capturas nuevas, como `docs/capturas/` en CrucePass.
+
+## Estado al 22/12/2026 (después del trabajo)
+
+`[x]` hecho, `[~]` a medias, `[ ]` pendiente.
+
+- **Tarea 7:** están todos los componentes salvo `BarraInferior`, porque las pestañas siguen con `Tabs` de expo-router con los colores del tema. Además se agregaron `Pantalla`, `HojaApp`, `OpcionHoja`, `Chips`, `ChipEstado`, `BannerPromo`, `MarcadorImagen`, `IconoMarca`, `Aparece`, `Pulsa` y `useReducirMovimiento` (respeta «reducir movimiento»).
+- **Tarea 8:** pantallas transformadas.
+  - Cliente: Inicio, Explorar, Restaurante, Producto, Carrito, Mis pedidos, Seguimiento (incluye el detalle del pedido), Favoritos, Notificaciones, Perfil, Editar perfil, Cambiar contraseña, Direcciones, Métodos de pago y Ayuda.
+  - Repartidor: Inicio, Aceptar pedido, Entrega en curso, Ganancias y Perfil.
+  - Quedan **48** hex en `src/` y `app/`: 16 en `tokens.ts` y 8 en los colores de estado.
+  - Ya no queda ningún archivo `*Estilos.ts`.
+- **Tarea 9:** 0 `Alert.alert`. Se usan `DialogoApp` y `HojaApp`.
+- **Tarea 10 (a medias):** hay 44 `accessibilityLabel`, con roles y estados en botones, chips y casillas. Falta revisar las pestañas y medir los objetivos táctiles.
+- **Tarea 12 (pendiente):** sin Jest, para no agregar dependencias. Hoy hay 28 pruebas en el backend: autenticación, cambio de contraseña, marcas, columnas de las consultas, imágenes y rutas del repartidor.
+- **Tarea 13:** las 41 imágenes de Codex se usan desde `assets/images/{marca,cabeceras,promociones,vacios,ilustraciones,comida/{categorias,portadas,productos}}` con el mapa `src/tema/imagenes.ts`.
+  - La migración `013_imagenes_locales.sql` cambia las URL de unsplash, pravatar y randomuser de la base por claves «comida/…».
+  - Ya no hay ninguna URL de imágenes remotas en la app.
+- **Tarea 14 (a medias):** quedan 4 `console.log` y 70 `any`, y los scripts `run_0*.js` siguen en `backend/`. `migrate.js` ya no borra `_migrations`.
+
+### Hecho además del plan
+
+- **Cambio de contraseña:** endpoint `PUT /api/usuarios/:id/password` (token, dueño de la cuenta, bcrypt, reglas de `reglasClave.js`) con 6 pruebas, y su pantalla.
+- **Rutas del repartidor:** `PUT /api/pedidos/:id/aceptar` y `PUT /api/pedidos/:id/estado`, con 8 pruebas. Antes Aceptar y Entrega eran simulaciones.
+- **Datos reales en lugar de inventados:** Restaurante, Ganancias, Aceptar pedido, Entrega y Seguimiento.
+
+### Fallos que existían y se corrigieron
+
+- 8 llamadas iban a `/api/api/…` y daban 404.
+- `GET /api/pedidos/:id` pedía `r.direccion` y `d.direccion`, columnas que no existen, y respondía 500. El seguimiento nunca cargaba.
+- Las direcciones se guardaban en una columna inexistente, no pedían token y usaban el usuario 1 por defecto.
+- El pedido se creaba con `usuario_id` 1 fijo y sin `restaurante_id`.
+- El perfil del repartidor se guardaba sin token y daba 401.
+- `migrate.js` volvía a correr la 009 (`DROP TABLE metodos_pago`) en cada ejecución.
+
+### Pendiente
+
+- Calificar el pedido: la tabla `resenas` existe, pero no hay endpoint ni pantalla.
+- `GET /api/pedidos` ignora `estado` si no viene `repartidor_id`, y el Inicio del repartidor filtra los pendientes en la app.
+- Favoritos, notificaciones y pedidos no piden token.
+- `npx eslint .` marca 13 errores en el backend porque faltan los globals de Node en la configuración. `expo lint` de la app está limpio.
+- Exportación web: `react-native-maps` ya no se usa en las pantallas; queda como dependencia sin usar.
+- README y capturas (tarea 15).
 
 ## Notas
 
-- `backend/migrate.js` borra la tabla `_migrations` en cada ejecución y vuelve a correr todas las migraciones. Las semillas no son idempotentes, así que hay que revisarlo antes de usarlo con una base con datos (va en la tarea 14).
+- `backend/migrate.js` ya no borra la tabla `_migrations` (corregido en 41a0e26).
 - La migración 012 usa `UPDATE … WHERE nombre = '<viejo>'`, así que se puede correr más de una vez sin problemas.

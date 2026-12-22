@@ -26,13 +26,13 @@ export const imagenes = {
 } as const;
 
 export const comida: Record<string, ImageSourcePropType> = {
-  "comida/cat-bebidas": require("../../assets/images/comida/cat-bebidas.png"),
-  "comida/cat-hamburguesas": require("../../assets/images/comida/cat-hamburguesas.png"),
-  "comida/cat-pizza": require("../../assets/images/comida/cat-pizza.png"),
-  "comida/cat-pollo": require("../../assets/images/comida/cat-pollo.png"),
-  "comida/cat-postres": require("../../assets/images/comida/cat-postres.png"),
-  "comida/cat-saludable": require("../../assets/images/comida/cat-saludable.png"),
-  "comida/cat-tradicional": require("../../assets/images/comida/cat-tradicional.png"),
+  "comida/cat-bebidas": require("../../assets/images/comida/categorias/cat-bebidas.png"),
+  "comida/cat-hamburguesas": require("../../assets/images/comida/categorias/cat-hamburguesas.png"),
+  "comida/cat-pizza": require("../../assets/images/comida/categorias/cat-pizza.png"),
+  "comida/cat-pollo": require("../../assets/images/comida/categorias/cat-pollo.png"),
+  "comida/cat-postres": require("../../assets/images/comida/categorias/cat-postres.png"),
+  "comida/cat-saludable": require("../../assets/images/comida/categorias/cat-saludable.png"),
+  "comida/cat-tradicional": require("../../assets/images/comida/categorias/cat-tradicional.png"),
   "comida/combo-pollo": require("../../assets/images/comida/combo-pollo.png"),
   "comida/hamburguesa-doble": require("../../assets/images/comida/hamburguesa-doble.png"),
   "comida/papas-queso": require("../../assets/images/comida/papas-queso.png"),

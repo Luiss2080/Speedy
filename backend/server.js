@@ -3,6 +3,7 @@ const mysql = require("mysql2/promise");
 const cors = require("cors");
 require("dotenv").config();
 const { createAuthRouter } = require("./routes/auth");
+const { createPedidosRepartidorRouter } = require("./routes/pedidosRepartidor");
 const { getJwtSecret, requireAuth, requireSelf } = require("./auth");
 
 getJwtSecret(); // falla al arrancar en produccion si falta JWT_SECRET
@@ -157,6 +158,7 @@ app.get("/api/direcciones", requireAuth, async (req, res) => {
 
 // --- USUARIOS / LOGIN: ver routes/auth.js ---
 app.use("/api", createAuthRouter(pool));
+app.use("/api", createPedidosRepartidorRouter(pool));
 
 app.post("/api/direcciones", requireAuth, async (req, res) => {
   try {

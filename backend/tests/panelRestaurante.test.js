@@ -1,0 +1,118 @@
+const { test, describe } = require("node:test");
+const assert = require("node:assert/strict");
+const express = require("express");
+
+const { signToken } = require("../auth");
+const { createPanelRestauranteRouter } = require("../routes/panelRestaurante");
+
+// pool falso: responde según el SQL y registra las llamadas.
+function fakePool(handlers) {
+  const calls = [];
+  return {
+    calls,
+    async query(sql, params) {
+      calls.push({ sql, params });
+      const key = Object.keys(handlers).find((k) => sql.includes(k));
+      return [key ? handlers[key](params) : { affectedRows: 1 }];
+    },
+  };
+}
+
+async function start(pool) {
+  const app = express();
+  app.use(express.json());
+  app.use("/api", createPanelRestauranteRouter(pool));
+  const server = await new Promise((r) => {
+    const s = app.listen(0, () => r(s));
+  });
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const call = async (method, path, body, token) => {
+    const res = await fetch(base + path, {
+      method,
+      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: method === "GET" ? undefined : JSON.stringify(body || {}),
+    });
+    return { status: res.status, body: await res.json() };
+  };
+  return { call, close: () => server.close() };
+}
+
+const token = signToken({ id: 5 });
+const MI_LOCAL = { id: 2, nombre: "Horno Napolitano", estado: "abierto" };
+const conPedido = (p) =>
+  fakePool({
+    "FROM restaurantes WHERE propietario_id": () => [MI_LOCAL],
+    "FROM pedidos WHERE id": () => (p ? [p] : []),
+  });
+
+describe("panel del restaurante", () => {
+  test("sin token: 401; cuenta sin local: 403", async () => {
+    let s = await start(conPedido(null));
+    assert.equal((await s.call("GET", "/api/restaurante/pedidos")).status, 401);
+    s.close();
+    s = await start(fakePool({ "FROM restaurantes WHERE propietario_id": () => [] }));
+    assert.equal((await s.call("GET", "/api/restaurante/pedidos", null, token)).status, 403);
+    s.close();
+  });
+
+  test("lista los pedidos de su local con sus platos", async () => {
+    const pool = fakePool({
+      "FROM restaurantes WHERE propietario_id": () => [MI_LOCAL],
+      "FROM pedidos p": () => [{ id: 10, estado: "pendiente" }],
+      "FROM detalle_pedido": () => [{ pedido_id: 10, cantidad: 2, nombre: "Pizza" }],
+    });
+    const s = await start(pool);
+    const r = await s.call("GET", "/api/restaurante/pedidos", null, token);
+    assert.equal(r.status, 200);
+    assert.equal(r.body[0].items[0].nombre, "Pizza");
+    assert.deepEqual(pool.calls.find((c) => c.sql.includes("FROM pedidos p")).params, [2]);
+    s.close();
+  });
+
+  test("pendiente → preparando → listo_recojo", async () => {
+    let pool = conPedido({ id: 10, estado: "pendiente", restaurante_id: 2, tipo_servicio: "delivery" });
+    let s = await start(pool);
+    let r = await s.call("PUT", "/api/restaurante/pedidos/10/estado", { estado: "preparando" }, token);
+    assert.equal(r.status, 200);
+    assert.deepEqual(pool.calls.at(-1).params, ["preparando", 10]);
+    s.close();
+    pool = conPedido({ id: 10, estado: "preparando", restaurante_id: 2, tipo_servicio: "delivery" });
+    s = await start(pool);
+    r = await s.call("PUT", "/api/restaurante/pedidos/10/estado", { estado: "listo_recojo" }, token);
+    assert.equal(r.status, 200);
+    s.close();
+  });
+
+  test("saltar pasos: 409; pedido de otro local: 403; inexistente: 404", async () => {
+    let s = await start(conPedido({ id: 10, estado: "pendiente", restaurante_id: 2 }));
+    assert.equal((await s.call("PUT", "/api/restaurante/pedidos/10/estado", { estado: "en_camino" }, token)).status, 409);
+    s.close();
+    s = await start(conPedido({ id: 10, estado: "pendiente", restaurante_id: 9 }));
+    assert.equal((await s.call("PUT", "/api/restaurante/pedidos/10/estado", { estado: "preparando" }, token)).status, 403);
+    s.close();
+    s = await start(conPedido(null));
+    assert.equal((await s.call("PUT", "/api/restaurante/pedidos/10/estado", { estado: "preparando" }, token)).status, 404);
+    s.close();
+  });
+
+  test("entregar en el local solo pedidos de retiro", async () => {
+    let s = await start(conPedido({ id: 10, estado: "listo_recojo", restaurante_id: 2, tipo_servicio: "delivery" }));
+    assert.equal((await s.call("PUT", "/api/restaurante/pedidos/10/estado", { estado: "entregado" }, token)).status, 409);
+    s.close();
+    s = await start(conPedido({ id: 10, estado: "listo_recojo", restaurante_id: 2, tipo_servicio: "retiro" }));
+    assert.equal((await s.call("PUT", "/api/restaurante/pedidos/10/estado", { estado: "entregado" }, token)).status, 200);
+    s.close();
+  });
+
+  test("abrir/cerrar el local y marcar un plato agotado", async () => {
+    const pool = conPedido(null);
+    const s = await start(pool);
+    assert.equal((await s.call("PUT", "/api/restaurante/estado", { estado: "cerrado" }, token)).status, 200);
+    assert.equal((await s.call("PUT", "/api/restaurante/estado", { estado: "quemado" }, token)).status, 400);
+    const r = await s.call("PUT", "/api/restaurante/productos/19", { disponible: false }, token);
+    assert.equal(r.status, 200);
+    assert.deepEqual(pool.calls.at(-1).params, [false, "19", 2]);
+    assert.equal((await s.call("PUT", "/api/restaurante/productos/19", { disponible: "no" }, token)).status, 400);
+    s.close();
+  });
+});

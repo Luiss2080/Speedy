@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { Aparece, Aviso, Cargando, EstadoVacio, Hoja, IconoMarca, Pantalla, TituloSeccion } from "../../src/componentes";
 import { API_URL } from "../../src/servicios/BaseDeDatos";
-import { useAuthStore } from "../../src/stores/useAuthStore";
+import { authHeaders, useAuthStore } from "../../src/stores/useAuthStore";
 import { imagenes } from "../../src/tema/imagenes";
 import { colores, formatoMonto, radios } from "../../src/tema/tokens";
 import { resumenGanancias, type PedidoRepartidor, type Periodo } from "../../src/utils/ganancias";
@@ -28,7 +28,7 @@ export default function DriverGanancias() {
       return;
     }
     try {
-      const res = await fetch(`${API_URL}/pedidos?repartidor_id=${repartidorInfo.id}`);
+      const res = await fetch(`${API_URL}/pedidos?estado=entregado`, { headers: authHeaders() });
       if (!res.ok) throw new Error(String(res.status));
       const data = await res.json();
       setPedidos(Array.isArray(data) ? data : []);

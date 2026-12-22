@@ -140,47 +140,18 @@ export const loginUsuario = async (usuario: string, pin: string) => {
   }
 };
 
-export const crearPedido = async (pedido: any) => {
+/** Crea un pedido con el token. Devuelve { success, id, message }. */
+export const crearPedido = async (pedido: object, headers: Record<string, string>) => {
   try {
-    const response = await fetch(`${API_URL}/pedidos`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(pedido),
-    });
-    return await response.json();
-  } catch (error) {
-    console.error("API Error (Pedido):", error);
-    return { success: false, message: "Error de conexión" };
-  }
-};
-
-export const getPedidosUsuario = async (usuarioId: number) => {
-  try {
-    const response = await fetch(`${API_URL}/pedidos?usuario_id=${usuarioId}`);
-    if (!response.ok) throw new Error("Error fetching pedidos");
-    return await response.json();
-  } catch (error) {
-    console.error("API Error (Pedidos Usuario):", error);
-    return [];
-  }
-};
-
-export const getGananciasRepartidor = async (repartidorId: number) => {
-  try {
-    const response = await fetch(
-      `${API_URL}/pedidos?repartidor_id=${repartidorId}&estado=entregado`,
+    const response = await fetchWithTimeout(
+      `${API_URL}/pedidos`,
+      { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(pedido) },
+      10000,
     );
-    if (!response.ok) throw new Error("Error fetching ganancias");
-    const pedidos = await response.json();
-
-    // Calculate totals locally
-    const days = ["Dom", "Lun", "Mar", "Mie", "Jue", "Vie", "Sab"];
-    const mockData = days.map((d) => ({ day: d, amount: Math.random() * 50 }));
-
-    return mockData;
-  } catch (error) {
-    console.error("API Error (Ganancias):", error);
-    return [];
+    const data = await response.json().catch(() => ({}));
+    return response.ok ? data : { success: false, message: data.message || "No se pudo hacer el pedido." };
+  } catch {
+    return { success: false, message: "No se pudo conectar al servidor." };
   }
 };
 

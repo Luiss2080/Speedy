@@ -246,3 +246,13 @@ export const cambiarClave = async (
     return { success: false, message: "No se pudo conectar al servidor." };
   }
 };
+
+/** Categorías y restaurantes del Inicio. A diferencia de getCategorias/getRestaurantes, lanza error si falla. */
+export const cargarInicio = async (): Promise<{ categorias: any[]; restaurantes: any[] }> => {
+  const [rc, rr] = await Promise.all([
+    fetchWithTimeout(`${API_URL}/categorias`, {}, 8000),
+    fetchWithTimeout(`${API_URL}/restaurantes`, {}, 8000),
+  ]);
+  if (!rc.ok || !rr.ok) throw new Error("El servidor respondió con error");
+  return { categorias: await rc.json(), restaurantes: await rr.json() };
+};

@@ -15,3 +15,5 @@ export { TituloSeccion } from "./TituloSeccion";
 export { useReducirMovimiento } from "./useReducirMovimiento";
 export { BannerPromo } from "./BannerPromo";
 export { MarcadorImagen } from "./MarcadorImagen";
+export { HojaApp } from "./HojaApp";
+export { OpcionHoja } from "./OpcionHoja";

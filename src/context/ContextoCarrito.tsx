@@ -19,6 +19,8 @@ type ContextoCarritoType = {
   tipoServicio: "delivery" | "retiro";
   setTipoServicio: (t: "delivery" | "retiro") => void;
   costoEnvio: number;
+  /** Tarifa de envío del restaurante, aunque un cupón la deje en 0. */
+  envioBase: number;
   cotizarEnvio: (
     restauranteId: number,
     direccionId: number,
@@ -48,7 +50,8 @@ export const CarritoProvider = ({
   const [tipoServicio, setTipoServicio] = useState<"delivery" | "retiro">(
     "delivery",
   );
-  const [costoEnvio, setCostoEnvio] = useState(2.0);
+  const [costoEnvio, setCostoEnvio] = useState(0);
+  const [envioBase, setEnvioBase] = useState(0);
   /* Coupon State */
   const [cupon, setCupon] = useState<any>(null);
 
@@ -64,30 +67,16 @@ export const CarritoProvider = ({
       setCostoEnvio(0);
       return;
     }
-    // ... (keep fetch logic)
+    // El envío es la tarifa base del restaurante (la misma que cobra el servidor).
     try {
-      // ...
-      // Use centralized API_URL
-      const res = await fetch(`${API_URL}/cotizar`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          restaurante_id: restauranteId,
-          direccion_entrega_id: direccionId,
-          tipo_vehiculo: "moto",
-        }),
-      });
-      const data = await res.json();
-      if (data.costo_envio) {
-        // Check if free shipping coupon applied
-        if (cupon && cupon.tipo === "envio_gratis") {
-          setCostoEnvio(0);
-        } else {
-          setCostoEnvio(data.costo_envio);
-        }
-      }
-    } catch (e) {
-      setCostoEnvio(2.0);
+      const res = await fetch(`${API_URL}/restaurantes`);
+      const lista = res.ok ? await res.json() : [];
+      const r = (Array.isArray(lista) ? lista : []).find((x: any) => x.id === restauranteId);
+      const base = Number(r?.costo_envio_base) || 0;
+      setEnvioBase(base);
+      setCostoEnvio(cupon && cupon.tipo === "envio_gratis" ? 0 : base);
+    } catch {
+      // Sin conexión se mantiene el último valor; el servidor calcula el envío real.
     }
   };
 
@@ -117,7 +106,7 @@ export const CarritoProvider = ({
   const removerCupon = () => {
     setCupon(null);
     // Re-trigger quote or reset default if needed, for now just simplistic
-    if (tipoServicio === "delivery") setCostoEnvio(2.0); // Would be better to re-quote
+    if (tipoServicio === "delivery") setCostoEnvio(envioBase);
   };
 
   const agregarItem = (nuevoItem: ItemCarrito) => {
@@ -151,7 +140,8 @@ export const CarritoProvider = ({
   const limpiarCarrito = () => {
     setItems([]);
     setCupon(null);
-    setCostoEnvio(2.0);
+    setCostoEnvio(0);
+    setEnvioBase(0);
   };
 
   const subTotal = items.reduce(
@@ -181,6 +171,7 @@ export const CarritoProvider = ({
         subTotal, // Expose subtotal
         descuento, // Expose discount
         cupon, // Expose coupon object
+        envioBase,
         aplicarCupon,
         removerCupon,
 

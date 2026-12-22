@@ -1,90 +1,143 @@
-import { FontAwesome5 } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+
+import { Aparece, Aviso, Cargando, EstadoVacio, Hoja, IconoMarca, Pantalla, TituloSeccion } from "../../src/componentes";
+import { API_URL } from "../../src/servicios/BaseDeDatos";
+import { useAuthStore } from "../../src/stores/useAuthStore";
+import { imagenes } from "../../src/tema/imagenes";
+import { colores, formatoMonto, radios } from "../../src/tema/tokens";
+import { resumenGanancias, type PedidoRepartidor, type Periodo } from "../../src/utils/ganancias";
+
+const PERIODOS: { id: Periodo; texto: string }[] = [
+  { id: "semana", texto: "Esta semana" },
+  { id: "mes", texto: "Este mes" },
+  { id: "todo", texto: "Todo" },
+];
 
 export default function DriverGanancias() {
+  const { repartidorInfo } = useAuthStore();
+  const [pedidos, setPedidos] = useState<PedidoRepartidor[]>([]);
+  const [estado, setEstado] = useState<"cargando" | "listo" | "error">("cargando");
+  const [periodo, setPeriodo] = useState<Periodo>("semana");
+  const [recargando, setRecargando] = useState(false);
+
+  const cargar = useCallback(async () => {
+    if (!repartidorInfo?.id) {
+      setPedidos([]);
+      setEstado("listo");
+      return;
+    }
+    try {
+      const res = await fetch(`${API_URL}/pedidos?repartidor_id=${repartidorInfo.id}`);
+      if (!res.ok) throw new Error(String(res.status));
+      const data = await res.json();
+      setPedidos(Array.isArray(data) ? data : []);
+      setEstado("listo");
+    } catch {
+      setEstado("error");
+    }
+  }, [repartidorInfo?.id]);
+
+  useEffect(() => {
+    cargar();
+  }, [cargar]);
+
+  const r = useMemo(() => resumenGanancias(pedidos, periodo), [pedidos, periodo]);
+  const etiqueta = PERIODOS.find((p) => p.id === periodo)?.texto ?? "";
+
   return (
-    <View style={styles.container}>
-      <LinearGradient colors={["#C21833", "#9f1239"]} style={styles.header}>
-        <Text style={styles.headerTitle}>Mis Ganancias</Text>
-        <Text style={styles.totalAmount}>$450.00</Text>
-        <Text style={styles.subtext}>Esta semana</Text>
-      </LinearGradient>
+    <Pantalla
+      etiqueta={etiqueta}
+      titulo={formatoMonto(r.total)}
+      subtitulo="Ganado en envíos entregados"
+      imagen={imagenes.cabeceraRepartidor}
+      alto={150}
+      solape={36}
+      recargando={recargando}
+      onRecargar={async () => {
+        setRecargando(true);
+        await cargar();
+        setRecargando(false);
+      }}
+    >
+      <Aparece style={estilos.chips}>
+        {PERIODOS.map((p) => {
+          const activo = p.id === periodo;
+          return (
+            <Pressable
+              key={p.id}
+              onPress={() => setPeriodo(p.id)}
+              style={[estilos.chip, activo && estilos.chipActivo]}
+              accessibilityRole="button"
+              accessibilityState={{ selected: activo }}
+            >
+              <Text style={[estilos.chipTexto, activo && { color: colores.blanco }]}>{p.texto}</Text>
+            </Pressable>
+          );
+        })}
+      </Aparece>
 
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.statRow}>
-          <View style={styles.statCard}>
-            <FontAwesome5 name="check-circle" size={24} color="#C21833" />
-            <Text style={styles.statValue}>24</Text>
-            <Text style={styles.statLabel}>Completados</Text>
-          </View>
-          <View style={styles.statCard}>
-            <FontAwesome5 name="clock" size={24} color="#eab308" />
-            <Text style={styles.statValue}>12h</Text>
-            <Text style={styles.statLabel}>En Línea</Text>
-          </View>
-        </View>
+      <Aparece indice={1} style={estilos.datos}>
+        <Hoja relleno={14} style={{ flex: 1 }}>
+          <IconoMarca icono="checkmark-done" tam={40} />
+          <Text style={estilos.valor}>{r.entregas.length}</Text>
+          <Text style={estilos.texto}>Entregas</Text>
+        </Hoja>
+        <Hoja relleno={14} style={{ flex: 1 }}>
+          <IconoMarca icono="trending-up" tam={40} oscuro />
+          <Text style={estilos.valor}>{formatoMonto(r.promedio)}</Text>
+          <Text style={estilos.texto}>Promedio por entrega</Text>
+        </Hoja>
+      </Aparece>
 
-        <Text style={styles.sectionTitle}>Historial Reciente</Text>
-
-        {/* Mock List */}
-        {[1, 2, 3].map((i) => (
-          <View key={i} style={styles.historyItem}>
-            <View>
-              <Text style={styles.historyDate}>Hoy, 14:30 PM</Text>
-              <Text style={styles.historyId}>Pedido #{100 + i}</Text>
-            </View>
-            <Text style={styles.historyAmount}>+$15.00</Text>
-          </View>
-        ))}
-      </ScrollView>
-    </View>
+      <TituloSeccion titulo="Historial" />
+      {estado === "cargando" ? (
+        <Cargando />
+      ) : estado === "error" ? (
+        <Aviso tipo="error" texto="No pudimos cargar tus entregas." accion="Reintentar" onAccion={() => { setEstado("cargando"); cargar(); }} />
+      ) : r.entregas.length === 0 ? (
+        <EstadoVacio
+          icono="wallet-outline"
+          imagen={imagenes.vacioGanancias}
+          titulo="Todavía no hay entregas"
+          mensaje={periodo === "todo" ? "Cuando entregues tu primer pedido, lo verás aquí." : "No entregaste pedidos en este período."}
+        />
+      ) : (
+        r.entregas.map((p, i) => {
+          const f = new Date(p.fecha_entrega_real || p.fecha_creacion || "");
+          return (
+            <Aparece key={p.id} indice={i} style={{ marginBottom: 10 }}>
+              <Hoja relleno={14}>
+                <View style={estilos.fila}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={estilos.pedido}>Pedido #{p.id}</Text>
+                    <Text style={estilos.detalle} numberOfLines={1}>
+                      {[p.restaurante_nombre, Number.isFinite(f.getTime()) ? f.toLocaleDateString("es-BO", { day: "numeric", month: "short" }) : null]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </Text>
+                  </View>
+                  <Text style={estilos.monto}>+{formatoMonto(Number(p.costo_envio) || 0)}</Text>
+                </View>
+              </Hoja>
+            </Aparece>
+          );
+        })
+      )}
+    </Pantalla>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f8fafc" },
-  header: {
-    padding: 30,
-    alignItems: "center",
-    borderBottomLeftRadius: 30,
-    borderBottomRightRadius: 30,
-  },
-  headerTitle: { color: "#fff", fontSize: 18, marginBottom: 10 },
-  totalAmount: { color: "#fff", fontSize: 40, fontWeight: "bold" },
-  subtext: { color: "rgba(255,255,255,0.8)" },
-  content: { padding: 20 },
-  statRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 30,
-  },
-  statCard: {
-    backgroundColor: "#fff",
-    width: "48%",
-    padding: 20,
-    borderRadius: 15,
-    alignItems: "center",
-    elevation: 3,
-  },
-  statValue: { fontSize: 24, fontWeight: "bold", marginVertical: 5 },
-  statLabel: { color: "#64748b" },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    marginBottom: 15,
-    color: "#333",
-  },
-  historyItem: {
-    backgroundColor: "#fff",
-    padding: 15,
-    borderRadius: 10,
-    marginBottom: 10,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  historyDate: { color: "#64748b", fontSize: 12 },
-  historyId: { fontWeight: "bold", fontSize: 16 },
-  historyAmount: { color: "#10b981", fontWeight: "bold", fontSize: 16 },
+const estilos = StyleSheet.create({
+  chips: { flexDirection: "row", gap: 8 },
+  chip: { paddingHorizontal: 16, height: 38, borderRadius: radios.pildora, backgroundColor: colores.blanco, justifyContent: "center", borderWidth: 1, borderColor: colores.linea },
+  chipActivo: { backgroundColor: colores.carmesi, borderColor: colores.carmesi },
+  chipTexto: { fontSize: 14, fontWeight: "700", color: colores.tinta },
+  datos: { flexDirection: "row", gap: 12, marginTop: 16 },
+  valor: { marginTop: 10, fontSize: 20, fontWeight: "800", color: colores.tinta },
+  texto: { fontSize: 13, color: colores.gris },
+  fila: { flexDirection: "row", alignItems: "center", gap: 10 },
+  pedido: { fontSize: 15.5, fontWeight: "800", color: colores.tinta },
+  detalle: { fontSize: 13, color: colores.gris, marginTop: 2 },
+  monto: { fontSize: 16, fontWeight: "800", color: colores.exito },
 });

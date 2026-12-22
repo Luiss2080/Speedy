@@ -58,7 +58,7 @@ const NEW_PRODUCTS = [
 
   // Bebidas
   {
-    nombre: "Refresco Coca-Cola",
+    nombre: "Refresco de cola",
     descripcion: "Lata 355ml",
     precio: 25,
     categoria_kw: "Bebidas",

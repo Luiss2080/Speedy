@@ -355,8 +355,8 @@ INSERT INTO categorias (nombre, slug, icono, color) VALUES
 ('Pizza', 'pizza', 'pizza-slice', '#fee2e2');
 
 INSERT INTO restaurantes (nombre, tiempo_estimado_min, tiempo_estimado_max, costo_envio_base, categoria_id) VALUES
-('Burger King', 25, 40, 5.00, 1),
-('Pizza Hut', 40, 60, 7.00, 2);
+('Parrilla Brava', 25, 40, 5.00, 1),
+('Horno Napolitano', 40, 60, 7.00, 2);
 
 -- (Nota: Para producción, llenar con más datos usando scripts masivos)
 

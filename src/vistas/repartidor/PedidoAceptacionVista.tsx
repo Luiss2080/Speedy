@@ -1,203 +1,148 @@
-import { FontAwesome5 } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import React, { useState } from "react";
-import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import MapView, { Marker } from "react-native-maps";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+
+import { Aparece, Aviso, BotonDegradado, Cargando, DialogoApp, EstadoVacio, Hoja, Pantalla, TituloSeccion } from "../../componentes";
+import { usePedidoRepartidor } from "../../controladores/usePedidoRepartidor";
+import { aceptarPedido } from "../../servicios/BaseDeDatos";
+import { authHeaders } from "../../stores/useAuthStore";
+import { imagenes } from "../../tema/imagenes";
+import { colores, formatoMonto } from "../../tema/tokens";
 
 export default function PedidoAceptacionVista() {
   const router = useRouter();
-  const params = useLocalSearchParams();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { pedido: p, estado, reintentar } = usePedidoRepartidor(id);
+  const [preguntar, setPreguntar] = useState(false);
   const [aceptando, setAceptando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  // Mock Data (In real app, fetch from ID)
-  const pedido = {
-    id: params.id || "#12345",
-    restaurante: "Parrilla Brava",
-    direccion_restaurante: "Av. Libertador 123",
-    cliente: "Juan Pérez",
-    direccion_cliente: "Calle 10, Nro 45",
-    total: 15.5,
-    ganancia: 3.5,
-    distancia: "2.5 km",
-    items: 3,
-  };
+  const disponible = p && ["pendiente", "confirmado"].includes(p.estado);
+  const items: any[] = p?.items ?? [];
+  const unidades = items.reduce((s, i) => s + (Number(i.cantidad) || 0), 0);
 
-  const handleAceptar = () => {
-    Alert.alert("Aceptar Pedido", "¿Estás seguro de aceptar este pedido?", [
-      { text: "Cancelar", style: "cancel" },
-      {
-        text: "Aceptar",
-        onPress: () => {
-          setAceptando(true);
-          setTimeout(() => {
-            router.replace("/repartidor/entrega"); // Navigate to active delivery
-          }, 1000);
-        },
-      },
-    ]);
+  const aceptar = async () => {
+    setPreguntar(false);
+    setAceptando(true);
+    setError(null);
+    const r = await aceptarPedido(id, authHeaders());
+    setAceptando(false);
+    if (!r.success) {
+      setError(r.message || "No se pudo aceptar el pedido.");
+      return;
+    }
+    router.replace({ pathname: "/repartidor/entrega", params: { id: String(id) } } as any);
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["bottom"]}>
-      <View style={styles.mapContainer}>
-        <MapView
-          style={styles.map}
-          initialRegion={{
-            latitude: -17.393835,
-            longitude: -66.156946,
-            latitudeDelta: 0.01,
-            longitudeDelta: 0.01,
-          }}
-        >
-          <Marker
-            coordinate={{ latitude: -17.393835, longitude: -66.156946 }}
-            title="Restaurante"
-            pinColor="red"
-          />
-          <Marker
-            coordinate={{ latitude: -17.396835, longitude: -66.154946 }}
-            title="Cliente"
-            pinColor="blue"
-          />
-        </MapView>
+    <>
+      <Stack.Screen options={{ headerShown: false }} />
+      <Pantalla
+        etiqueta={p ? `Pedido #${p.codigo_seguimiento || p.id}` : "Pedido nuevo"}
+        titulo={p ? formatoMonto(Number(p.costo_envio) || 0) : "Cargando…"}
+        subtitulo="Lo que ganas con esta entrega"
+        imagen={imagenes.cabeceraRepartidor}
+        onAtras={() => router.back()}
+        alto={150}
+        solape={36}
+        pie={
+          disponible ? <BotonDegradado texto="Aceptar pedido" icono="checkmark-circle-outline" onPress={() => setPreguntar(true)} cargando={aceptando} /> : undefined
+        }
+      >
+        {estado === "cargando" ? (
+          <Cargando texto="Cargando el pedido…" />
+        ) : estado === "error" ? (
+          <Aviso tipo="error" texto="No pudimos cargar el pedido." accion="Reintentar" onAccion={reintentar} />
+        ) : estado === "noExiste" || !p ? (
+          <EstadoVacio icono="cube-outline" imagen={imagenes.buscandoPedidos} titulo="Pedido no encontrado" mensaje="Puede que el cliente lo haya cancelado." accion="Volver" onAccion={() => router.back()} />
+        ) : (
+          <>
+            {!disponible ? (
+              <View style={{ marginBottom: 14 }}>
+                <Aviso tipo="aviso" texto="Este pedido ya no está disponible." />
+              </View>
+            ) : null}
+            <Aparece>
+              <Hoja relleno={16}>
+                <Parada icono="storefront" color={colores.carmesi} titulo={p.restaurante_nombre || "Restaurante"} detalle={p.restaurante_direccion || "Recoges aquí"} etiqueta="Recoger" />
+                <View style={estilos.raya} />
+                {p.tipo_servicio === "retiro" ? (
+                  <Parada icono="walk" color={colores.gris} titulo="El cliente lo recoge" detalle="No hay entrega a domicilio" etiqueta="Retiro" />
+                ) : (
+                  <Parada icono="home" color={colores.exito} titulo={p.direccion_entrega_titulo || "Cliente"} detalle={p.direccion_entrega_texto || "Dirección del cliente"} etiqueta="Entregar" />
+                )}
+              </Hoja>
+            </Aparece>
 
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => router.back()}
-        >
-          <FontAwesome5 name="arrow-left" size={20} color="#1F2937" />
-        </TouchableOpacity>
-      </View>
-
-      <View style={styles.cardContainer}>
-        <View style={styles.handleBar} />
-
-        <View style={styles.headerRow}>
-          <View>
-            <Text style={styles.gananciaLabel}>Ganancia estimada</Text>
-            <Text style={styles.gananciaValue}>
-              ${pedido.ganancia.toFixed(2)}
-            </Text>
-          </View>
-          <View style={styles.statsRow}>
-            <View style={styles.statItem}>
-              <FontAwesome5 name="road" size={14} color="#6B7280" />
-              <Text style={styles.statText}>{pedido.distancia}</Text>
-            </View>
-            <View style={styles.statItem}>
-              <FontAwesome5 name="shopping-bag" size={14} color="#6B7280" />
-              <Text style={styles.statText}>{pedido.items} items</Text>
-            </View>
-          </View>
-        </View>
-
-        <View style={styles.divider} />
-
-        <View style={styles.routeStep}>
-          <View style={[styles.dot, { backgroundColor: "#EF4444" }]} />
-          <View style={styles.routeContent}>
-            <Text style={styles.stepTitle}>{pedido.restaurante}</Text>
-            <Text style={styles.stepSubtitle}>
-              {pedido.direccion_restaurante}
-            </Text>
-          </View>
-        </View>
-
-        <View style={styles.routeConnector} />
-
-        <View style={styles.routeStep}>
-          <View style={[styles.dot, { backgroundColor: "#3B82F6" }]} />
-          <View style={styles.routeContent}>
-            <Text style={styles.stepTitle}>Entrega a {pedido.cliente}</Text>
-            <Text style={styles.stepSubtitle}>{pedido.direccion_cliente}</Text>
-          </View>
-        </View>
-
-        <TouchableOpacity
-          style={styles.acceptButton}
-          onPress={handleAceptar}
-          disabled={aceptando}
-        >
-          <LinearGradient
-            colors={["#10B981", "#059669"]}
-            style={styles.gradientBtn}
-          >
-            {aceptando ? (
-              <Text style={styles.btnText}>Asignando...</Text>
-            ) : (
-              <Text style={styles.btnText}>Aceptar Pedido</Text>
-            )}
-          </LinearGradient>
-        </TouchableOpacity>
-      </View>
-    </SafeAreaView>
+            <TituloSeccion titulo={`Pedido · ${unidades} ${unidades === 1 ? "unidad" : "unidades"}`} />
+            <Aparece indice={1}>
+              <Hoja relleno={16}>
+                {items.map((it) => (
+                  <View key={it.id} style={estilos.item}>
+                    <Text style={estilos.cantidad}>{it.cantidad}×</Text>
+                    <Text style={estilos.nombre}>{it.nombre_producto_snapshot || "Plato"}</Text>
+                  </View>
+                ))}
+                <View style={estilos.separador} />
+                <View style={estilos.item}>
+                  <Ionicons name={/tarjeta/i.test(p.metodo_pago || "") ? "card-outline" : "cash-outline"} size={18} color={colores.gris} />
+                  <Text style={estilos.nombre}>{/tarjeta/i.test(p.metodo_pago || "") ? "Ya pagado con tarjeta" : `Cobrar ${formatoMonto(Number(p.total_final) || 0)} en efectivo`}</Text>
+                </View>
+                {p.notas ? (
+                  <View style={estilos.item}>
+                    <Ionicons name="chatbubble-ellipses-outline" size={18} color={colores.gris} />
+                    <Text style={estilos.nombre}>«{p.notas}»</Text>
+                  </View>
+                ) : null}
+              </Hoja>
+            </Aparece>
+            {error ? (
+              <View style={{ marginTop: 14 }}>
+                <Aviso tipo="error" texto={error} />
+              </View>
+            ) : null}
+          </>
+        )}
+      </Pantalla>
+      <DialogoApp
+        visible={preguntar}
+        icono="bicycle-outline"
+        titulo="¿Aceptas este pedido?"
+        mensaje="Te comprometes a recogerlo y entregarlo. El cliente verá tu nombre."
+        textoAceptar="Aceptar"
+        textoCancelar="Todavía no"
+        onCancelar={() => setPreguntar(false)}
+        onAceptar={aceptar}
+      />
+    </>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff" },
-  mapContainer: { flex: 1 },
-  map: { width: "100%", height: "100%" },
-  backButton: {
-    position: "absolute",
-    top: 40,
-    left: 20,
-    backgroundColor: "#fff",
-    padding: 10,
-    borderRadius: 20,
-    shadowColor: "#000",
-    elevation: 5,
-  },
-  cardContainer: {
-    backgroundColor: "#fff",
-    borderTopLeftRadius: 25,
-    borderTopRightRadius: 25,
-    padding: 25,
-    marginTop: -20,
-    shadowColor: "#000",
-    shadowOffset: { height: -2, width: 0 },
-    shadowOpacity: 0.1,
-    elevation: 10,
-  },
-  handleBar: {
-    width: 40,
-    height: 5,
-    backgroundColor: "#E5E7EB",
-    borderRadius: 2.5,
-    alignSelf: "center",
-    marginBottom: 20,
-  },
-  headerRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 15,
-  },
-  gananciaLabel: { color: "#6B7280", fontSize: 14 },
-  gananciaValue: { color: "#10B981", fontSize: 24, fontWeight: "bold" },
-  statsRow: { flexDirection: "row", gap: 15 },
-  statItem: { flexDirection: "row", alignItems: "center", gap: 5 },
-  statText: { color: "#374151", fontWeight: "500" },
-  divider: { height: 1, backgroundColor: "#F3F4F6", marginVertical: 15 },
-  routeStep: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    marginBottom: 5,
-  },
-  dot: { width: 12, height: 12, borderRadius: 6, marginTop: 5 },
-  routeContent: { marginLeft: 15 },
-  stepTitle: { fontSize: 16, fontWeight: "bold", color: "#1F2937" },
-  stepSubtitle: { color: "#6B7280", marginTop: 2 },
-  routeConnector: {
-    width: 2,
-    height: 30,
-    backgroundColor: "#E5E7EB",
-    marginLeft: 5,
-    marginVertical: -5,
-  },
-  acceptButton: { marginTop: 25 },
-  gradientBtn: { padding: 18, borderRadius: 15, alignItems: "center" },
-  btnText: { color: "#fff", fontSize: 18, fontWeight: "bold" },
+function Parada({ icono, color, titulo, detalle, etiqueta }: { icono: keyof typeof Ionicons.glyphMap; color: string; titulo: string; detalle: string; etiqueta: string }) {
+  return (
+    <View style={estilos.parada} accessible accessibilityLabel={`${etiqueta}: ${titulo}, ${detalle}`}>
+      <View style={[estilos.paradaIcono, { backgroundColor: color }]}>
+        <Ionicons name={icono} size={18} color={colores.blanco} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={estilos.paradaEtiqueta}>{etiqueta}</Text>
+        <Text style={estilos.paradaTitulo}>{titulo}</Text>
+        <Text style={estilos.paradaDetalle}>{detalle}</Text>
+      </View>
+    </View>
+  );
+}
+
+const estilos = StyleSheet.create({
+  parada: { flexDirection: "row", gap: 12, alignItems: "flex-start" },
+  paradaIcono: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" },
+  paradaEtiqueta: { fontSize: 12, fontWeight: "800", color: colores.grisClaro, textTransform: "uppercase", letterSpacing: 0.5 },
+  paradaTitulo: { fontSize: 16, fontWeight: "800", color: colores.tinta, marginTop: 1 },
+  paradaDetalle: { fontSize: 13.5, color: colores.gris, marginTop: 2 },
+  raya: { width: 2, height: 22, backgroundColor: colores.linea, marginLeft: 18, marginVertical: 4 },
+  item: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4 },
+  cantidad: { width: 30, fontSize: 15, fontWeight: "800", color: colores.carmesiOscuro },
+  nombre: { flex: 1, fontSize: 15, color: colores.tinta },
+  separador: { height: StyleSheet.hairlineWidth, backgroundColor: colores.linea, marginVertical: 10 },
 });

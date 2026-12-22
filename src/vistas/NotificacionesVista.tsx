@@ -1,91 +1,110 @@
-import { FontAwesome5 } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
-import { useRouter } from "expo-router";
-import { ScrollView, Text, TouchableOpacity, View } from "react-native";
-import { NotificacionesEstilos } from "../estilos/NotificacionesEstilos";
+import { Stack, useRouter } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
 
-import { useEffect, useState } from "react";
+import { Aparece, Aviso, Cargando, EstadoVacio, Hoja, IconoMarca, Pantalla } from "../componentes";
 import { API_URL } from "../servicios/BaseDeDatos";
 import { useAuthStore } from "../stores/useAuthStore";
+import { imagenes } from "../tema/imagenes";
+import { colores } from "../tema/tokens";
+
+type Notificacion = { id: number; titulo: string; mensaje: string; fecha: string; leida?: number | boolean };
+
+/** «Hace 5 min», «Hace 3 h», «Ayer» o la fecha. */
+export function haceCuanto(fecha: string, ahora = Date.now()): string {
+  const t = new Date(fecha).getTime();
+  if (!Number.isFinite(t)) return "";
+  const min = Math.round((ahora - t) / 60000);
+  if (min < 1) return "Ahora";
+  if (min < 60) return `Hace ${min} min`;
+  const h = Math.round(min / 60);
+  if (h < 24) return `Hace ${h} h`;
+  if (h < 48) return "Ayer";
+  return new Date(t).toLocaleDateString("es-BO", { day: "numeric", month: "short" });
+}
 
 export default function NotificacionesVista() {
   const router = useRouter();
   const { user } = useAuthStore();
-  const [notificaciones, setNotificaciones] = useState<any[]>([]);
+  const [lista, setLista] = useState<Notificacion[]>([]);
+  const [estado, setEstado] = useState<"cargando" | "listo" | "error">("cargando");
+  const [recargando, setRecargando] = useState(false);
 
-  useEffect(() => {
-    if (user) fetchNotificaciones();
+  const cargar = useCallback(async () => {
+    if (!user) return;
+    try {
+      const res = await fetch(`${API_URL}/notificaciones/${user.id}`);
+      if (!res.ok) throw new Error(String(res.status));
+      const data = await res.json();
+      setLista(Array.isArray(data) ? data : []);
+      setEstado("listo");
+    } catch {
+      setEstado("error");
+    }
   }, [user]);
 
-  const fetchNotificaciones = async () => {
-    try {
-      const res = await fetch(`${API_URL}/notificaciones/${user?.id}`);
-      const data = await res.json();
-      if (Array.isArray(data)) {
-        setNotificaciones(
-          data.map((n) => ({
-            id: n.id,
-            titulo: n.titulo,
-            mensaje: n.mensaje,
-            tiempo: new Date(n.fecha).toLocaleDateString(),
-            icono: "bell",
-            color: "#C21833",
-          })),
-        );
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  };
+  useEffect(() => {
+    cargar();
+  }, [cargar]);
 
   return (
-    <View style={NotificacionesEstilos.contenedor}>
-      <LinearGradient
-        colors={["#C21833", "#9f1239"]}
-        style={NotificacionesEstilos.encabezado}
+    <>
+      <Stack.Screen options={{ headerShown: false }} />
+      <Pantalla
+        etiqueta="Novedades"
+        titulo="Notificaciones"
+        subtitulo="Pedidos, promos y avisos"
+        onAtras={() => router.back()}
+        alto={120}
+        recargando={recargando}
+        onRecargar={async () => {
+          setRecargando(true);
+          await cargar();
+          setRecargando(false);
+        }}
       >
-        <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <TouchableOpacity
-            onPress={() => router.back()}
-            style={{ marginRight: 15 }}
-          >
-            <FontAwesome5 name="arrow-left" size={20} color="#fff" />
-          </TouchableOpacity>
-          <Text style={NotificacionesEstilos.tituloEncabezado}>
-            Notificaciones
-          </Text>
-        </View>
-      </LinearGradient>
-
-      <ScrollView contentContainerStyle={NotificacionesEstilos.lista}>
-        {notificaciones.length === 0 ? (
-          <Text style={{ textAlign: "center", marginTop: 20, color: "#666" }}>
-            No tienes notificaciones.
-          </Text>
+        {estado === "cargando" ? (
+          <Cargando />
+        ) : estado === "error" ? (
+          <Aviso tipo="error" texto="No pudimos cargar tus notificaciones." accion="Reintentar" onAccion={() => { setEstado("cargando"); cargar(); }} />
+        ) : lista.length === 0 ? (
+          <EstadoVacio
+            icono="notifications-outline"
+            imagen={imagenes.vacioNotificaciones}
+            titulo="Estás al día"
+            mensaje="Aquí verás el estado de tus pedidos y las promos nuevas."
+          />
         ) : (
-          notificaciones.map((noti) => (
-            <View key={noti.id} style={NotificacionesEstilos.item}>
-              <View
-                style={[
-                  NotificacionesEstilos.iconoContenedor,
-                  { backgroundColor: noti.color + "20" },
-                ]}
-              >
-                <FontAwesome5 name={noti.icono} size={20} color={noti.color} />
-              </View>
-              <View style={NotificacionesEstilos.contenido}>
-                <Text style={NotificacionesEstilos.tituloNotificacion}>
-                  {noti.titulo}
-                </Text>
-                <Text style={NotificacionesEstilos.textoNotificacion}>
-                  {noti.mensaje}
-                </Text>
-                <Text style={NotificacionesEstilos.tiempo}>{noti.tiempo}</Text>
-              </View>
-            </View>
+          lista.map((n, i) => (
+            <Aparece key={n.id} indice={i} style={{ marginBottom: 12 }}>
+              <Hoja relleno={14}>
+                <View style={estilos.fila}>
+                  <IconoMarca icono="notifications" tam={44} oscuro={!!n.leida} />
+                  <View style={{ flex: 1 }}>
+                    <View style={estilos.cabecera}>
+                      <Text style={estilos.titulo} numberOfLines={1}>
+                        {n.titulo}
+                      </Text>
+                      <Text style={estilos.tiempo}>{haceCuanto(n.fecha)}</Text>
+                    </View>
+                    <Text style={estilos.mensaje}>{n.mensaje}</Text>
+                  </View>
+                  {!n.leida ? <View style={estilos.punto} accessibilityLabel="Sin leer" /> : null}
+                </View>
+              </Hoja>
+            </Aparece>
           ))
         )}
-      </ScrollView>
-    </View>
+      </Pantalla>
+    </>
   );
 }
+
+const estilos = StyleSheet.create({
+  fila: { flexDirection: "row", gap: 12, alignItems: "flex-start" },
+  cabecera: { flexDirection: "row", alignItems: "center", gap: 8 },
+  titulo: { flex: 1, fontSize: 15.5, fontWeight: "800", color: colores.tinta },
+  tiempo: { fontSize: 12, color: colores.grisClaro },
+  mensaje: { marginTop: 3, fontSize: 14, color: colores.gris, lineHeight: 19 },
+  punto: { width: 10, height: 10, borderRadius: 5, backgroundColor: colores.carmesi, marginTop: 6 },
+});

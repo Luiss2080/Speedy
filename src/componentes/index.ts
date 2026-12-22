@@ -18,3 +18,4 @@ export { MarcadorImagen } from "./MarcadorImagen";
 export { HojaApp } from "./HojaApp";
 export { OpcionHoja } from "./OpcionHoja";
 export { ChipEstado } from "./ChipEstado";
+export { Chips } from "./Chips";

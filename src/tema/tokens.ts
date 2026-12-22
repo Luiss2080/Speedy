@@ -46,12 +46,12 @@ export const sombra = {
 
 /**
  * Formatea un monto con dos decimales y el signo delante de la moneda.
- * formatoMonto(-0.5) → "-$0.50" (CrucePass perdía el signo en este caso).
+ * formatoMonto(12.5) → "Bs 12.50" y formatoMonto(-0.5) → "-Bs 0.50" (CrucePass perdía el signo en este caso).
  */
-export function formatoMonto(valor: number, moneda = "$"): string {
+export function formatoMonto(valor: number, moneda = "Bs"): string {
   const n = Number.isFinite(valor) ? valor : 0;
   const signo = n < 0 && Math.abs(n) >= 0.005 ? "-" : "";
-  return `${signo}${moneda}${Math.abs(n).toFixed(2)}`;
+  return `${signo}${moneda} ${Math.abs(n).toFixed(2)}`;
 }
 
 /** Tamaños y pesos de texto (en CrucePass: títulos 20–24 en 800, cuerpo 14–15.5). */

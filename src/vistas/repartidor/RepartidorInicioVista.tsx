@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { StyleSheet, Switch, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import {
   AccesoRapido,
@@ -14,6 +14,7 @@ import {
   IconoMarca,
   Pantalla,
   TituloSeccion,
+  Interruptor,
 } from "../../componentes";
 import { API_URL } from "../../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../../stores/useAuthStore";
@@ -79,11 +80,9 @@ export default function RepartidorInicioVista() {
                 {conectado ? "Te avisaremos cuando haya pedidos cerca." : "Conéctate para ver pedidos nuevos."}
               </Text>
             </View>
-            <Switch
+            <Interruptor
               value={conectado}
               onValueChange={setConectado}
-              trackColor={{ false: colores.linea, true: colores.carmesi }}
-              thumbColor={colores.blanco}
               accessibilityLabel="Recibir pedidos"
             />
           </View>

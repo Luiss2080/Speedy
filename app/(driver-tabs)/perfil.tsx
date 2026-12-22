@@ -1,11 +1,9 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Switch } from "react-native";
 
-import { Aparece, Hoja, OpcionHoja, Pantalla, TituloSeccion } from "../../src/componentes";
+import { Aparece, Hoja, OpcionHoja, Pantalla, TituloSeccion, Interruptor } from "../../src/componentes";
 import { useAuthStore } from "../../src/stores/useAuthStore";
 import { imagenes } from "../../src/tema/imagenes";
-import { colores } from "../../src/tema/tokens";
 import { CerrarSesion, DatosCuenta, VersionApp } from "../../src/vistas/comun/MenuCuenta";
 
 export default function DriverPerfil() {
@@ -46,11 +44,9 @@ export default function DriverPerfil() {
             titulo="Avisos de pedidos nuevos"
             detalle={avisos ? "Activados" : "Desactivados"}
             derecha={
-              <Switch
+              <Interruptor
                 value={avisos}
                 onValueChange={setAvisos}
-                trackColor={{ false: colores.linea, true: colores.carmesi }}
-                thumbColor={colores.blanco}
                 accessibilityLabel="Avisos de pedidos nuevos"
               />
             }

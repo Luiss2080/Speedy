@@ -1,8 +1,8 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
-import { Image, StyleSheet, Switch, Text, View } from "react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
 
-import { Aparece, Aviso, Cargando, EstadoVacio, Hoja, Pantalla, TituloSeccion } from "../../componentes";
+import { Aparece, Aviso, Cargando, EstadoVacio, Hoja, Pantalla, TituloSeccion, Interruptor } from "../../componentes";
 import { panelDisponible, panelMenu } from "../../servicios/BaseDeDatos";
 import { authHeaders } from "../../stores/useAuthStore";
 import { fuenteImagen, imagenes } from "../../tema/imagenes";
@@ -93,11 +93,9 @@ export default function MenuLocalVista() {
                         {p.disponible ? "Disponible" : "Agotado"}
                       </Text>
                     </View>
-                    <Switch
+                    <Interruptor
                       value={p.disponible}
                       onValueChange={(v) => cambiar(p, v)}
-                      trackColor={{ false: colores.linea, true: colores.carmesi }}
-                      thumbColor={colores.blanco}
                       accessibilityLabel={`${p.nombre} disponible`}
                     />
                   </View>

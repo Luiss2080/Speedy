@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { Aparece, Aviso, BotonDegradado, Cargando, ChipEstado, EstadoVacio, Hoja, MarcadorImagen, Pantalla } from "../../componentes";
 import { API_URL } from "../../servicios/BaseDeDatos";
-import { useAuthStore } from "../../stores/useAuthStore";
+import { authHeaders, useAuthStore } from "../../stores/useAuthStore";
 import { imagenes } from "../../tema/imagenes";
 import { colores, formatoMonto, radios } from "../../tema/tokens";
 import { pedidoActivo } from "../../utils/estadosPedido";
@@ -27,7 +27,7 @@ export default function HistorialPedidosVista() {
   const cargar = useCallback(async () => {
     if (!user) return;
     try {
-      const res = await fetch(`${API_URL}/pedidos?usuario_id=${user.id}`);
+      const res = await fetch(`${API_URL}/pedidos`, { headers: authHeaders() });
       if (!res.ok) throw new Error(String(res.status));
       const data = await res.json();
       const lista = Array.isArray(data) ? data : [];

@@ -1,197 +1,163 @@
-import { FontAwesome5, MaterialCommunityIcons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
-import {
-  Image,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { Stack, useRouter } from "expo-router";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+
+import { Aparece, Aviso, BotonDegradado, Cargando, EstadoVacio, Hoja, Pantalla, TituloSeccion } from "../componentes";
 import { useProductoControlador } from "../controladores/useProductoControlador";
-import { ProductoEstilos } from "../estilos/ProductoEstilos";
+import { fuenteImagen } from "../tema/imagenes";
+import { colores, formatoMonto, radios } from "../tema/tokens";
 
 export default function ProductoVista() {
   const router = useRouter();
-  const {
-    producto,
-    loading,
-    cantidad,
-    instrucciones,
-    setInstrucciones,
-    extrasSeleccionados,
-    toggleExtra,
-    incrementarCantidad,
-    decrementarCantidad,
-    agregarAlCarrito,
-    total,
-    esFavorito,
-    toggleFavorito,
-  } = useProductoControlador();
-
-  if (loading || !producto) {
-    return (
-      <View
-        style={[
-          ProductoEstilos.contenedor,
-          { justifyContent: "center", alignItems: "center" },
-        ]}
-      >
-        <Text>Cargando producto...</Text>
-      </View>
-    );
-  }
+  const c = useProductoControlador();
+  const p = c.producto;
 
   return (
-    <View style={ProductoEstilos.contenedor}>
-      <ScrollView contentContainerStyle={ProductoEstilos.scrollContent}>
-        {/* Header Image & Buttons */}
-        <View style={ProductoEstilos.headerImagen}>
-          <Image
-            source={{ uri: producto.imagen }}
-            style={ProductoEstilos.imagen}
-          />
-          <View
-            style={{
-              position: "absolute",
-              top: 0,
-              left: 0,
-              right: 0,
-              height: 100,
-              backgroundColor: "rgba(0,0,0,0.3)",
-            }}
-          />
-          <TouchableOpacity
-            style={ProductoEstilos.botonAtras}
-            onPress={() => router.back()}
-          >
-            <FontAwesome5 name="arrow-left" size={20} color="#1f2937" />
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={ProductoEstilos.botonFavorito}
-            onPress={toggleFavorito}
-          >
-            <MaterialCommunityIcons
-              name={esFavorito ? "heart" : "heart-outline"}
-              size={24}
-              color={esFavorito ? "#ef4444" : "#1f2937"}
-            />
-          </TouchableOpacity>
-        </View>
-
-        <View style={ProductoEstilos.infoContenedor}>
-          {/* Header Info */}
-          <View style={ProductoEstilos.encabezadoInfo}>
-            <Text style={ProductoEstilos.nombre}>{producto.nombre}</Text>
-            <Text style={ProductoEstilos.precio}>
-              ${producto.precio.toFixed(2)}
-            </Text>
-          </View>
-
-          {/* Meta Info */}
-          <View style={ProductoEstilos.metaInfo}>
-            {producto.calorias && (
-              <View style={ProductoEstilos.etiquetaMeta}>
-                <MaterialCommunityIcons name="fire" size={16} color="#f97316" />
-                <Text style={ProductoEstilos.textoMeta}>
-                  {producto.calorias} kcal
-                </Text>
+    <>
+      <Stack.Screen options={{ headerShown: false }} />
+      <Pantalla
+        etiqueta={p?.restaurante}
+        titulo={p?.nombre || (c.estado === "cargando" ? "Cargando…" : "Plato")}
+        subtitulo={p ? formatoMonto(p.precio) : undefined}
+        imagen={p ? fuenteImagen(p.imagen, "producto", `${p.nombre} ${p.descripcion ?? ""}`) : undefined}
+        onAtras={() => router.back()}
+        acciones={
+          p
+            ? [{ icono: c.esFavorito ? "heart" : "heart-outline", etiqueta: c.esFavorito ? "Quitar de favoritos" : "Guardar en favoritos", onPress: c.toggleFavorito }]
+            : []
+        }
+        alto={220}
+        solape={36}
+        pie={
+          p && p.disponible ? (
+            <View style={estilos.pie}>
+              <View style={estilos.contador} accessibilityLabel={`Cantidad: ${c.cantidad}`}>
+                <BotonCantidad icono="remove" etiqueta="Uno menos" onPress={c.decrementarCantidad} deshabilitado={c.cantidad <= 1} />
+                <Text style={estilos.cantidad}>{c.cantidad}</Text>
+                <BotonCantidad icono="add" etiqueta="Uno más" onPress={c.incrementarCantidad} />
               </View>
-            )}
-            {producto.tiempoPreparacion && (
-              <View style={ProductoEstilos.etiquetaMeta}>
-                <MaterialCommunityIcons
-                  name="clock-outline"
-                  size={16}
-                  color="#3b82f6"
-                />
-                <Text style={ProductoEstilos.textoMeta}>
-                  {producto.tiempoPreparacion}
-                </Text>
+              <View style={{ flex: 1 }}>
+                <BotonDegradado texto={`Agregar · ${formatoMonto(c.total)}`} icono="bag-add-outline" onPress={c.agregarAlCarrito} />
               </View>
-            )}
-          </View>
-
-          <Text style={ProductoEstilos.descripcion}>
-            {producto.descripcion}
-          </Text>
-
-          {/* Extras Selection */}
-          <Text style={ProductoEstilos.tituloSeccion}>
-            Personaliza tu orden
-          </Text>
-          {producto.extrasDisponibles?.map((extra) => {
-            const isSelected = extrasSeleccionados.includes(extra.id);
-            return (
-              <TouchableOpacity
-                key={extra.id}
-                style={ProductoEstilos.extraItem}
-                onPress={() => toggleExtra(extra.id)}
-                activeOpacity={0.7}
-              >
-                <View style={ProductoEstilos.extraInfo}>
-                  <View
-                    style={[
-                      ProductoEstilos.checkbox,
-                      isSelected && ProductoEstilos.checkboxSeleccionado,
-                    ]}
-                  >
-                    {isSelected && (
-                      <FontAwesome5 name="check" size={12} color="#fff" />
-                    )}
-                  </View>
-                  <Text style={ProductoEstilos.nombreExtra}>
-                    {extra.nombre}
-                  </Text>
+            </View>
+          ) : undefined
+        }
+      >
+        {c.estado === "cargando" ? (
+          <Cargando texto="Cargando el plato…" />
+        ) : c.estado === "error" ? (
+          <Aviso tipo="error" texto="No pudimos cargar este plato." accion="Reintentar" onAccion={c.reintentar} />
+        ) : c.estado === "noExiste" || !p ? (
+          <EstadoVacio icono="fast-food-outline" titulo="Plato no encontrado" mensaje="Puede que el restaurante lo haya quitado del menú." accion="Volver" onAccion={() => router.back()} />
+        ) : (
+          <>
+            <Aparece>
+              <Hoja relleno={16}>
+                {p.descripcion ? <Text style={estilos.descripcion}>{p.descripcion}</Text> : null}
+                <View style={estilos.etiquetas}>
+                  {p.tiempoPreparacion ? <Etiqueta icono="time-outline" texto={p.tiempoPreparacion} /> : null}
+                  {p.calorias ? <Etiqueta icono="flame-outline" texto={`${p.calorias} kcal`} /> : null}
+                  <Etiqueta icono="pricetag-outline" texto={formatoMonto(p.precio)} />
                 </View>
-                <Text style={ProductoEstilos.precioExtra}>
-                  +${extra.precio.toFixed(2)}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
+                {!p.disponible ? (
+                  <View style={{ marginTop: 12 }}>
+                    <Aviso tipo="aviso" texto="Este plato está agotado por ahora." />
+                  </View>
+                ) : null}
+              </Hoja>
+            </Aparece>
 
-          {/* Special Instructions */}
-          <Text style={ProductoEstilos.tituloSeccion}>
-            Instrucciones especiales
-          </Text>
-          <TextInput
-            style={ProductoEstilos.inputInstrucciones}
-            placeholder="Ej: Sin cebolla, extra salsa..."
-            multiline
-            numberOfLines={4}
-            value={instrucciones}
-            onChangeText={setInstrucciones}
-          />
-        </View>
-      </ScrollView>
+            {p.extrasDisponibles?.length ? (
+              <>
+                <TituloSeccion titulo="Personaliza tu plato" />
+                <Aparece indice={1}>
+                  <Hoja relleno={8}>
+                    {p.extrasDisponibles.map((e, i) => {
+                      const marcado = c.extrasSeleccionados.includes(e.id);
+                      return (
+                        <Pressable
+                          key={e.id}
+                          onPress={() => c.toggleExtra(e.id)}
+                          style={[estilos.extra, i < p.extrasDisponibles!.length - 1 && estilos.linea]}
+                          accessibilityRole="checkbox"
+                          accessibilityState={{ checked: marcado }}
+                          accessibilityLabel={`${e.nombre}${e.precio ? `, más ${formatoMonto(e.precio)}` : ""}`}
+                        >
+                          <View style={[estilos.casilla, marcado && estilos.casillaMarcada]}>
+                            {marcado ? <Ionicons name="checkmark" size={16} color={colores.blanco} /> : null}
+                          </View>
+                          <Text style={estilos.extraNombre}>{e.nombre}</Text>
+                          <Text style={estilos.extraPrecio}>{e.precio ? `+${formatoMonto(e.precio)}` : "Gratis"}</Text>
+                        </Pressable>
+                      );
+                    })}
+                  </Hoja>
+                </Aparece>
+              </>
+            ) : null}
 
-      {/* Sticky Footer */}
-      <View style={ProductoEstilos.footer}>
-        <View style={ProductoEstilos.controlCantidad}>
-          <TouchableOpacity
-            onPress={decrementarCantidad}
-            style={ProductoEstilos.botonCantidad}
-          >
-            <FontAwesome5 name="minus" size={16} color="#333" />
-          </TouchableOpacity>
-          <Text style={ProductoEstilos.textoCantidad}>{cantidad}</Text>
-          <TouchableOpacity
-            onPress={incrementarCantidad}
-            style={ProductoEstilos.botonCantidad}
-          >
-            <FontAwesome5 name="plus" size={16} color="#333" />
-          </TouchableOpacity>
-        </View>
+            <TituloSeccion titulo="Indicaciones para la cocina" />
+            <Aparece indice={2}>
+              <Hoja relleno={14}>
+                <TextInput
+                  style={estilos.notas}
+                  placeholder="Por ejemplo: sin cebolla, salsa aparte…"
+                  placeholderTextColor={colores.grisClaro}
+                  multiline
+                  maxLength={200}
+                  value={c.instrucciones}
+                  onChangeText={c.setInstrucciones}
+                  accessibilityLabel="Indicaciones para la cocina"
+                />
+                <Text style={estilos.contadorTexto}>{c.instrucciones.length}/200</Text>
+              </Hoja>
+            </Aparece>
+          </>
+        )}
+      </Pantalla>
+    </>
+  );
+}
 
-        <TouchableOpacity
-          style={ProductoEstilos.botonAgregar}
-          activeOpacity={0.8}
-          onPress={agregarAlCarrito}
-        >
-          <Text style={ProductoEstilos.textoBoton}>Agregar ${total}</Text>
-        </TouchableOpacity>
-      </View>
+function Etiqueta({ icono, texto }: { icono: keyof typeof Ionicons.glyphMap; texto: string }) {
+  return (
+    <View style={estilos.etiqueta}>
+      <Ionicons name={icono} size={14} color={colores.carmesiOscuro} />
+      <Text style={estilos.etiquetaTexto}>{texto}</Text>
     </View>
   );
 }
+
+function BotonCantidad({ icono, etiqueta, onPress, deshabilitado }: { icono: "add" | "remove"; etiqueta: string; onPress: () => void; deshabilitado?: boolean }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={deshabilitado}
+      style={[estilos.botonCantidad, deshabilitado && { opacity: 0.4 }]}
+      hitSlop={6}
+      accessibilityRole="button"
+      accessibilityLabel={etiqueta}
+    >
+      <Ionicons name={icono} size={20} color={colores.carmesiOscuro} />
+    </Pressable>
+  );
+}
+
+const estilos = StyleSheet.create({
+  descripcion: { fontSize: 15, color: colores.tinta, lineHeight: 22 },
+  etiquetas: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
+  etiqueta: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: colores.carmesiSuave, borderRadius: radios.pildora, paddingHorizontal: 10, paddingVertical: 5 },
+  etiquetaTexto: { fontSize: 13, fontWeight: "700", color: colores.carmesiOscuro },
+  extra: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52, paddingHorizontal: 8 },
+  linea: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colores.linea },
+  casilla: { width: 24, height: 24, borderRadius: 8, borderWidth: 2, borderColor: colores.linea, alignItems: "center", justifyContent: "center" },
+  casillaMarcada: { backgroundColor: colores.carmesi, borderColor: colores.carmesi },
+  extraNombre: { flex: 1, fontSize: 15, color: colores.tinta, fontWeight: "600" },
+  extraPrecio: { fontSize: 14, fontWeight: "700", color: colores.gris },
+  notas: { minHeight: 80, fontSize: 15, color: colores.tinta, textAlignVertical: "top", backgroundColor: colores.campo, borderRadius: radios.campo, padding: 12 },
+  contadorTexto: { alignSelf: "flex-end", fontSize: 12, color: colores.grisClaro, marginTop: 6 },
+  pie: { flexDirection: "row", alignItems: "center", gap: 12 },
+  contador: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: colores.carmesiSuave, borderRadius: radios.pildora, padding: 4 },
+  botonCantidad: { width: 40, height: 40, borderRadius: 20, backgroundColor: colores.blanco, alignItems: "center", justifyContent: "center" },
+  cantidad: { minWidth: 24, textAlign: "center", fontSize: 17, fontWeight: "800", color: colores.tinta },
+});

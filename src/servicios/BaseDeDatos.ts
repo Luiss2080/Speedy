@@ -117,44 +117,6 @@ export const getProductoDetalle = async (id: string | number) => {
   }
 };
 
-export const getDirecciones = async () => {
-  try {
-    // Hardcoded user 1 for demo
-    const response = await fetch(`${API_URL}/direcciones?usuario_id=1`);
-    if (!response.ok) throw new Error("Error fetching direcciones");
-    return await response.json();
-  } catch (error) {
-    console.error("API Error (Direcciones):", error);
-    return [];
-  }
-};
-
-export const crearDireccion = async (
-  titulo: string,
-  direccion: string,
-  referencia: string,
-) => {
-  try {
-    const response = await fetch(`${API_URL}/direcciones`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        usuario_id: 1, // Mock user
-        titulo,
-        direccion,
-        referencia,
-      }),
-    });
-    if (!response.ok) throw new Error("Error creando direccion");
-    return await response.json();
-  } catch (error) {
-    console.error("API Error (Crear Direccion):", error);
-    throw error;
-  }
-};
-
 export const loginUsuario = async (usuario: string, pin: string) => {
   try {
     console.log(`Intentando login en: ${API_URL}/login`);

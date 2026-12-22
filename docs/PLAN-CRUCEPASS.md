@@ -63,7 +63,7 @@ Cada tarea se hace en uno o más commits pequeños. Antes de cada commit se corr
 11. [x] **Animaciones** `Aparece` y `Pulsa` en listas y tarjetas.
 12. [ ] **Pruebas de la app:** agregar Jest (`jest-expo`) y probar el formato de dinero, el carrito (`ContextoCarrito`) y el store de sesión.
 13. [x] **Imágenes nuevas:** usar las de IMAGENES-CODEX.md cuando estén generadas (ícono, splash, cabecera y pie del login, cabecera del inicio, vacíos y comida).
-14. [~] **Limpieza:** quitar `console.log`, reducir los `any` y sacar los scripts `check_*.js` y `run_0*.js` del backend a una carpeta `backend/scripts/`.
+14. [~] **Limpieza:** quitar `console.log`, reducir los `any` y sacar los scripts `check_*.js` del backend a `backend/scripts/` (los `run_0*.js` ya se borraron).
 15. [ ] **Documentación:** README con capturas nuevas, como `docs/capturas/` en CrucePass.
 
 ## Estado al 22/12/2026 (después del trabajo)
@@ -78,11 +78,11 @@ Cada tarea se hace en uno o más commits pequeños. Antes de cada commit se corr
   - Ya no queda ningún archivo `*Estilos.ts`.
 - **Tarea 9:** 0 `Alert.alert`. Se usan `DialogoApp` y `HojaApp`.
 - **Tarea 10 (a medias):** hay 44 `accessibilityLabel`, con roles y estados en botones, chips y casillas. Falta revisar las pestañas y medir los objetivos táctiles.
-- **Tarea 12 (pendiente):** sin Jest, para no agregar dependencias. Hoy hay 28 pruebas en el backend: autenticación, cambio de contraseña, marcas, columnas de las consultas, imágenes y rutas del repartidor.
+- **Tarea 12 (pendiente):** sin Jest, para no agregar dependencias. Hoy hay 46 pruebas en el backend.
 - **Tarea 13:** las 41 imágenes de Codex se usan desde `assets/images/{marca,cabeceras,promociones,vacios,ilustraciones,comida/{categorias,portadas,productos}}` con el mapa `src/tema/imagenes.ts`.
   - La migración `013_imagenes_locales.sql` cambia las URL de unsplash, pravatar y randomuser de la base por claves «comida/…».
   - Ya no hay ninguna URL de imágenes remotas en la app.
-- **Tarea 14 (a medias):** quedan 4 `console.log` y 70 `any`, y los scripts `run_0*.js` siguen en `backend/`. `migrate.js` ya no borra `_migrations`.
+- **Tarea 14 (a medias):** quedan 70 `any` y los `check_*.js`. `migrate.js` ya no borra `_migrations` y los `run_0*.js` ya no están.
 
 ### Hecho además del plan
 
@@ -99,14 +99,35 @@ Cada tarea se hace en uno o más commits pequeños. Antes de cada commit se corr
 - El perfil del repartidor se guardaba sin token y daba 401.
 - `migrate.js` volvía a correr la 009 (`DROP TABLE metodos_pago`) en cada ejecución.
 
+### Segunda vuelta: Speedy funcional con base local
+
+- **Rutas con token:** todo lo que tiene datos del usuario está en `backend/routes/` (`cuenta.js`, `pedidos.js`, `pedidosRepartidor.js`, `resenas.js` y `auth.js`) y toma el usuario del token. `GET /api/pedidos` respeta `?estado=` y el repartidor pide `?disponibles=1`. El servidor calcula los totales del pedido.
+- **Registro** (`POST /api/registro`) y contraseñas nuevas de 8 o más caracteres con letras y números, en backend y app. Hay pantalla de registro.
+- **Calificar:** endpoint sobre `resenas` (solo pedidos entregados del propio usuario, una vez, de 1 a 5 estrellas y comentario) y pantalla enlazada desde el seguimiento.
+- **Base local:** base `speedy` (utf8mb4) en el MySQL de Laragon, instalada desde cero con `node migrate.js`.
+  - Se corrigieron las migraciones 002 y 011, que rompían la instalación desde cero.
+  - Se agregaron la 014 (datos demo con bcrypt) y la 015 (`avatar` con `DEFAULT NULL`).
+  - Las cuentas están en [05_Credenciales.md](05_Credenciales.md).
+- **Prueba en vivo** contra la API en el puerto 3100: 44 pasos y 11 comprobaciones extra, todos correctos.
+  - Login, registro, catálogo, favoritos, direcciones, tarjetas y notificaciones.
+  - Pedido con cupón, seguimiento, aceptar, en camino y entregado.
+  - Ganancias, calificar y cambio de contraseña, además de los rechazos esperados (401, 403, 409 y 400).
+- **Limpieza:**
+  - Se quitó `react-native-maps` (la exportación web vuelve a funcionar).
+  - Se borraron los `run_006…011.js`, que repetían migraciones sueltas.
+  - `migration_error.log` dejó de versionarse.
+  - La app acepta `EXPO_PUBLIC_API_URL` y `EXPO_PUBLIC_API_PORT`.
+- **Pruebas:** hoy hay 46 en el backend.
+
 ### Pendiente
 
-- Calificar el pedido: la tabla `resenas` existe, pero no hay endpoint ni pantalla.
-- `GET /api/pedidos` ignora `estado` si no viene `repartidor_id`, y el Inicio del repartidor filtra los pendientes en la app.
-- Favoritos, notificaciones y pedidos no piden token.
-- `npx eslint .` marca 13 errores en el backend porque faltan los globals de Node en la configuración. `expo lint` de la app está limpio.
-- Exportación web: `react-native-maps` ya no se usa en las pantallas; queda como dependencia sin usar.
-- README y capturas (tarea 15).
+- Probar la app en un teléfono o emulador contra esta base. La API se probó en vivo; las pantallas solo con tsc, lint y la exportación.
+- Panel del restaurante: los estados `preparando` y `listo_recojo` no los cambia nadie.
+- Pruebas de la app (Jest es una dependencia nueva), tarea 12.
+- Accesibilidad: revisar las pestañas y medir los objetivos táctiles (tarea 10).
+- Quedan 70 `any`, algunos `console.log` en los contextos y los 22 scripts `check_*.js` y `seed_*.js` del backend, que son de diagnóstico y no se usan en la instalación.
+- `npx eslint .` marca errores en el backend porque faltan los globals de Node en la configuración; `expo lint` de la app está limpio.
+- Capturas nuevas en el README (tarea 15).
 
 ## Notas
 

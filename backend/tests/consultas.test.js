@@ -27,8 +27,7 @@ function columnas(tabla) {
 }
 
 test("la consulta del detalle de pedido solo usa columnas que existen", () => {
-  const server = fs.readFileSync(path.join(raiz, "server.js"), "utf8");
-  const consulta = /app\.get\("\/api\/pedidos\/:id"[\s\S]*?`([\s\S]*?)`/.exec(server)[1];
+  const consulta = require("../routes/pedidos").DETALLE_SQL;
   const alias = { r: "restaurantes", rep: "repartidores", d: "direcciones", p: "pedidos" };
   for (const [, a, col] of consulta.matchAll(/\b(r|rep|d|p)\.([a-z_]+)/g)) {
     assert.ok(columnas(alias[a]).has(col), `${alias[a]}.${col} no existe en el esquema`);

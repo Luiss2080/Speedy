@@ -26,8 +26,8 @@ async function migrate() {
     connection = await mysql.createConnection(DB_CONFIG);
     console.log(`✅ Connected to '${database}'.`);
 
-    // 3. Ensure _migrations table exists (Recreate to be safe during dev)
-    await connection.query("DROP TABLE IF EXISTS _migrations");
+    // 3. Tabla de control: NO se borra, para no repetir migraciones ya aplicadas
+    // (la 009 hace DROP TABLE metodos_pago y borraría las tarjetas en cada ejecución).
     await connection.query(`
       CREATE TABLE IF NOT EXISTS _migrations (
         id INT AUTO_INCREMENT PRIMARY KEY,

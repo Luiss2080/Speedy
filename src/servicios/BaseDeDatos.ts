@@ -238,3 +238,21 @@ export const actualizarPerfil = async (
     return { success: false, message: "No se pudo conectar al servidor." };
   }
 };
+
+/** El repartidor acepta un pedido (PUT /pedidos/:id/aceptar). */
+export const aceptarPedido = (pedidoId: number | string, headers: Record<string, string>) =>
+  accionRepartidor(`${API_URL}/pedidos/${pedidoId}/aceptar`, {}, headers);
+
+/** El repartidor avanza el pedido a «en_camino» o «entregado». */
+export const avanzarPedido = (pedidoId: number | string, estado: "en_camino" | "entregado", headers: Record<string, string>) =>
+  accionRepartidor(`${API_URL}/pedidos/${pedidoId}/estado`, { estado }, headers);
+
+async function accionRepartidor(url: string, cuerpo: object, headers: Record<string, string>): Promise<{ success: boolean; message?: string }> {
+  try {
+    const res = await fetchWithTimeout(url, { method: "PUT", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(cuerpo) }, 8000);
+    const data = await res.json().catch(() => ({}));
+    return res.ok ? { success: true } : { success: false, message: data.message || "No se pudo completar la acción." };
+  } catch {
+    return { success: false, message: "No se pudo conectar al servidor." };
+  }
+}

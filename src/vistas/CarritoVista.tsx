@@ -1,563 +1,337 @@
-import { FontAwesome5, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
+import { Stack } from "expo-router";
 import { useEffect, useState } from "react";
-import {
-  Modal,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+
+import { Aparece, Aviso, BotonDegradado, DialogoApp, EstadoVacio, Hoja, HojaApp, MarcadorImagen, OpcionHoja, Pantalla, TituloSeccion } from "../componentes";
 import { useCarritoControlador } from "../controladores/useCarritoControlador";
-import { CarritoEstilos } from "../estilos/CarritoEstilos";
 import { API_URL } from "../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../stores/useAuthStore";
+import { imagenes } from "../tema/imagenes";
+import { colores, formatoMonto, radios } from "../tema/tokens";
 
 export default function CarritoVista() {
-  const {
-    // ... values
-    items,
-    subtotal,
-    costoEnvio,
-    totalPagar,
-    eliminarItem,
-    vaciarCarrito,
-    procederAlPago,
-    seguirComprando,
-    incrementar,
-    decrementar,
-    metodoPago,
-    setMetodoPago,
-    notas,
-    setNotas,
-    direccionEntrega,
-    tipoServicio,
-    setTipoServicio,
-    router,
-    cupon,
-    aplicarCupon,
-    removerCupon,
-    descuento,
-  } = useCarritoControlador();
-
+  const c = useCarritoControlador();
+  const { router } = c;
   const { user } = useAuthStore();
   const [tarjetas, setTarjetas] = useState<any[]>([]);
-  const [modalTarjetasVisible, setModalTarjetasVisible] = useState(false);
-  const [tarjetaSeleccionada, setTarjetaSeleccionada] = useState<any>(null);
+  const [verTarjetas, setVerTarjetas] = useState(false);
+  const [preguntarVaciar, setPreguntarVaciar] = useState(false);
+  const [preguntarPedir, setPreguntarPedir] = useState(false);
+  const [codigo, setCodigo] = useState("");
+  const [errorCupon, setErrorCupon] = useState<string | null>(null);
 
   useEffect(() => {
-    if (user && metodoPago === "Tarjeta") {
-      fetchTarjetas();
-    }
-  }, [user, metodoPago]);
+    if (!user || c.metodoPago !== "Tarjeta") return;
+    fetch(`${API_URL}/pagos/${user.id}`, { headers: authHeaders() })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((d) => {
+        const lista = Array.isArray(d) ? d : [];
+        setTarjetas(lista);
+        if (lista.length && !c.tarjeta) c.setTarjeta(lista.find((t: any) => t.es_principal) || lista[0]);
+      })
+      .catch(() => setTarjetas([]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, c.metodoPago]);
 
-  const fetchTarjetas = async () => {
-    try {
-      const res = await fetch(`${API_URL}/pagos/${user?.id}`, {
-        headers: authHeaders(),
-      });
-      const data = await res.json();
-      setTarjetas(data);
-      if (data.length > 0 && !tarjetaSeleccionada) {
-        setTarjetaSeleccionada(data[0]);
-      }
-    } catch (e) {
-      console.error(e);
-    }
+  const aplicar = async () => {
+    setErrorCupon(null);
+    if (!codigo.trim()) return;
+    const ok = await c.aplicarCupon(codigo.trim().toUpperCase());
+    if (!ok) setErrorCupon("Ese cupón no existe o ya venció.");
+    else setCodigo("");
   };
 
-  const seleccionarTarjeta = (tarjeta: any) => {
-    setTarjetaSeleccionada(tarjeta);
-    setModalTarjetasVisible(false);
+  const pedir = async () => {
+    setPreguntarPedir(false);
+    const id = await c.confirmar();
+    if (id) router.replace(`/seguimiento/${id}` as any);
   };
 
-  // ... (keeping return content mostly same until summary)
-
-  // Skipping map rendering for brevity in this instruction, focusing on replacing the SUMMARY section
-  // BUT I need to replace a contiguous block, so I will target the summary block specifically if possible,
-  // or the whole file if I must. The diff tool works best with precise target.
-  // I will target the summary block using surrounding lines.
+  const vacio = c.items.length === 0;
 
   return (
-    <View style={CarritoEstilos.contenedor}>
-      {/* ... header ... */}
-      <View
-        style={[
-          CarritoEstilos.encabezado,
-          { flexDirection: "row", justifyContent: "space-between" },
-        ]}
+    <>
+      <Stack.Screen options={{ headerShown: false }} />
+      <Pantalla
+        etiqueta={vacio ? "Tu pedido" : c.items[0]?.restaurante}
+        titulo="Mi carrito"
+        subtitulo={vacio ? "Todavía no agregaste platos" : `${c.cantidadItems} ${c.cantidadItems === 1 ? "plato" : "platos"} · ${formatoMonto(c.totalPagar)}`}
+        onAtras={() => router.back()}
+        acciones={vacio ? [] : [{ icono: "trash-outline", etiqueta: "Vaciar carrito", onPress: () => setPreguntarVaciar(true) }]}
+        alto={130}
+        pie={
+          vacio ? undefined : (
+            <BotonDegradado
+              texto={`Hacer pedido · ${formatoMonto(c.totalPagar)}`}
+              icono="checkmark-circle-outline"
+              onPress={() => setPreguntarPedir(true)}
+              deshabilitado={!!c.falta}
+              cargando={c.enviando}
+            />
+          )
+        }
       >
-        <Text style={CarritoEstilos.titulo}>Tu Canasta ({items.length})</Text>
-        {items.length > 0 && (
-          <TouchableOpacity onPress={vaciarCarrito}>
-            <Text style={{ color: "#ef4444", fontWeight: "bold" }}>Vaciar</Text>
-          </TouchableOpacity>
-        )}
-      </View>
-
-      <ScrollView contentContainerStyle={CarritoEstilos.lista}>
-        {items.length === 0 ? (
-          <View style={{ alignItems: "center", marginTop: 50 }}>
-            <FontAwesome5 name="shopping-basket" size={50} color="#cbd5e1" />
-            <Text style={{ marginTop: 20, color: "#64748b", marginBottom: 20 }}>
-              Tu canasta está vacía
-            </Text>
-            <TouchableOpacity
-              onPress={seguirComprando}
-              style={{
-                backgroundColor: "#fff",
-                paddingVertical: 10,
-                paddingHorizontal: 20,
-                borderRadius: 20,
-                borderWidth: 1,
-                borderColor: "#C21833",
-              }}
-            >
-              <Text style={{ color: "#C21833", fontWeight: "bold" }}>
-                Seguir Comprando
-              </Text>
-            </TouchableOpacity>
-          </View>
+        {vacio ? (
+          <EstadoVacio
+            icono="bag-handle-outline"
+            imagen={imagenes.vacioCarrito}
+            titulo="Tu carrito está vacío"
+            mensaje="Elige un restaurante y agrega tus platos favoritos."
+            accion="Buscar comida"
+            onAccion={() => router.replace("/(client-tabs)/inicio" as any)}
+          />
         ) : (
-          items.map((item) => (
-            // ... item item ...
-            <View key={item.id} style={CarritoEstilos.item}>
-              <View style={[CarritoEstilos.itemInfo, { flex: 1 }]}>
-                {/* Quantity Controls */}
-                <View style={{ alignItems: "center", marginRight: 15 }}>
-                  <TouchableOpacity
-                    onPress={() => incrementar(item.id, item.cantidad)}
-                    style={{ padding: 5 }}
-                  >
-                    <FontAwesome5
-                      name="plus-circle"
-                      size={20}
-                      color="#EA052C"
-                    />
-                  </TouchableOpacity>
-                  <Text
-                    style={{
-                      fontWeight: "bold",
-                      fontSize: 16,
-                      marginVertical: 5,
-                    }}
-                  >
-                    {item.cantidad}
-                  </Text>
-                  <TouchableOpacity
-                    onPress={() => decrementar(item.id, item.cantidad)}
-                    style={{ padding: 5 }}
-                  >
-                    <FontAwesome5
-                      name="minus-circle"
-                      size={20}
-                      color={item.cantidad > 1 ? "#EA052C" : "#94A3B8"}
-                    />
-                  </TouchableOpacity>
-                </View>
-
-                <View style={{ flex: 1 }}>
-                  <Text style={CarritoEstilos.itemNombre}>{item.nombre}</Text>
-
-                  {item.extrasSeleccionados &&
-                    item.extrasSeleccionados.length > 0 && (
-                      <View style={CarritoEstilos.itemDetalles}>
-                        {item.extrasSeleccionados.map((extra, idx) => (
-                          <Text key={idx} style={CarritoEstilos.textoExtra}>
-                            + {extra.nombre}
-                          </Text>
-                        ))}
-                      </View>
-                    )}
-
-                  {item.instrucciones ? (
-                    <Text style={CarritoEstilos.textoInstruccion}>
-                      «{item.instrucciones}»
-                    </Text>
-                  ) : null}
-
-                  <Text
-                    style={{ fontSize: 12, color: "#94a3b8", marginTop: 2 }}
-                  >
-                    {item.restaurante}
-                  </Text>
-                </View>
-              </View>
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 15, // increased gap
-                  marginLeft: 10,
-                }}
-              >
-                <Text style={CarritoEstilos.itemPrecio}>
-                  ${(item.precio * item.cantidad).toFixed(2)}
-                </Text>
-                <TouchableOpacity onPress={() => eliminarItem(item.id)}>
-                  <FontAwesome5 name="trash" size={16} color="#ef4444" />
-                </TouchableOpacity>
-              </View>
-            </View>
-          ))
-        )}
-
-        {items.length > 0 && (
-          <View style={CarritoEstilos.resumen}>
-            {/* Service Type Toggle */}
-            <View style={{ flexDirection: "row", marginBottom: 20 }}>
-              <TouchableOpacity
-                style={[
-                  CarritoEstilos.botonToggle,
-                  tipoServicio === "delivery" &&
-                    CarritoEstilos.botonToggleActivo,
-                ]}
-                onPress={() => setTipoServicio("delivery")}
-              >
-                <MaterialCommunityIcons
-                  name="moped"
-                  size={20}
-                  color={tipoServicio === "delivery" ? "#e11d48" : "#64748b"}
-                />
-                <Text
-                  style={[
-                    CarritoEstilos.textoToggle,
-                    tipoServicio === "delivery" &&
-                      CarritoEstilos.textoToggleActivo,
-                  ]}
-                >
-                  Delivery
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[
-                  CarritoEstilos.botonToggle,
-                  tipoServicio === "retiro" && CarritoEstilos.botonToggleActivo,
-                ]}
-                onPress={() => setTipoServicio("retiro")}
-              >
-                <MaterialCommunityIcons
-                  name="store"
-                  size={20}
-                  color={tipoServicio === "retiro" ? "#e11d48" : "#64748b"}
-                />
-                <Text
-                  style={[
-                    CarritoEstilos.textoToggle,
-                    tipoServicio === "retiro" &&
-                      CarritoEstilos.textoToggleActivo,
-                  ]}
-                >
-                  Retiro
-                </Text>
-              </TouchableOpacity>
-            </View>
-
-            {/* Delivery Details Section */}
-            <View style={{ marginBottom: 20 }}>
-              <Text style={CarritoEstilos.tituloSeccion}>
-                {tipoServicio === "delivery"
-                  ? "Detalles de Entrega"
-                  : "Detalles de Retiro"}
-              </Text>
-
-              {/* Origin */}
-              <View style={CarritoEstilos.filaDetalle}>
-                <FontAwesome5 name="store" size={16} color="#64748b" />
-                <View style={{ flex: 1, marginLeft: 10 }}>
-                  <Text style={CarritoEstilos.textoEtiqueta}>Origen</Text>
-                  <Text style={CarritoEstilos.textoValor}>
-                    {items[0]?.restaurante || "Restaurante"}
-                  </Text>
-                </View>
-              </View>
-
-              {/* Destination/Pickup Point */}
-              {tipoServicio === "delivery" ? (
-                <TouchableOpacity
-                  style={CarritoEstilos.filaDetalle}
-                  onPress={() =>
-                    router.push("/direcciones?modo=seleccion" as any)
-                  }
-                >
-                  <FontAwesome5
-                    name="map-marker-alt"
-                    size={16}
-                    color="#e11d48"
-                  />
-                  <View style={{ flex: 1, marginLeft: 10 }}>
-                    <Text style={CarritoEstilos.textoEtiqueta}>Destino</Text>
-                    <Text style={CarritoEstilos.textoValor}>
-                      {direccionEntrega
-                        ? direccionEntrega.titulo
-                        : "Seleccionar Dirección..."}
-                    </Text>
-                  </View>
-                  <FontAwesome5
-                    name="chevron-right"
-                    size={14}
-                    color="#cbd5e1"
-                  />
-                </TouchableOpacity>
-              ) : (
-                <View style={CarritoEstilos.filaDetalle}>
-                  <FontAwesome5 name="walking" size={16} color="#64748b" />
-                  <View style={{ flex: 1, marginLeft: 10 }}>
-                    <Text style={CarritoEstilos.textoEtiqueta}>
-                      Punto de Retiro
-                    </Text>
-                    <Text style={CarritoEstilos.textoValor}>
-                      Misma dirección del restaurante
-                    </Text>
-                  </View>
-                </View>
-              )}
-            </View>
-
-            {/* Payment Method Section */}
-            <View style={{ marginBottom: 20 }}>
-              <Text style={CarritoEstilos.tituloSeccion}>Método de Pago</Text>
-              <View style={{ flexDirection: "row", gap: 10, marginTop: 10 }}>
-                <TouchableOpacity
-                  onPress={() => setMetodoPago("Efectivo")}
-                  style={[
-                    CarritoEstilos.botonMetodoPago,
-                    metodoPago === "Efectivo" &&
-                      CarritoEstilos.botonMetodoPagoActivo,
-                  ]}
-                >
-                  <FontAwesome5
-                    name="money-bill-wave"
-                    size={16}
-                    color={metodoPago === "Efectivo" ? "#C21833" : "#64748b"}
-                  />
-                  <Text
-                    style={[
-                      CarritoEstilos.textoMetodoPago,
-                      metodoPago === "Efectivo" &&
-                        CarritoEstilos.textoMetodoPagoActivo,
-                    ]}
-                  >
-                    Efectivo
-                  </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  onPress={() => setMetodoPago("Tarjeta")}
-                  style={[
-                    CarritoEstilos.botonMetodoPago,
-                    metodoPago === "Tarjeta" &&
-                      CarritoEstilos.botonMetodoPagoActivo,
-                  ]}
-                >
-                  <FontAwesome5
-                    name="credit-card"
-                    size={16}
-                    color={metodoPago === "Tarjeta" ? "#C21833" : "#64748b"}
-                  />
-                  <Text
-                    style={[
-                      CarritoEstilos.textoMetodoPago,
-                      metodoPago === "Tarjeta" &&
-                        CarritoEstilos.textoMetodoPagoActivo,
-                    ]}
-                  >
-                    Tarjeta
-                  </Text>
-                </TouchableOpacity>
-              </View>
-
-              {/* Card Selector */}
-              {metodoPago === "Tarjeta" && (
-                <View style={{ marginTop: 15 }}>
-                  {tarjetas.length > 0 ? (
-                    <TouchableOpacity
-                      onPress={() => setModalTarjetasVisible(true)}
-                      style={{
-                        flexDirection: "row",
-                        alignItems: "center",
-                        backgroundColor: "#f8fafc",
-                        padding: 10,
-                        borderRadius: 10,
-                        borderWidth: 1,
-                        borderColor: "#e2e8f0",
-                      }}
-                    >
-                      <FontAwesome5
-                        name={
-                          tarjetaSeleccionada?.marca?.toLowerCase() === "visa"
-                            ? "cc-visa"
-                            : "cc-mastercard"
-                        }
-                        size={24}
-                        color="#333"
-                        style={{ marginRight: 10 }}
-                      />
-                      <View style={{ flex: 1 }}>
-                        <Text style={{ fontWeight: "bold" }}>
-                          {tarjetaSeleccionada?.marca || "Seleccionar"}
-                        </Text>
-                        <Text style={{ color: "#666" }}>
-                          **** {tarjetaSeleccionada?.ultimos_digitos || "----"}
-                        </Text>
-                      </View>
-                      <FontAwesome5
-                        name="chevron-down"
-                        size={14}
-                        color="#94a3b8"
-                      />
-                    </TouchableOpacity>
-                  ) : (
-                    <TouchableOpacity
-                      onPress={() => router.push("/perfil/pagos")}
-                      style={{ padding: 10 }}
-                    >
-                      <Text style={{ color: "#C21833", fontWeight: "bold" }}>
-                        + Agregar Tarjeta
+          <>
+            <Aparece>
+              <Hoja relleno={8}>
+                {c.items.map((i, n) => (
+                  <View key={i.id} style={[estilos.item, n < c.items.length - 1 && estilos.linea]}>
+                    <MarcadorImagen valor={i.imagen} tipo="producto" nombre={i.nombre} style={estilos.foto} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={estilos.nombre} numberOfLines={2}>
+                        {i.nombre}
                       </Text>
-                    </TouchableOpacity>
-                  )}
-                </View>
-              )}
-            </View>
+                      {i.extrasSeleccionados?.length ? (
+                        <Text style={estilos.extras} numberOfLines={2}>
+                          {i.extrasSeleccionados.map((e) => e.nombre).join(", ")}
+                        </Text>
+                      ) : null}
+                      {i.instrucciones ? (
+                        <Text style={estilos.extras} numberOfLines={1}>
+                          «{i.instrucciones}»
+                        </Text>
+                      ) : null}
+                      <View style={estilos.filaPrecio}>
+                        <Text style={estilos.precio}>{formatoMonto(i.precio * i.cantidad)}</Text>
+                        <View style={estilos.contador}>
+                          <BotonMini
+                            icono={i.cantidad === 1 ? "trash-outline" : "remove"}
+                            etiqueta={i.cantidad === 1 ? `Quitar ${i.nombre}` : "Uno menos"}
+                            onPress={() => (i.cantidad === 1 ? c.eliminarItem(i.id) : c.decrementar(i.id, i.cantidad))}
+                          />
+                          <Text style={estilos.cantidad} accessibilityLabel={`Cantidad ${i.cantidad}`}>
+                            {i.cantidad}
+                          </Text>
+                          <BotonMini icono="add" etiqueta="Uno más" onPress={() => c.incrementar(i.id, i.cantidad)} />
+                        </View>
+                      </View>
+                    </View>
+                  </View>
+                ))}
+              </Hoja>
+            </Aparece>
 
-            {/* Notes Section */}
-            <View style={{ marginBottom: 20 }}>
-              <Text style={CarritoEstilos.tituloSeccion}>Notas del Pedido</Text>
-              <TextInput
-                style={CarritoEstilos.inputNotas}
-                placeholder="Ej: Tocar el timbre, sin servilletas..."
-                placeholderTextColor="#9ca3af"
-                multiline
-                numberOfLines={2}
-                value={notas}
-                onChangeText={setNotas}
-              />
-            </View>
+            <TituloSeccion titulo="¿Cómo lo recibes?" />
+            <Aparece indice={1} style={estilos.opciones}>
+              {(["delivery", "retiro"] as const).map((t) => {
+                const activo = c.tipoServicio === t;
+                return (
+                  <Pressable
+                    key={t}
+                    onPress={() => c.setTipoServicio(t)}
+                    style={[estilos.opcion, activo && estilos.opcionActiva]}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: activo }}
+                  >
+                    <Ionicons name={t === "delivery" ? "bicycle" : "storefront"} size={22} color={activo ? colores.carmesi : colores.gris} />
+                    <Text style={[estilos.opcionTexto, activo && { color: colores.carmesiOscuro }]}>{t === "delivery" ? "Delivery" : "Retiro en local"}</Text>
+                  </Pressable>
+                );
+              })}
+            </Aparece>
 
-            <View style={CarritoEstilos.filaResumen}>
-              <View
-                style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
-              >
-                <MaterialCommunityIcons
-                  name="clipboard-text-outline"
-                  size={16}
-                  color="#6b7280"
-                />
-                <Text style={CarritoEstilos.textoResumen}>Subtotal</Text>
-              </View>
-              <Text style={CarritoEstilos.textoResumen}>
-                ${subtotal.toFixed(2)}
-              </Text>
-            </View>
-            <View style={CarritoEstilos.filaResumen}>
-              <View
-                style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
-              >
-                <MaterialCommunityIcons name="bike" size={16} color="#6b7280" />
-                <Text style={CarritoEstilos.textoResumen}>Envío</Text>
-              </View>
-              <Text style={CarritoEstilos.textoResumen}>
-                ${costoEnvio.toFixed(2)}
-              </Text>
-            </View>
-            <View
-              style={[
-                CarritoEstilos.filaResumen,
-                {
-                  marginTop: 10,
-                  borderTopWidth: 1,
-                  borderTopColor: "#f1f5f9",
-                  paddingTop: 10,
-                },
-              ]}
-            >
-              <Text style={CarritoEstilos.textoTotal}>Total</Text>
-              <Text style={CarritoEstilos.textoTotal}>
-                ${totalPagar.toFixed(2)}
-              </Text>
-            </View>
-
-            <TouchableOpacity
-              style={CarritoEstilos.botonPagar}
-              activeOpacity={0.8}
-              onPress={procederAlPago}
-            >
-              <Text style={CarritoEstilos.textoBoton}>Confirmar Pedido</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-      </ScrollView>
-
-      {/* Card Selection Modal */}
-      <Modal visible={modalTarjetasVisible} transparent animationType="slide">
-        <View
-          style={{
-            flex: 1,
-            backgroundColor: "rgba(0,0,0,0.5)",
-            justifyContent: "flex-end",
-          }}
-        >
-          <View
-            style={{
-              backgroundColor: "#fff",
-              borderTopLeftRadius: 20,
-              borderTopRightRadius: 20,
-              padding: 20,
-              maxHeight: "50%",
-            }}
-          >
-            <Text
-              style={{ fontSize: 18, fontWeight: "bold", marginBottom: 15 }}
-            >
-              Selecciona una Tarjeta
-            </Text>
-            <ScrollView>
-              {tarjetas.map((t) => (
-                <TouchableOpacity
-                  key={t.id}
-                  onPress={() => seleccionarTarjeta(t)}
-                  style={{
-                    padding: 15,
-                    borderBottomWidth: 1,
-                    borderBottomColor: "#f1f5f9",
-                    flexDirection: "row",
-                    alignItems: "center",
-                  }}
-                >
-                  <FontAwesome5
-                    name={
-                      t.marca.toLowerCase() === "visa"
-                        ? "cc-visa"
-                        : "cc-mastercard"
-                    }
-                    size={24}
-                    color="#333"
-                    style={{ marginRight: 15 }}
+            <Aparece indice={2} style={{ marginTop: 12 }}>
+              <Hoja relleno={12}>
+                {c.tipoServicio === "delivery" ? (
+                  <OpcionHoja
+                    icono="location-outline"
+                    titulo={c.direccionEntrega?.titulo || "Elegir dirección"}
+                    detalle={c.direccionEntrega?.direccion || c.direccionEntrega?.direccion_texto || "¿A dónde te lo llevamos?"}
+                    onPress={() => router.push("/perfil/direcciones?modo=seleccion" as any)}
                   />
-                  <Text style={{ fontSize: 16 }}>
-                    {t.marca} **** {t.ultimos_digitos}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-            <TouchableOpacity
-              onPress={() => setModalTarjetasVisible(false)}
-              style={{
-                marginTop: 20,
-                padding: 15,
-                backgroundColor: "#f1f5f9",
-                borderRadius: 10,
-                alignItems: "center",
-              }}
-            >
-              <Text style={{ fontWeight: "bold", color: "#666" }}>
-                Cancelar
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
+                ) : (
+                  <OpcionHoja icono="walk-outline" titulo="Lo recoges en el local" detalle={c.items[0]?.restaurante} />
+                )}
+                <OpcionHoja
+                  icono={c.metodoPago === "Tarjeta" ? "card-outline" : "cash-outline"}
+                  titulo={c.metodoPago === "Tarjeta" ? (c.tarjeta ? `${c.tarjeta.marca} •••• ${c.tarjeta.ultimos_digitos}` : "Tarjeta") : "Efectivo"}
+                  detalle="Método de pago"
+                  onPress={() => setVerTarjetas(true)}
+                  ultima
+                />
+              </Hoja>
+            </Aparece>
+
+            <TituloSeccion titulo="Cupón y notas" />
+            <Aparece indice={3}>
+              <Hoja relleno={14}>
+                {c.cupon ? (
+                  <View style={estilos.cupon}>
+                    <Ionicons name="pricetag" size={18} color={colores.exito} />
+                    <Text style={estilos.cuponTexto}>Cupón {c.cupon.codigo || ""} aplicado</Text>
+                    <Pressable onPress={c.removerCupon} accessibilityRole="button" accessibilityLabel="Quitar cupón" hitSlop={8}>
+                      <Text style={estilos.quitar}>Quitar</Text>
+                    </Pressable>
+                  </View>
+                ) : (
+                  <View style={estilos.cupon}>
+                    <TextInput
+                      style={estilos.cuponCampo}
+                      placeholder="Código de cupón"
+                      placeholderTextColor={colores.grisClaro}
+                      autoCapitalize="characters"
+                      value={codigo}
+                      onChangeText={setCodigo}
+                      onSubmitEditing={aplicar}
+                      accessibilityLabel="Código de cupón"
+                    />
+                    <Pressable onPress={aplicar} style={estilos.aplicar} accessibilityRole="button">
+                      <Text style={estilos.aplicarTexto}>Aplicar</Text>
+                    </Pressable>
+                  </View>
+                )}
+                {errorCupon ? <Text style={estilos.errorCupon}>{errorCupon}</Text> : null}
+                <TextInput
+                  style={estilos.notas}
+                  placeholder="Notas para el repartidor (timbre, referencia…)"
+                  placeholderTextColor={colores.grisClaro}
+                  multiline
+                  maxLength={200}
+                  value={c.notas}
+                  onChangeText={c.setNotas}
+                  accessibilityLabel="Notas del pedido"
+                />
+              </Hoja>
+            </Aparece>
+
+            <TituloSeccion titulo="Resumen" />
+            <Aparece indice={4}>
+              <Hoja relleno={16}>
+                <Fila texto="Subtotal" valor={formatoMonto(c.subTotal)} />
+                {c.descuento > 0 ? <Fila texto="Descuento" valor={formatoMonto(-c.descuento)} color={colores.exito} /> : null}
+                <Fila texto="Envío" valor={c.envio ? formatoMonto(c.envio) : "Gratis"} />
+                <View style={estilos.separador} />
+                <Fila texto="Total" valor={formatoMonto(c.totalPagar)} fuerte />
+              </Hoja>
+            </Aparece>
+
+            {c.falta || c.error ? (
+              <View style={{ marginTop: 14 }}>
+                <Aviso tipo={c.error ? "error" : "info"} texto={c.error || c.falta || ""} />
+              </View>
+            ) : null}
+          </>
+        )}
+      </Pantalla>
+
+      <HojaApp visible={verTarjetas} titulo="Método de pago" subtitulo="¿Cómo quieres pagar?" onCerrar={() => setVerTarjetas(false)}>
+        <OpcionHoja
+          icono="cash-outline"
+          titulo="Efectivo"
+          detalle="Pagas al recibir"
+          derecha={c.metodoPago === "Efectivo" ? <Ionicons name="checkmark-circle" size={22} color={colores.carmesi} /> : undefined}
+          onPress={() => {
+            c.setMetodoPago("Efectivo");
+            setVerTarjetas(false);
+          }}
+        />
+        {tarjetas.map((t) => (
+          <OpcionHoja
+            key={t.id}
+            icono="card-outline"
+            titulo={`${t.marca} •••• ${t.ultimos_digitos}`}
+            detalle={t.titular || "Tarjeta guardada"}
+            derecha={c.metodoPago === "Tarjeta" && c.tarjeta?.id === t.id ? <Ionicons name="checkmark-circle" size={22} color={colores.carmesi} /> : undefined}
+            onPress={() => {
+              c.setMetodoPago("Tarjeta");
+              c.setTarjeta(t);
+              setVerTarjetas(false);
+            }}
+          />
+        ))}
+        <OpcionHoja
+          icono="add-circle-outline"
+          titulo="Agregar tarjeta"
+          ultima
+          onPress={() => {
+            setVerTarjetas(false);
+            c.setMetodoPago("Tarjeta");
+            router.push("/perfil/pagos" as any);
+          }}
+        />
+      </HojaApp>
+
+      <DialogoApp
+        visible={preguntarVaciar}
+        icono="trash-outline"
+        titulo="¿Vaciar el carrito?"
+        mensaje="Se quitarán todos los platos."
+        textoAceptar="Vaciar"
+        textoCancelar="Cancelar"
+        onCancelar={() => setPreguntarVaciar(false)}
+        onAceptar={() => {
+          setPreguntarVaciar(false);
+          c.limpiarCarrito();
+        }}
+      />
+      <DialogoApp
+        visible={preguntarPedir}
+        icono="bag-check-outline"
+        titulo="¿Confirmas tu pedido?"
+        mensaje={`Total a pagar: ${formatoMonto(c.totalPagar)}${c.tipoServicio === "delivery" ? `, entrega en ${c.direccionEntrega?.titulo ?? "tu dirección"}` : ", retiro en el local"}.`}
+        textoAceptar="Hacer pedido"
+        textoCancelar="Revisar"
+        onCancelar={() => setPreguntarPedir(false)}
+        onAceptar={pedir}
+      />
+    </>
+  );
+}
+
+function Fila({ texto, valor, fuerte, color }: { texto: string; valor: string; fuerte?: boolean; color?: string }) {
+  return (
+    <View style={estilos.fila}>
+      <Text style={[estilos.filaTexto, fuerte && estilos.fuerte]}>{texto}</Text>
+      <Text style={[estilos.filaValor, fuerte && estilos.fuerte, color ? { color } : null]}>{valor}</Text>
     </View>
   );
 }
+
+function BotonMini({ icono, etiqueta, onPress }: { icono: keyof typeof Ionicons.glyphMap; etiqueta: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} style={estilos.mini} hitSlop={6} accessibilityRole="button" accessibilityLabel={etiqueta}>
+      <Ionicons name={icono} size={16} color={colores.carmesiOscuro} />
+    </Pressable>
+  );
+}
+
+const estilos = StyleSheet.create({
+  item: { flexDirection: "row", gap: 12, padding: 8, paddingVertical: 12 },
+  linea: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colores.linea },
+  foto: { width: 72, height: 72, borderRadius: 16 },
+  nombre: { fontSize: 15.5, fontWeight: "800", color: colores.tinta },
+  extras: { fontSize: 12.5, color: colores.gris, marginTop: 2 },
+  filaPrecio: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 8 },
+  precio: { fontSize: 15.5, fontWeight: "800", color: colores.carmesiOscuro },
+  contador: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: colores.carmesiSuave, borderRadius: radios.pildora, padding: 3 },
+  mini: { width: 32, height: 32, borderRadius: 16, backgroundColor: colores.blanco, alignItems: "center", justifyContent: "center" },
+  cantidad: { minWidth: 20, textAlign: "center", fontWeight: "800", color: colores.tinta },
+  opciones: { flexDirection: "row", gap: 12 },
+  opcion: { flex: 1, alignItems: "center", gap: 6, paddingVertical: 14, borderRadius: radios.tarjeta - 6, backgroundColor: colores.blanco, borderWidth: 2, borderColor: colores.linea },
+  opcionActiva: { borderColor: colores.carmesi, backgroundColor: colores.carmesiSuave },
+  opcionTexto: { fontSize: 14, fontWeight: "700", color: colores.gris },
+  cupon: { flexDirection: "row", alignItems: "center", gap: 10 },
+  cuponTexto: { flex: 1, fontSize: 15, fontWeight: "700", color: colores.exito },
+  quitar: { fontSize: 14, fontWeight: "700", color: colores.peligro },
+  cuponCampo: { flex: 1, height: 48, borderRadius: radios.campo, backgroundColor: colores.campo, paddingHorizontal: 14, fontSize: 15, color: colores.tinta },
+  aplicar: { height: 48, paddingHorizontal: 18, borderRadius: radios.campo, backgroundColor: colores.tinta, justifyContent: "center" },
+  aplicarTexto: { color: colores.blanco, fontWeight: "800" },
+  errorCupon: { color: colores.peligro, fontSize: 13, marginTop: 6 },
+  notas: { marginTop: 12, minHeight: 64, fontSize: 15, color: colores.tinta, textAlignVertical: "top", backgroundColor: colores.campo, borderRadius: radios.campo, padding: 12 },
+  fila: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 5 },
+  filaTexto: { fontSize: 15, color: colores.gris },
+  filaValor: { fontSize: 15, color: colores.tinta, fontWeight: "600" },
+  fuerte: { fontSize: 18, fontWeight: "800", color: colores.tinta },
+  separador: { height: StyleSheet.hairlineWidth, backgroundColor: colores.linea, marginVertical: 8 },
+});

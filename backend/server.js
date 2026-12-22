@@ -4,6 +4,7 @@ const cors = require("cors");
 require("dotenv").config();
 const { createAuthRouter } = require("./routes/auth");
 const { createPedidosRepartidorRouter } = require("./routes/pedidosRepartidor");
+const { createCuentaRouter } = require("./routes/cuenta");
 const { getJwtSecret, requireAuth, requireSelf } = require("./auth");
 
 getJwtSecret(); // falla al arrancar en produccion si falta JWT_SECRET
@@ -142,40 +143,12 @@ app.get("/api/productos/:id", async (req, res) => {
 });
 
 // 4. Direcciones
-// Direcciones del usuario del token (antes cualquiera podía leer las de otro y,
-// sin usuario_id, se usaban las del usuario 1).
-app.get("/api/direcciones", requireAuth, async (req, res) => {
-  try {
-    const [rows] = await pool.query(
-      "SELECT *, calle_numero AS direccion FROM direcciones WHERE usuario_id = ?",
-      [req.userId],
-    );
-    res.json(rows);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
 
 // --- USUARIOS / LOGIN: ver routes/auth.js ---
 app.use("/api", createAuthRouter(pool));
 app.use("/api", createPedidosRepartidorRouter(pool));
+app.use("/api", createCuentaRouter(pool));
 
-app.post("/api/direcciones", requireAuth, async (req, res) => {
-  try {
-    const { titulo, direccion, referencia } = req.body;
-    if (!titulo || !direccion || String(direccion).trim().length < 6) {
-      return res.status(400).json({ error: "Faltan el nombre o la dirección." });
-    }
-    // La columna es calle_numero: antes se insertaba en «direccion», que no existe.
-    const [result] = await pool.query(
-      "INSERT INTO direcciones (usuario_id, titulo, calle_numero, referencia) VALUES (?, ?, ?, ?)",
-      [req.userId, titulo, direccion, referencia || null],
-    );
-    res.json({ id: result.insertId, message: "Dirección guardada" });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
 
 // 5.8. Validar Cupon
 app.post("/api/cupones/validar", async (req, res) => {
@@ -382,122 +355,6 @@ app.get("/api/pedidos/:id", async (req, res) => {
     res.json({ ...rows[0], items: detalles });
   } catch (err) {
     res.status(500).json({ error: err.message });
-  }
-});
-
-// --- FAVORITOS ---
-app.get("/api/favoritos/:usuario_id", async (req, res) => {
-  const connection = await pool.getConnection();
-  try {
-    const [rows] = await connection.query(
-      `
-            SELECT p.id, p.nombre, p.imagen, p.precio, p.descripcion
-            FROM favoritos f
-            JOIN productos p ON f.producto_id = p.id
-            WHERE f.usuario_id = ?
-        `,
-      [req.params.usuario_id],
-    );
-    res.json(rows);
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  } finally {
-    connection.release();
-  }
-});
-
-app.post("/api/favoritos", async (req, res) => {
-  const connection = await pool.getConnection();
-  try {
-    const { usuario_id, producto_id } = req.body;
-    await connection.query(
-      "INSERT IGNORE INTO favoritos (usuario_id, producto_id) VALUES (?, ?)",
-      [usuario_id, producto_id],
-    );
-    res.json({ success: true });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  } finally {
-    connection.release();
-  }
-});
-
-app.delete("/api/favoritos", async (req, res) => {
-  const connection = await pool.getConnection();
-  try {
-    const { usuario_id, producto_id } = req.body;
-    await connection.query(
-      "DELETE FROM favoritos WHERE usuario_id = ? AND producto_id = ?",
-      [usuario_id, producto_id],
-    );
-    res.json({ success: true });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  } finally {
-    connection.release();
-  }
-});
-
-// --- METODOS DE PAGO ---
-app.get("/api/pagos/:usuario_id", requireAuth, requireSelf("usuario_id"), async (req, res) => {
-  const connection = await pool.getConnection();
-  try {
-    const [rows] = await connection.query(
-      "SELECT * FROM metodos_pago WHERE usuario_id = ?",
-      [req.params.usuario_id],
-    );
-    res.json(rows);
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  } finally {
-    connection.release();
-  }
-});
-
-app.post("/api/pagos", requireAuth, async (req, res) => {
-  const connection = await pool.getConnection();
-  try {
-    const { marca, ultimos_digitos } = req.body;
-    await connection.query(
-      "INSERT INTO metodos_pago (usuario_id, marca, ultimos_digitos) VALUES (?, ?, ?)",
-      [req.userId, marca, ultimos_digitos],
-    );
-    res.json({ success: true });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  } finally {
-    connection.release();
-  }
-});
-
-app.delete("/api/pagos/:id", requireAuth, async (req, res) => {
-  const connection = await pool.getConnection();
-  try {
-    await connection.query(
-      "DELETE FROM metodos_pago WHERE id = ? AND usuario_id = ?",
-      [req.params.id, req.userId],
-    );
-    res.json({ success: true });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  } finally {
-    connection.release();
-  }
-});
-
-// --- NOTIFICACIONES ---
-app.get("/api/notificaciones/:usuario_id", async (req, res) => {
-  const connection = await pool.getConnection();
-  try {
-    const [rows] = await connection.query(
-      "SELECT * FROM notificaciones WHERE usuario_id = ? ORDER BY fecha DESC",
-      [req.params.usuario_id],
-    );
-    res.json(rows);
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  } finally {
-    connection.release();
   }
 });
 

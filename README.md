@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript 5.9" />
   <img src="https://img.shields.io/badge/Express-4-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Express 4" />
   <img src="https://img.shields.io/badge/MySQL-mysql2-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL" />
-  <img src="https://img.shields.io/badge/tests-0-lightgrey?style=for-the-badge" alt="Sin tests" />
+  <img src="https://img.shields.io/badge/tests%20backend-46-brightgreen?style=for-the-badge" alt="46 pruebas del backend" />
   <img src="https://img.shields.io/badge/licencia-MIT-green?style=for-the-badge" alt="Licencia MIT" />
   <p>
     <a href="#-inicio-rápido">Inicio rápido</a> ·
@@ -19,18 +19,18 @@
   </p>
 </div>
 
-Speedy es un **prototipo** de app de delivery: el cliente explora restaurantes y productos, arma un carrito, crea pedidos y guarda favoritos, direcciones y métodos de pago; el repartidor tiene su propio conjunto de pantallas. Consta de una app Expo (Expo Router) y un backend Express + MySQL en `backend/`. **No es** una plataforma lista para producción: la autenticación es básica y parte del flujo del repartidor y del seguimiento es simulado (ver [limitaciones](#-lo-que-todavía-no-existe)).
+Speedy es un **prototipo** de app de delivery: el cliente explora restaurantes y productos, arma un carrito, crea pedidos y guarda favoritos, direcciones y métodos de pago; el repartidor tiene su propio conjunto de pantallas. Consta de una app Expo (Expo Router) y un backend Express + MySQL en `backend/`. Todo el recorrido funciona contra la API: pedir, seguir, aceptar, entregar y calificar. Las rutas con datos de usuario piden token. **No es** una plataforma lista para producción (ver [limitaciones](#-lo-que-todavía-no-existe)).
 
 ## 🎬 Vista rápida
 
 No se incluyen capturas: la app necesita un emulador o dispositivo y una base MySQL con datos sembrados. Flujo principal tal como está implementado:
 
 ```text
-Login (usuario/correo + contraseña) ──► rol cliente ─────► Inicio · Explorar · Pedidos · Perfil
-                                    └─► rol repartidor ──► Inicio · Ganancias · Perfil
+Login / Registro ──► rol cliente ─────► Inicio · Explorar · Pedidos · Perfil
+                 └─► rol repartidor ──► Inicio · Ganancias · Perfil
 
-Cliente:    Restaurante ─► Producto ─► Carrito ─► (cupón) ─► Crear pedido ─► Seguimiento (simulado)
-Repartidor: Pedido ─► Aceptar ─► Entrega activa ─► Completar   (pantallas con datos de ejemplo)
+Cliente:    Restaurante ─► Producto ─► Carrito ─► (cupón) ─► Hacer pedido ─► Seguimiento ─► Calificar
+Repartidor: Pedidos disponibles ─► Aceptar ─► Ya lo recogí (en camino) ─► Entregado ─► Ganancias
 ```
 
 ## ✨ Características
@@ -38,14 +38,15 @@ Repartidor: Pedido ─► Aceptar ─► Entrega activa ─► Completar   (pant
 | Característica | Detalle |
 | --- | --- |
 | Dos roles | Tras el login se abre `app/(client-tabs)` o `app/(driver-tabs)` según `usuarios.rol` (`cliente` / `repartidor`). |
-| Catálogo | Categorías, restaurantes y productos (con detalle) leídos de la API (`/api/categorias`, `/api/restaurantes`, `/api/productos`). |
-| Carrito | Estado en `ContextoCarrito` y pantalla de carrito; el pedido se envía a `POST /api/pedidos`. |
-| Pedidos | El backend crea el pedido y su detalle dentro de una transacción MySQL y asigna un repartidor `disponible` si es delivery. Listado y detalle de pedidos. |
-| Cupones | `POST /api/cupones/validar` reconoce tres códigos fijos escritos en el código (`WELCOME20`, `ENVIOFREE`, `SPEEDY5`); no lee la tabla `cupones`. |
-| Favoritos, direcciones, métodos de pago, notificaciones | Endpoints propios en la API y pantallas correspondientes en `app/`. |
-| Sesión persistente | Store de Zustand con `AsyncStorage` (`useAuthStore`). |
-| Seguimiento con mapa | `react-native-maps` con una animación **simulada en el cliente** (temporizador de 20 s); no lee la posición real de un repartidor. |
-| Ganancias del repartidor | Consulta pedidos `entregado` por repartidor a la API. |
+| Registro | `POST /api/registro`: cliente nuevo con contraseña de 8 o más caracteres con letras y números (bcrypt). |
+| Catálogo | Categorías, restaurantes y productos con extras (`/api/categorias`, `/api/restaurantes`, `/api/productos`). Las imágenes son locales (`assets/images/…`). |
+| Pedidos | `POST /api/pedidos` con token. El servidor comprueba restaurante, platos y dirección, y calcula subtotal, envío, descuento y total. |
+| Seguimiento | Estado real del pedido, actualizado cada 15 s, con línea de tiempo, repartidor y detalle. |
+| Repartidor | Ve los pedidos disponibles, los acepta y los avanza a `en_camino` y `entregado` (`PUT /api/pedidos/:id/aceptar` y `/estado`). Las ganancias salen de los envíos entregados. |
+| Calificar | `POST /api/pedidos/:id/resena`: de 1 a 5 estrellas para el restaurante y el repartidor, con comentario. Actualiza los promedios. |
+| Cuenta | Favoritos, direcciones, tarjetas (marca y 4 últimos números), notificaciones, editar perfil y cambiar contraseña. |
+| Cupones | `POST /api/cupones/validar` reconoce tres códigos fijos (`WELCOME20`, `ENVIOFREE`, `SPEEDY5`); no lee la tabla `cupones`. |
+| Interfaz | Tema propio (`src/tema/`), componentes al estilo de CrucePass (`src/componentes/`), estados de carga, error y vacío, `DialogoApp`/`HojaApp` en lugar de `Alert` y animaciones que respetan «reducir movimiento». |
 
 ## 🏗️ Arquitectura
 
@@ -76,12 +77,13 @@ flowchart LR
 app/                Rutas de Expo Router: (client-tabs), (driver-tabs), carrito, producto, restaurante, seguimiento, perfil…
 src/vistas/         Pantallas (subcarpetas cliente/ y repartidor/)
 src/controladores/  Hooks con la lógica de cada pantalla
-src/estilos/        Estilos por pantalla
+src/componentes/    Componentes base (Pantalla, Hoja, Campo, BotonDegradado, HojaApp, DialogoApp…)
+src/tema/           tokens.ts (colores, radios, Bs) e imagenes.ts (mapa de imágenes locales)
 src/context/        Carrito y favoritos (Context API)
 src/stores/         useAuthStore (Zustand + AsyncStorage)
 src/servicios/      BaseDeDatos.ts: cliente HTTP hacia la API
 src/modelos/        Tipos TypeScript
-backend/            server.js (API), migrate.js, migrations/*.sql, scripts de siembra y diagnóstico
+backend/            server.js, routes/ (auth, cuenta, pedidos, repartidor, reseñas), migrate.js, migrations/*.sql, tests/
 database/           Esquema y datos iniciales alternativos
 docs/               Documentación (estructura, comandos, esquema de BD, guía maestra)
 ```
@@ -91,17 +93,26 @@ docs/               Documentación (estructura, comandos, esquema de BD, guía m
 
 | Requisito | Notas |
 | --- | --- |
-| Node.js | Sin `engines` declarado; Expo 54 requiere una versión LTS reciente |
-| MySQL | Servidor local (p. ej. Laragon o XAMPP) |
-| Expo Go o emulador | Para ejecutar en móvil |
+| Node.js | LTS reciente (Expo 54) |
+| MySQL 8 | Local, por ejemplo el de Laragon (`root` sin contraseña) |
+| Expo Go o emulador | Para ejecutar en el móvil |
 
 1. Instala las dependencias de la app y del backend:
    ```bash
    npm install
    cd backend && npm install
    ```
-2. Copia `backend/.env.example` a `backend/.env` y configúralo (`PORT`, `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`; la base por defecto se llama `Speedy`).
-3. Crea el esquema y los datos de ejemplo (el script crea la base si no existe y aplica `backend/migrations/*.sql`):
+2. Crea `backend/.env` a partir de `backend/.env.example`:
+   ```ini
+   PORT=3000
+   DB_HOST=localhost
+   DB_USER=root
+   DB_PASSWORD=
+   DB_NAME=speedy
+   JWT_SECRET=<cadena larga y aleatoria>
+   ```
+   Para generar el secreto: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`. `backend/.env` no se versiona.
+3. Crea la base y los datos de demostración. El script crea la base `speedy` (utf8mb4) si no existe, aplica `backend/migrations/*.sql` en orden y anota cada una en `_migrations` para no repetirla:
    ```bash
    cd backend && node migrate.js
    ```
@@ -110,9 +121,9 @@ docs/               Documentación (estructura, comandos, esquema de BD, guía m
    cd backend && npm start     # API en http://0.0.0.0:3000
    npx expo start              # desde la raíz; también npm run android | ios | web
    ```
-5. En un dispositivo físico la app deduce la IP del servidor desde Expo; si aparece `Network request failed`, fija tu IP en `src/servicios/BaseDeDatos.ts` (ver `ARCHITECTURE.md`).
+5. Entra con las cuentas de [docs/05_Credenciales.md](docs/05_Credenciales.md): `cliente@gmail.com` o `moto@gmail.com`, contraseña `Speedy2026`.
 
-> No pude ejecutar estos pasos en esta revisión (requieren MySQL y un dispositivo); los comandos salen de `package.json`, `backend/package.json` y `backend/migrate.js`.
+La app busca la API en la IP de la computadora que sirve Metro, en el puerto 3000. Si la API corre en otro puerto o en otra máquina, arranca Expo con `EXPO_PUBLIC_API_PORT=3100` o con `EXPO_PUBLIC_API_URL=http://192.168.1.15:3100/api`.
 
 <details>
 <summary>Variables de entorno (backend/.env)</summary>
@@ -123,32 +134,37 @@ docs/               Documentación (estructura, comandos, esquema de BD, guía m
 | `DB_HOST` | Host MySQL | `localhost` |
 | `DB_USER` | Usuario MySQL | `root` |
 | `DB_PASSWORD` | Contraseña MySQL | vacío |
-| `DB_NAME` | Nombre de la base | `Speedy` |
+| `DB_NAME` | Nombre de la base | `Speedy` (usa `speedy`) |
 | `JWT_SECRET` | Firma de los JWT | obligatorio si `NODE_ENV=production` (en desarrollo usa un valor de prueba) |
 | `CORS_ORIGINS` | Orígenes web permitidos (separados por comas) | `http://localhost:8081,http://localhost:19006` |
 </details>
 
 ## 🧪 Pruebas
 
-El backend tiene tests con `node:test` (`cd backend && npm test`) para hash de contraseñas, JWT, middleware y las rutas de login/perfil con una base simulada. No hay tests de la app ni CI. Solo hay `npm run lint` (`expo lint`, ESLint con `eslint-config-expo`). Los scripts `backend/check_*.js` y `backend/seed_*.js` son utilidades de diagnóstico y siembra, no tests.
+```bash
+cd backend && npm test     # 46 pruebas con node:test y un pool MySQL falso
+npx tsc --noEmit           # tipos de la app
+npm run lint               # expo lint
+```
+
+Las pruebas cubren contraseñas y JWT, login, registro, perfil y cambio de contraseña, rutas de la cuenta, pedidos, rutas del repartidor y reseñas. También revisan que las consultas solo usen columnas del esquema, que las claves de imagen existan y que no haya marcas reales. La app todavía no tiene pruebas propias.
 
 ## 🔒 Seguridad
 
 Estado real, **no apto para producción**:
 
-- Contraseñas con bcrypt (las cuentas antiguas en texto plano se aceptan una vez y se re-guardan con hash al iniciar sesión). `POST /api/login` devuelve un JWT (HS256, 12 h) firmado con `JWT_SECRET` (obligatorio en producción). Con token y comprobación de propietario: perfil (`/api/usuarios/:id`, que ya no devuelve la contraseña) y métodos de pago (`/api/pagos`). **Sin proteger todavía:** pedidos, favoritos, direcciones, notificaciones y demás rutas.
-- CORS limitado a los orígenes de `CORS_ORIGINS` (por defecto los de Expo web en localhost); las apps nativas no envían `Origin`.
-- `backend/.env` y `CREDENCIALES.md` ya no se versionan (usa `backend/.env.example`; los usuarios de prueba los crean las migraciones/seeds). Como estuvieron en el historial de git, rota las credenciales de MySQL y las contraseñas de los usuarios de prueba que hayas usado.
+- Contraseñas con bcrypt (8 o más caracteres con letras y números para las nuevas). Las cuentas antiguas en texto plano se aceptan una vez y se vuelven a guardar con hash. `POST /api/login` y `POST /api/registro` devuelven un JWT (HS256, 12 h) firmado con `JWT_SECRET`.
+- Piden token y toman el usuario del token, no del cuerpo ni de la URL: perfil, cambio de contraseña, favoritos, direcciones, tarjetas, notificaciones, pedidos (crear, listar y detalle), acciones del repartidor y reseñas. Catálogo y cupones son públicos.
+- CORS limitado a los orígenes de `CORS_ORIGINS`; las apps nativas no envían `Origin`.
+- `backend/.env` no se versiona. La migración 014 deja contraseñas de demo conocidas: no la apliques en producción.
 
 ## 🚧 Lo que todavía no existe
 
-- Autorización por rol y token en el resto de rutas de la API (hoy solo perfil y métodos de pago).
-- Seguimiento en tiempo real: mapa y estado se animan con un temporizador local; no hay WebSockets ni GPS del repartidor.
-- Flujo de repartidor conectado: `PedidoAceptacionVista` usa datos de ejemplo y no llama a la API; no hay endpoint para cambiar el estado de un pedido.
-- Cupones desde base de datos: **es una demo por diseño**. Hoy `POST /api/cupones/validar` acepta tres códigos fijos escritos en `server.js` (`WELCOME20`, `ENVIOFREE`, `SPEEDY5`) y no lee la tabla `cupones`.
-- Pagos reales: los métodos de pago solo se guardan y listan.
-- Pruebas automatizadas, CI y guía de despliegue.
-- El README anterior era la plantilla de `create-expo-app` y no describía el proyecto.
+- Tiempo real: el seguimiento consulta el estado cada 15 s. No hay WebSockets, GPS del repartidor ni mapa.
+- Panel del restaurante: nadie pasa el pedido por `preparando` o `listo_recojo`; el repartidor lo acepta y lo lleva.
+- Cupones desde la base de datos (hoy son tres códigos fijos) y pagos reales (las tarjetas solo se guardan).
+- Notificaciones push: las notificaciones son filas de la base.
+- Pruebas de la app (Jest), CI y guía de despliegue.
 
 ## 📄 Licencia
 

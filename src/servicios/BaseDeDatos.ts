@@ -1,27 +1,20 @@
 import Constants from "expo-constants";
 import { Platform } from "react-native";
 
+// URL del backend. Se puede fijar con EXPO_PUBLIC_API_URL (por ejemplo http://192.168.1.15:3100/api)
+// o cambiar solo el puerto con EXPO_PUBLIC_API_PORT (3000 por defecto). Sin ellas se usa la IP de
+// la computadora que sirve Metro, así el teléfono llega al backend de la misma red.
+const PUERTO_API = process.env.EXPO_PUBLIC_API_PORT || "3000";
+
 const getApiUrl = () => {
-  // --- CONFIGURACIÓN DINÁMICA DE IP ---
-  // Detecta automáticamente la IP de tu computadora (Metro Server)
-
-  if (Platform.OS === "web") return "http://localhost:3000/api";
-
-  // Intenta obtener la IP del host de Expo
+  if (process.env.EXPO_PUBLIC_API_URL) return process.env.EXPO_PUBLIC_API_URL.replace(/\/+$/, "");
+  if (Platform.OS === "web") return `http://localhost:${PUERTO_API}/api`;
   const hostUri = Constants.expoConfig?.hostUri;
-  if (hostUri) {
-    const ip = hostUri.split(":")[0];
-    return `http://${ip}:3000/api`;
-  }
-
-  // Fallback (Solo si todo falla) - Puedes dejar una por defecto o localhost
-  // FOR DEBUGGING: Use your machine's local IP if testing on device, or localhost for emulator
-  return "http://localhost:3000/api";
-  // return "http://192.168.1.15:3000/api";
+  if (hostUri) return `http://${hostUri.split(":")[0]}:${PUERTO_API}/api`;
+  return `http://localhost:${PUERTO_API}/api`;
 };
 
 export const API_URL = getApiUrl();
-console.log(`📡 Conectando a API Backend en: ${API_URL}`);
 
 // Helper to prevent infinite hangs
 const fetchWithTimeout = async (

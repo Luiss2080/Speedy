@@ -19,6 +19,7 @@ import { API_URL } from "../../servicios/BaseDeDatos";
 import { useAuthStore } from "../../stores/useAuthStore";
 import { colores, formatoMonto, radios } from "../../tema/tokens";
 import { saludoPorHora } from "../../utils/saludo";
+import { imagenes } from "../../tema/imagenes";
 
 export default function RepartidorInicioVista() {
   const router = useRouter();
@@ -62,6 +63,7 @@ export default function RepartidorInicioVista() {
       subtitulo={conectado ? "Estás conectado y recibiendo pedidos" : "Estás desconectado"}
       avatar={{ inicial: nombre, uri: user?.avatar }}
       acciones={[{ icono: "refresh", etiqueta: "Actualizar pedidos", onPress: recargar }]}
+      imagen={imagenes.cabeceraRepartidor}
       alto={160}
       solape={44}
       recargando={recargando}
@@ -113,7 +115,7 @@ export default function RepartidorInicioVista() {
       ) : estado === "error" ? (
         <Aviso tipo="error" texto="No pudimos cargar los pedidos." accion="Reintentar" onAccion={() => cargar()} />
       ) : pedidos.length === 0 ? (
-        <EstadoVacio icono="cafe-outline" titulo="Sin pedidos por ahora" mensaje="Tira hacia abajo para actualizar." />
+        <EstadoVacio icono="cafe-outline" imagen={imagenes.buscandoPedidos} titulo="Buscando pedidos cerca de ti" mensaje="Tira hacia abajo para actualizar." />
       ) : (
         pedidos.map((p, i) => (
           <Aparece key={p.id} indice={i} style={{ marginBottom: 12 }}>

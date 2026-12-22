@@ -38,10 +38,10 @@ export const comida: Record<string, ImageSourcePropType> = {
   "comida/papas-queso": require("../../assets/images/comida/papas-queso.png"),
   "comida/pizza-pepperoni": require("../../assets/images/comida/pizza-pepperoni.png"),
   "comida/refresco": require("../../assets/images/comida/refresco.png"),
-  "comida/portada-generica": require("../../assets/images/comida/portada-generica.png"),
-  "comida/portada-hamburguesas": require("../../assets/images/comida/portada-hamburguesas.png"),
-  "comida/portada-pizzeria": require("../../assets/images/comida/portada-pizzeria.png"),
-  "comida/portada-pollo": require("../../assets/images/comida/portada-pollo.png"),
+  "comida/portada-generica": require("../../assets/images/comida/portadas/portada-generica.png"),
+  "comida/portada-hamburguesas": require("../../assets/images/comida/portadas/portada-hamburguesas.png"),
+  "comida/portada-pizzeria": require("../../assets/images/comida/portadas/portada-pizzeria.png"),
+  "comida/portada-pollo": require("../../assets/images/comida/portadas/portada-pollo.png"),
   "comida/producto-generico": require("../../assets/images/comida/producto-generico.png"),
 };
 

@@ -6,6 +6,7 @@ const {
   signToken,
   verifyPassword,
 } = require("../auth");
+const { problemasClave } = require("../reglasClave");
 
 const MIN_PASSWORD = 4; // el cliente usa un PIN (ver loginUsuario); las cuentas de demo tienen claves cortas
 
@@ -125,6 +126,33 @@ function createAuthRouter(pool) {
     } catch (e) {
       console.error(e);
       res.status(500).json({ error: "Error al actualizar usuario" });
+    }
+  });
+
+  // Cambio de contraseña: exige la actual, valida la nueva y guarda solo el hash.
+  router.put("/usuarios/:id/password", requireAuth, requireSelf("id"), async (req, res) => {
+    try {
+      const { actual, nueva } = req.body || {};
+      if (typeof actual !== "string" || !actual || typeof nueva !== "string" || !nueva) {
+        return res.status(400).json({ success: false, message: "Escribe la contraseña actual y la nueva" });
+      }
+      const problemas = problemasClave(nueva, actual);
+      if (problemas.length) {
+        return res.status(400).json({ success: false, message: problemas[0], problemas });
+      }
+      const [rows] = await pool.query("SELECT id, password FROM usuarios WHERE id = ?", [req.params.id]);
+      if (rows.length === 0) {
+        return res.status(404).json({ success: false, message: "Usuario no encontrado" });
+      }
+      const check = await verifyPassword(actual, String(rows[0].password));
+      if (!check.ok) {
+        return res.status(401).json({ success: false, message: "La contraseña actual no es correcta" });
+      }
+      await pool.query("UPDATE usuarios SET password = ? WHERE id = ?", [await hashPassword(nueva), req.params.id]);
+      res.json({ success: true, message: "Contraseña actualizada" });
+    } catch (e) {
+      console.error(e);
+      res.status(500).json({ success: false, message: "Error al cambiar la contraseña" });
     }
   });
 

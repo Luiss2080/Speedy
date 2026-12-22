@@ -5,6 +5,7 @@ import { Image, Linking, Pressable, StyleSheet, Text, View } from "react-native"
 
 import { Aparece, Aviso, BotonDegradado, Cargando, ChipEstado, EstadoVacio, Hoja, IconoMarca, OpcionHoja, Pantalla, TituloSeccion } from "../componentes";
 import { API_URL } from "../servicios/BaseDeDatos";
+import { authHeaders } from "../stores/useAuthStore";
 import { imagenes } from "../tema/imagenes";
 import { colores, formatoMonto } from "../tema/tokens";
 import { infoEstado, pedidoActivo } from "../utils/estadosPedido";
@@ -28,7 +29,7 @@ export default function SeguimientoVista() {
 
   const cargar = useCallback(async () => {
     try {
-      const res = await fetch(`${API_URL}/pedidos/${id}`);
+      const res = await fetch(`${API_URL}/pedidos/${id}`, { headers: authHeaders() });
       if (res.status === 404) {
         setEstado("noExiste");
         return;

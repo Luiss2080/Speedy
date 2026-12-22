@@ -221,3 +221,28 @@ export const getGananciasRepartidor = async (repartidorId: number) => {
     return [];
   }
 };
+
+/** Cambia la contraseña del usuario. Devuelve { success, message }. */
+export const cambiarClave = async (
+  usuarioId: number,
+  actual: string,
+  nueva: string,
+  headers: Record<string, string>,
+): Promise<{ success: boolean; message?: string }> => {
+  try {
+    const response = await fetchWithTimeout(
+      `${API_URL}/usuarios/${usuarioId}/password`,
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", ...headers },
+        body: JSON.stringify({ actual, nueva }),
+      },
+      8000,
+    );
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) return { success: false, message: data.message || "No se pudo cambiar la contraseña." };
+    return { success: true, message: data.message };
+  } catch {
+    return { success: false, message: "No se pudo conectar al servidor." };
+  }
+};

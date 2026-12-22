@@ -17,12 +17,12 @@ export const imagenes = {
   pedidoEnCamino: require("../../assets/images/pedido-en-camino.png"),
   pedidoEntregado: require("../../assets/images/pedido-entregado.png"),
   repartidor: require("../../assets/images/repartidor.png"),
-  vacioCarrito: require("../../assets/images/vacio-carrito.png"),
-  vacioDirecciones: require("../../assets/images/vacio-direcciones.png"),
-  vacioFavoritos: require("../../assets/images/vacio-favoritos.png"),
-  vacioGanancias: require("../../assets/images/vacio-ganancias.png"),
-  vacioNotificaciones: require("../../assets/images/vacio-notificaciones.png"),
-  vacioPedidos: require("../../assets/images/vacio-pedidos.png"),
+  vacioCarrito: require("../../assets/images/vacios/vacio-carrito.png"),
+  vacioDirecciones: require("../../assets/images/vacios/vacio-direcciones.png"),
+  vacioFavoritos: require("../../assets/images/vacios/vacio-favoritos.png"),
+  vacioGanancias: require("../../assets/images/vacios/vacio-ganancias.png"),
+  vacioNotificaciones: require("../../assets/images/vacios/vacio-notificaciones.png"),
+  vacioPedidos: require("../../assets/images/vacios/vacio-pedidos.png"),
 } as const;
 
 export const comida: Record<string, ImageSourcePropType> = {

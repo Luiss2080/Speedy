@@ -6,6 +6,7 @@ import { Platform } from "react-native";
 import { HapticTab } from "@/components/haptic-tab";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { colores } from "../../src/tema/tokens";
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
@@ -13,8 +14,8 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: "#C21833", // Speedy Red
-        tabBarInactiveTintColor: "#94a3b8",
+        tabBarActiveTintColor: colores.carmesiOscuro,
+        tabBarInactiveTintColor: colores.grisClaro,
         headerShown: false,
         tabBarButton: HapticTab,
         tabBarStyle: Platform.select({

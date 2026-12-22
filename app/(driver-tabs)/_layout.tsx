@@ -1,13 +1,14 @@
 import { FontAwesome5 } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import React from "react";
+import { colores } from "../../src/tema/tokens";
 
 export default function DriverTabsLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: "#EA052C",
-        tabBarInactiveTintColor: "#6B7280",
+        tabBarActiveTintColor: colores.carmesiOscuro,
+        tabBarInactiveTintColor: colores.gris,
         headerShown: false,
         tabBarStyle: {
           borderTopLeftRadius: 20,

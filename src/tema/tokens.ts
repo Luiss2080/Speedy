@@ -53,3 +53,17 @@ export function formatoMonto(valor: number, moneda = "$"): string {
   const signo = n < 0 && Math.abs(n) >= 0.005 ? "-" : "";
   return `${signo}${moneda}${Math.abs(n).toFixed(2)}`;
 }
+
+/** Tamaños y pesos de texto (en CrucePass: títulos 20–24 en 800, cuerpo 14–15.5). */
+export const tipografia = {
+  titulo: { fontSize: 24, fontWeight: "800" as const, color: colores.tinta },
+  subtitulo: { fontSize: 18, fontWeight: "700" as const, color: colores.tinta },
+  seccion: { fontSize: 17, fontWeight: "800" as const, color: colores.tinta },
+  cuerpo: { fontSize: 15, fontWeight: "400" as const, color: colores.tinta },
+  detalle: { fontSize: 13, fontWeight: "400" as const, color: colores.gris },
+  boton: { fontSize: 16, fontWeight: "700" as const, color: colores.blanco },
+  monto: { fontSize: 28, fontWeight: "800" as const, color: colores.tinta },
+} as const;
+
+/** Duraciones de las animaciones de entrada y pulsación. */
+export const animacion = { entrada: 380, escalon: 70, pulsacion: 110, escalaPulsada: 0.97 } as const;

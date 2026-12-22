@@ -347,7 +347,7 @@ app.get("/api/pedidos/:id", async (req, res) => {
       `
       SELECT p.*, 
              r.nombre as restaurante_nombre, 
-             r.direccion as restaurante_direccion,
+             r.direccion_texto as restaurante_direccion,
              r.latitud as restaurante_lat,
              r.longitud as restaurante_lon,
              rep.nombre as repartidor_nombre,
@@ -356,7 +356,7 @@ app.get("/api/pedidos/:id", async (req, res) => {
              rep.latitud_actual as repartidor_lat,
              rep.longitud_actual as repartidor_lon,
              d.titulo as direccion_entrega_titulo,
-             d.direccion as direccion_entrega_texto
+             d.calle_numero as direccion_entrega_texto
       FROM pedidos p
       LEFT JOIN restaurantes r ON p.restaurante_id = r.id
       LEFT JOIN repartidores rep ON p.conductor_id = rep.id

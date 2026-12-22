@@ -227,3 +227,37 @@ async function accionRepartidor(url: string, cuerpo: object, headers: Record<str
     return { success: false, message: "No se pudo conectar al servidor." };
   }
 }
+
+/** Crea una cuenta de cliente. Devuelve lo mismo que el login ({ success, token, user }) o { success: false, message, errores }. */
+export const registrarUsuario = async (datos: { nombre: string; email: string; password: string; telefono?: string }) => {
+  try {
+    const response = await fetchWithTimeout(
+      `${API_URL}/registro`,
+      { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(datos) },
+      8000,
+    );
+    const data = await response.json().catch(() => ({}));
+    return response.ok ? data : { success: false, message: data.message || "No se pudo crear la cuenta.", errores: data.errores };
+  } catch {
+    return { success: false, message: "No se pudo conectar al servidor." };
+  }
+};
+
+/** Califica un pedido entregado (1 a 5 estrellas y comentario). */
+export const calificarPedido = async (
+  pedidoId: number | string,
+  datos: { estrellas: number; comentario?: string; estrellas_repartidor?: number | null },
+  headers: Record<string, string>,
+): Promise<{ success: boolean; message?: string }> => {
+  try {
+    const response = await fetchWithTimeout(
+      `${API_URL}/pedidos/${pedidoId}/resena`,
+      { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(datos) },
+      8000,
+    );
+    const data = await response.json().catch(() => ({}));
+    return response.ok ? { success: true } : { success: false, message: data.message || "No se pudo guardar la calificación." };
+  } catch {
+    return { success: false, message: "No se pudo conectar al servidor." };
+  }
+};

@@ -6,10 +6,10 @@ import type { ImageSourcePropType } from "react-native";
  * la app la convierte en la imagen local con `fuenteImagen`.
  */
 export const imagenes = {
-  cabeceraLogin: require("../../assets/images/cabecera-login.png"),
-  pieLogin: require("../../assets/images/pie-login.png"),
-  cabeceraInicio: require("../../assets/images/cabecera-inicio.png"),
-  cabeceraRepartidor: require("../../assets/images/cabecera-repartidor.png"),
+  cabeceraLogin: require("../../assets/images/cabeceras/cabecera-login.png"),
+  pieLogin: require("../../assets/images/cabeceras/pie-login.png"),
+  cabeceraInicio: require("../../assets/images/cabeceras/cabecera-inicio.png"),
+  cabeceraRepartidor: require("../../assets/images/cabeceras/cabecera-repartidor.png"),
   bannerPromo1: require("../../assets/images/banner-promo-1.png"),
   bannerPromo2: require("../../assets/images/banner-promo-2.png"),
   buscandoPedidos: require("../../assets/images/buscando-pedidos.png"),

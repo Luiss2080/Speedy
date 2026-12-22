@@ -187,3 +187,88 @@ describe("auth routes", () => {
     }
   });
 });
+
+describe("cambio de contraseña", () => {
+  const RUTA = "/api/usuarios/5/password";
+  let hash;
+  beforeEach(async () => {
+    hash = await hashPassword("clave-vieja1");
+  });
+
+  test("exige el token del propio usuario", async () => {
+    const { call, close } = await start(fakePool({}));
+    try {
+      const body = { actual: "clave-vieja1", nueva: "clave-nueva2" };
+      assert.equal((await call("PUT", RUTA, body)).status, 401);
+      assert.equal((await call("PUT", RUTA, body, signToken({ id: 6 }))).status, 403);
+    } finally {
+      close();
+    }
+  });
+
+  test("valida la nueva: largo, letra, número y distinta de la actual", async () => {
+    const pool = fakePool({ "SELECT id, password": () => [{ id: 5, password: hash }] });
+    const { call, close } = await start(pool);
+    const t = signToken({ id: 5 });
+    try {
+      for (const nueva of ["corta1", "solosletras", "12345678", "clave-vieja1"]) {
+        const r = await call("PUT", RUTA, { actual: "clave-vieja1", nueva }, t);
+        assert.equal(r.status, 400, nueva);
+        assert.equal(r.body.success, false);
+      }
+      assert.equal((await call("PUT", RUTA, { nueva: "clave-nueva2" }, t)).status, 400);
+      assert.ok(!pool.calls.some((c) => c.sql.startsWith("UPDATE")));
+    } finally {
+      close();
+    }
+  });
+
+  test("rechaza una contraseña actual incorrecta sin tocar la base", async () => {
+    const pool = fakePool({ "SELECT id, password": () => [{ id: 5, password: hash }] });
+    const { call, close } = await start(pool);
+    try {
+      const r = await call("PUT", RUTA, { actual: "otra-clave1", nueva: "clave-nueva2" }, signToken({ id: 5 }));
+      assert.equal(r.status, 401);
+      assert.ok(!pool.calls.some((c) => c.sql.startsWith("UPDATE")));
+    } finally {
+      close();
+    }
+  });
+
+  test("con la actual correcta guarda la nueva con bcrypt", async () => {
+    const pool = fakePool({ "SELECT id, password": () => [{ id: 5, password: hash }] });
+    const { call, close } = await start(pool);
+    try {
+      const r = await call("PUT", RUTA, { actual: "clave-vieja1", nueva: "clave-nueva2" }, signToken({ id: 5 }));
+      assert.equal(r.status, 200);
+      assert.equal(r.body.success, true);
+      const upd = pool.calls.find((c) => c.sql.startsWith("UPDATE usuarios SET password"));
+      assert.ok(isBcryptHash(upd.params[0]));
+      assert.equal(String(upd.params[1]), "5");
+      assert.equal((await verifyPassword("clave-nueva2", upd.params[0])).ok, true);
+    } finally {
+      close();
+    }
+  });
+
+  test("acepta la actual en texto plano (cuentas viejas)", async () => {
+    const pool = fakePool({ "SELECT id, password": () => [{ id: 5, password: "1234" }] });
+    const { call, close } = await start(pool);
+    try {
+      const r = await call("PUT", RUTA, { actual: "1234", nueva: "clave-nueva2" }, signToken({ id: 5 }));
+      assert.equal(r.status, 200);
+    } finally {
+      close();
+    }
+  });
+
+  test("usuario inexistente devuelve 404", async () => {
+    const { call, close } = await start(fakePool({ "SELECT id, password": () => [] }));
+    try {
+      const r = await call("PUT", RUTA, { actual: "clave-vieja1", nueva: "clave-nueva2" }, signToken({ id: 5 }));
+      assert.equal(r.status, 404);
+    } finally {
+      close();
+    }
+  });
+});

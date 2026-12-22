@@ -54,7 +54,7 @@ function createPedidosRouter(pool) {
       if (rest[0].estado && rest[0].estado !== "abierto") return res.status(409).json({ success: false, message: "El restaurante está cerrado." });
 
       const ids = items.map((i) => Number(i.producto_id));
-      const [prods] = await cx.query("SELECT id, nombre, restaurante_id, disponible FROM productos WHERE id IN (?)", [ids]);
+      const [prods] = await cx.query("SELECT id, nombre, restaurante_id, disponible, precio FROM productos WHERE id IN (?)", [ids]);
       const porId = new Map(prods.map((p) => [p.id, p]));
       for (const id of ids) {
         const p = porId.get(id);
@@ -62,6 +62,13 @@ function createPedidosRouter(pool) {
           return res.status(400).json({ success: false, message: "Hay platos que no son de este restaurante." });
         }
         if (p.disponible === 0 || p.disponible === false) return res.status(409).json({ success: false, message: `${p.nombre} está agotado.` });
+      }
+      // El precio del carrito puede subir por los extras, pero nunca bajar del precio del plato en la base.
+      for (const i of items) {
+        const p = porId.get(Number(i.producto_id));
+        if (Number(i.precio) + 0.005 < Number(p.precio)) {
+          return res.status(409).json({ success: false, message: `El precio de ${p.nombre} cambió. Quítalo y vuelve a agregarlo.` });
+        }
       }
 
       if (tipo === "delivery") {

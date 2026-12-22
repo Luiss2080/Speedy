@@ -12,7 +12,7 @@ const base = (extra = {}) =>
   fakePool({
     "FROM repartidores WHERE usuario_id": (p) => (p[0] === 7 ? [{ id: 3 }] : []),
     "FROM restaurantes WHERE id": () => [{ id: 2, nombre: "Parrilla Brava", costo_envio_base: "6.00", estado: "abierto" }],
-    "FROM productos WHERE id IN": () => [{ id: 10, nombre: "Hamburguesa Doble Brava", restaurante_id: 2, disponible: 1 }],
+    "FROM productos WHERE id IN": () => [{ id: 10, nombre: "Hamburguesa Doble Brava", restaurante_id: 2, disponible: 1, precio: "25.00" }],
     "FROM direcciones WHERE id": (p) => (p[1] === 5 ? [{ id: 4 }] : []),
     "INSERT INTO pedidos": () => ({ insertId: 77 }),
     ...extra,
@@ -55,6 +55,17 @@ describe("crear pedido", () => {
     s.close();
     s = await start(createPedidosRouter(base({ "FROM productos WHERE id IN": () => [{ id: 10, nombre: "X", restaurante_id: 9 }] })));
     assert.equal((await s.call("POST", "/api/pedidos", pedido, cliente)).status, 400);
+    s.close();
+  });
+});
+
+describe("precio del carrito", () => {
+  test("un precio menor que el de la base: 409 (los extras sí pueden subirlo)", async () => {
+    const s = await start(createPedidosRouter(base()));
+    const barato = { ...pedido, items: [{ producto_id: 10, cantidad: 1, precio: 1 }] };
+    assert.equal((await s.call("POST", "/api/pedidos", barato, cliente)).status, 409);
+    const conExtras = { ...pedido, items: [{ producto_id: 10, cantidad: 1, precio: 31 }] };
+    assert.equal((await s.call("POST", "/api/pedidos", conExtras, cliente)).status, 201);
     s.close();
   });
 });

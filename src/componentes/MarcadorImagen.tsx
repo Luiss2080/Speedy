@@ -1,26 +1,17 @@
-import { FontAwesome5 } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
-import { useState } from "react";
-import { Image, StyleSheet, type ImageStyle, type StyleProp } from "react-native";
+import { Image, type ImageStyle, type StyleProp } from "react-native";
 
-import { colores } from "../tema/tokens";
+import { fuenteImagen, type TipoImagen } from "../tema/imagenes";
 
-type Props = { uri?: string | null; style: StyleProp<ImageStyle>; icono?: string };
+type Props = {
+  /** Clave de imagen local ("comida/portada-pollo") o el valor que guarde la API. */
+  valor?: string | null;
+  tipo: TipoImagen;
+  /** Nombre del restaurante, producto o categoría: se usa para elegir la imagen si falta. */
+  nombre?: string;
+  style: StyleProp<ImageStyle>;
+};
 
-/**
- * Imagen remota con un marcador local si falta o no carga
- * (reemplaza los respaldos de picsum.photos y via.placeholder.com).
- */
-export function MarcadorImagen({ uri, style, icono = "utensils" }: Props) {
-  const [fallo, setFallo] = useState(false);
-  if (uri && /^https?:\/\//.test(uri) && !fallo) {
-    return <Image source={{ uri }} style={style} resizeMode="cover" onError={() => setFallo(true)} />;
-  }
-  return (
-    <LinearGradient colors={[colores.carmesiSuave, "#FFF1E6"]} style={[style as any, estilos.centro]}>
-      <FontAwesome5 name={icono} size={30} color={colores.carmesi} style={{ opacity: 0.6 }} />
-    </LinearGradient>
-  );
+/** Imagen de comida siempre local: nunca depende de sitios de terceros. */
+export function MarcadorImagen({ valor, tipo, nombre, style }: Props) {
+  return <Image source={fuenteImagen(valor, tipo, nombre)} style={style} resizeMode="cover" accessibilityIgnoresInvertColors />;
 }
-
-const estilos = StyleSheet.create({ centro: { alignItems: "center", justifyContent: "center" } });

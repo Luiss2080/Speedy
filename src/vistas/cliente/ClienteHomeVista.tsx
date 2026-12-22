@@ -212,7 +212,7 @@ function TarjetaRestaurante({ r, onPress }: { r: any; onPress: () => void }) {
   return (
     <Hoja relleno={0} onPress={onPress} etiqueta={`${r.nombre}. ${tiempo ?? ""}`}>
       <View>
-        <MarcadorImagen uri={r.imagen_portada || r.imagen} style={estilos.portada} />
+        <MarcadorImagen valor={r.imagen_portada || r.imagen} tipo="portada" nombre={`${r.nombre} ${r.descripcion ?? ""}`} style={estilos.portada} />
         {tiempo ? (
           <View style={estilos.tiempo}>
             <Ionicons name="time-outline" size={13} color={colores.tinta} />

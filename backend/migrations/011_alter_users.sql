@@ -1,3 +1,3 @@
-ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS password VARCHAR(255) DEFAULT '123456';
-ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS rol VARCHAR(50) DEFAULT 'cliente';
-ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS avatar VARCHAR(50) DEFAULT 'user';
+-- Las columnas password, rol y avatar ya existen (001 y 004). MySQL no admite
+-- ADD COLUMN IF NOT EXISTS, así que esta migración no hace nada.
+SELECT 1;

@@ -69,7 +69,7 @@ Restricciones: sin marcas reales, sin logos de terceros (nada de Burger King, Pi
 | Seguimiento sin ilustración | `src/vistas/SeguimientoVista.tsx:380` | **Nueva** | `pedido-en-camino.png`, `repartidor.png` |
 | Listas vacías | Carrito, pedidos, favoritos, notificaciones, direcciones y ganancias | **Nueva** | `vacio-*.png` |
 
-**Resumen:** 14 para reemplazar (6 de la app y 8 imágenes remotas), 4 para eliminar y 25 nuevas.
+**Resumen:** 14 para reemplazar (6 de la app y 8 imágenes remotas), 4 para eliminar y 26 nuevas.
 
 > **Nota de datos (otra tarea):** la semilla `backend/migrations/002_initial_seeds.sql` y `useRestauranteControlador.ts` usan marcas reales («Burger King», «Pizza Hut», «Whopper Doble»). Hay que cambiarlas por nombres propios, por ejemplo «La Parrilla Express», «Pizzería Don Horno» y «Hamburguesa Doble». Las imágenes de este documento ya están pensadas para esos nombres genéricos.
 

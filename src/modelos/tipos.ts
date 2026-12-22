@@ -57,6 +57,8 @@ export interface Producto {
 export interface ItemCarrito {
   id: string;
   producto_id?: string; // Original database ID
+  restaurante_id?: number;
+  imagen?: string | null;
   nombre: string;
   precio: number;
   cantidad: number;

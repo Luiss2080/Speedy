@@ -1,241 +1,173 @@
-import { FontAwesome5, MaterialCommunityIcons } from "@expo/vector-icons";
-import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { Stack, useRouter } from "expo-router";
+import { useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+
+import { Aparece, Aviso, BotonDegradado, Cargando, Chips, EstadoVacio, Hoja, MarcadorImagen, Pantalla } from "../componentes";
 import { useCarrito } from "../context/ContextoCarrito";
 import { useRestauranteControlador } from "../controladores/useRestauranteControlador";
-import { RestauranteEstilos } from "../estilos/RestauranteEstilos";
+import { fuenteImagen } from "../tema/imagenes";
+import { colores, formatoMonto, radios } from "../tema/tokens";
 
 export default function RestauranteVista() {
-  const {
-    restaurante,
-    categorias,
-    categoriaSeleccionada,
-    setCategoriaSeleccionada,
-    productos,
-    router,
-  } = useRestauranteControlador();
+  const router = useRouter();
+  const { restaurante: r, secciones, seccion, setSeccion, productos, estado, reintentar, recargar } = useRestauranteControlador();
   const { cantidadItems, total } = useCarrito();
+  const [recargando, setRecargando] = useState(false);
+
+  const tiempo = r?.tiempo_estimado_min ? `${r.tiempo_estimado_min}–${r.tiempo_estimado_max ?? r.tiempo_estimado_min + 15} min` : "30–45 min";
+  const envio = Number(r?.costo_envio_base) || 0;
+  const cerrado = r?.estado && r.estado !== "abierto";
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#fff" }}>
-      <ScrollView
-        style={RestauranteEstilos.contenedor}
-        stickyHeaderIndices={[2]}
-        contentContainerStyle={{ paddingBottom: 100 }}
+    <>
+      <Stack.Screen options={{ headerShown: false }} />
+      <Pantalla
+        etiqueta={cerrado ? "Cerrado ahora" : "Abierto"}
+        titulo={r?.nombre || (estado === "cargando" ? "Cargando…" : "Restaurante")}
+        subtitulo={r?.descripcion}
+        imagen={r ? fuenteImagen(r.imagen_portada, "portada", r.nombre) : undefined}
+        onAtras={() => router.back()}
+        acciones={[{ icono: "bag-handle-outline", etiqueta: "Ver carrito", insignia: cantidadItems, onPress: () => router.push("/carrito" as any) }]}
+        alto={190}
+        solape={40}
+        recargando={recargando}
+        onRecargar={async () => {
+          setRecargando(true);
+          await recargar();
+          setRecargando(false);
+        }}
+        pie={
+          cantidadItems > 0 ? (
+            <BotonDegradado
+              texto={`Ver carrito · ${cantidadItems} ${cantidadItems === 1 ? "plato" : "platos"} · ${formatoMonto(total)}`}
+              icono="bag-check-outline"
+              onPress={() => router.push("/carrito" as any)}
+            />
+          ) : undefined
+        }
       >
-        {/* Header Image */}
-        <View style={{ position: "relative" }}>
-          <Image
-            source={{ uri: restaurante.imagen }}
-            style={RestauranteEstilos.imagenPortada}
-          />
-          <View
-            style={{
-              position: "absolute",
-              top: 0,
-              left: 0,
-              right: 0,
-              height: 100,
-              backgroundColor: "rgba(0,0,0,0.3)",
-            }}
-          />
-          <TouchableOpacity
-            style={{
-              position: "absolute",
-              top: 50,
-              left: 20,
-              backgroundColor: "white",
-              padding: 8,
-              borderRadius: 20,
-            }}
-            onPress={() => router.back()}
-          >
-            <FontAwesome5 name="arrow-left" size={20} color="black" />
-          </TouchableOpacity>
-        </View>
+        {estado === "cargando" ? (
+          <Cargando texto="Cargando el menú…" />
+        ) : estado === "error" ? (
+          <Aviso tipo="error" texto="No pudimos cargar este restaurante." accion="Reintentar" onAccion={reintentar} />
+        ) : estado === "noExiste" || !r ? (
+          <EstadoVacio icono="storefront-outline" titulo="Restaurante no encontrado" mensaje="Puede que ya no esté en Speedy." accion="Volver" onAccion={() => router.back()} />
+        ) : (
+          <>
+            <Aparece>
+              <Hoja relleno={14}>
+                <View style={estilos.datos}>
+                  <Dato icono="star" color={colores.aviso} valor={Number(r.calificacion || 0).toFixed(1)} texto="Calificación" />
+                  <View style={estilos.divisor} />
+                  <Dato icono="time-outline" valor={tiempo} texto="Entrega" />
+                  <View style={estilos.divisor} />
+                  <Dato icono="bicycle-outline" color={colores.exito} valor={envio ? formatoMonto(envio) : "Gratis"} texto="Envío" />
+                </View>
+                {r.direccion_texto ? (
+                  <View style={estilos.direccion}>
+                    <Ionicons name="location-outline" size={16} color={colores.gris} />
+                    <Text style={estilos.direccionTexto} numberOfLines={1}>
+                      {r.direccion_texto}
+                    </Text>
+                  </View>
+                ) : null}
+              </Hoja>
+            </Aparece>
 
-        <View style={RestauranteEstilos.infoContenedor}>
-          <Text style={RestauranteEstilos.nombre}>{restaurante.nombre}</Text>
-          <View style={{ flexDirection: "row", gap: 15, marginTop: 10 }}>
-            {/* Rating */}
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                backgroundColor: "#fffbeb",
-                paddingHorizontal: 8,
-                paddingVertical: 4,
-                borderRadius: 12,
-              }}
-            >
-              <MaterialCommunityIcons name="star" size={16} color="#f59e0b" />
-              <Text
-                style={{ fontWeight: "bold", marginLeft: 4, color: "#b45309" }}
-              >
-                {restaurante.calificacion}
-              </Text>
-            </View>
-
-            {/* Time */}
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                backgroundColor: "#f3f4f6",
-                paddingHorizontal: 8,
-                paddingVertical: 4,
-                borderRadius: 12,
-              }}
-            >
-              <MaterialCommunityIcons
-                name="clock-outline"
-                size={16}
-                color="#4b5563"
-              />
-              <Text
-                style={{
-                  fontWeight: "600",
-                  marginLeft: 4,
-                  color: "#4b5563",
-                  fontSize: 12,
-                }}
-              >
-                {restaurante.tiempo}
-              </Text>
-            </View>
-
-            {/* Delivery */}
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                backgroundColor: "#ecfdf5",
-                paddingHorizontal: 8,
-                paddingVertical: 4,
-                borderRadius: 12,
-              }}
-            >
-              <MaterialCommunityIcons name="bike" size={16} color="#059669" />
-              <Text
-                style={{
-                  fontWeight: "600",
-                  marginLeft: 4,
-                  color: "#059669",
-                  fontSize: 12,
-                }}
-              >
-                ${restaurante.envio.toFixed(2)}
-              </Text>
-            </View>
-          </View>
-        </View>
-
-        {/* Categories - Sticky */}
-        <View style={{ backgroundColor: "#fff", paddingVertical: 10 }}>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={RestauranteEstilos.contenedorCategorias}
-          >
-            {categorias.map((cat) => (
-              <TouchableOpacity
-                key={cat}
-                style={[
-                  RestauranteEstilos.categoriaItem,
-                  categoriaSeleccionada === cat &&
-                    RestauranteEstilos.categoriaItemActivo,
-                ]}
-                onPress={() => setCategoriaSeleccionada(cat)}
-              >
-                <Text
-                  style={[
-                    RestauranteEstilos.textoCategoria,
-                    categoriaSeleccionada === cat &&
-                      RestauranteEstilos.textoCategoriaActivo,
-                  ]}
-                >
-                  {cat}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-        </View>
-
-        <Text style={RestauranteEstilos.tituloSeccion}>Menú</Text>
-
-        <View style={RestauranteEstilos.listaProductos}>
-          {productos.map((prod) => (
-            <TouchableOpacity
-              key={prod.id}
-              style={RestauranteEstilos.productoTarjeta}
-              onPress={() => router.push(("/producto/" + prod.id) as any)}
-            >
-              <View style={RestauranteEstilos.productoInfo}>
-                <Text style={RestauranteEstilos.productoNombre}>
-                  {prod.nombre}
-                </Text>
-                <Text style={RestauranteEstilos.productoDesc} numberOfLines={2}>
-                  {prod.descripcion}
-                </Text>
-                <Text style={RestauranteEstilos.productoPrecio}>
-                  ${prod.precio.toFixed(2)}
-                </Text>
+            {cerrado ? (
+              <View style={{ marginTop: 14 }}>
+                <Aviso tipo="aviso" texto="El restaurante está cerrado. Puedes ver el menú, pero no recibirá pedidos ahora." />
               </View>
-              <Image
-                source={{ uri: prod.imagen }}
-                style={RestauranteEstilos.productoImagen}
-              />
-            </TouchableOpacity>
-          ))}
-        </View>
-      </ScrollView>
+            ) : null}
 
-      {/* Floating Cart Button */}
-      {cantidadItems > 0 && (
-        <View
-          style={{
-            position: "absolute",
-            bottom: 30,
-            left: 20,
-            right: 20,
-          }}
-        >
-          <TouchableOpacity
-            style={{
-              backgroundColor: "#C21833",
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-              padding: 15,
-              borderRadius: 12,
-              shadowColor: "#000",
-              shadowOpacity: 0.2,
-              shadowRadius: 5,
-              shadowOffset: { width: 0, height: 2 },
-              elevation: 5,
-            }}
-            onPress={() => router.push("/carrito" as any)}
-          >
-            <View
-              style={{
-                backgroundColor: "rgba(0,0,0,0.2)",
-                paddingHorizontal: 10,
-                paddingVertical: 5,
-                borderRadius: 5,
-              }}
-            >
-              <Text style={{ color: "white", fontWeight: "bold" }}>
-                {cantidadItems}
-              </Text>
+            {secciones.length > 2 ? (
+              <Aparece indice={1} style={{ marginTop: 16 }}>
+                <Chips opciones={secciones.map((s) => ({ id: s, texto: s }))} valor={seccion} onCambio={setSeccion} desplazable />
+              </Aparece>
+            ) : null}
+
+            <View style={{ marginTop: 16 }}>
+              {productos.length === 0 ? (
+                <EstadoVacio icono="restaurant-outline" titulo="Menú vacío" mensaje="Este restaurante todavía no cargó sus platos." />
+              ) : (
+                productos.map((p, i) => (
+                  <Aparece key={p.id} indice={i} style={{ marginBottom: 12 }}>
+                    <Hoja
+                      relleno={12}
+                      onPress={p.disponible ? () => router.push(`/producto/${p.id}` as any) : undefined}
+                      etiqueta={`${p.nombre}, ${formatoMonto(p.precio)}${p.disponible ? "" : ", agotado"}`}
+                    >
+                      <View style={[estilos.plato, !p.disponible && { opacity: 0.5 }]}>
+                        <View style={{ flex: 1 }}>
+                          <Text style={estilos.platoNombre} numberOfLines={2}>
+                            {p.nombre}
+                          </Text>
+                          {p.descripcion ? (
+                            <Text style={estilos.platoDesc} numberOfLines={2}>
+                              {p.descripcion}
+                            </Text>
+                          ) : null}
+                          <Text style={estilos.platoPrecio}>{p.disponible ? formatoMonto(p.precio) : "Agotado"}</Text>
+                        </View>
+                        <View>
+                          <MarcadorImagen valor={p.imagen} tipo="producto" nombre={`${p.nombre} ${p.descripcion}`} style={estilos.platoFoto} />
+                          {p.disponible ? (
+                            <View style={estilos.mas}>
+                              <Ionicons name="add" size={18} color={colores.blanco} />
+                            </View>
+                          ) : null}
+                        </View>
+                      </View>
+                    </Hoja>
+                  </Aparece>
+                ))
+              )}
             </View>
-            <Text style={{ color: "white", fontWeight: "bold", fontSize: 16 }}>
-              Ver Carrito
-            </Text>
-            <Text style={{ color: "white", fontWeight: "bold" }}>
-              ${total.toFixed(2)}
-            </Text>
-          </TouchableOpacity>
-        </View>
-      )}
+          </>
+        )}
+      </Pantalla>
+    </>
+  );
+}
+
+function Dato({ icono, valor, texto, color = colores.carmesi }: { icono: keyof typeof Ionicons.glyphMap; valor: string; texto: string; color?: string }) {
+  return (
+    <View style={estilos.dato} accessible accessibilityLabel={`${texto}: ${valor}`}>
+      <View style={estilos.datoFila}>
+        <Ionicons name={icono} size={16} color={color} />
+        <Text style={estilos.datoValor}>{valor}</Text>
+      </View>
+      <Text style={estilos.datoTexto}>{texto}</Text>
     </View>
   );
 }
+
+const estilos = StyleSheet.create({
+  datos: { flexDirection: "row", alignItems: "center" },
+  dato: { flex: 1, alignItems: "center" },
+  datoFila: { flexDirection: "row", alignItems: "center", gap: 4 },
+  datoValor: { fontSize: 15, fontWeight: "800", color: colores.tinta },
+  datoTexto: { fontSize: 12, color: colores.gris, marginTop: 2 },
+  divisor: { width: StyleSheet.hairlineWidth, height: 32, backgroundColor: colores.linea },
+  direccion: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 12, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colores.linea },
+  direccionTexto: { flex: 1, fontSize: 13.5, color: colores.gris },
+  plato: { flexDirection: "row", gap: 12, alignItems: "center" },
+  platoNombre: { fontSize: 15.5, fontWeight: "800", color: colores.tinta },
+  platoDesc: { fontSize: 13, color: colores.gris, marginTop: 3, lineHeight: 18 },
+  platoPrecio: { fontSize: 15.5, fontWeight: "800", color: colores.carmesiOscuro, marginTop: 6 },
+  platoFoto: { width: 96, height: 96, borderRadius: radios.campo },
+  mas: {
+    position: "absolute",
+    right: -4,
+    bottom: -4,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: colores.carmesi,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 2,
+    borderColor: colores.blanco,
+  },
+});

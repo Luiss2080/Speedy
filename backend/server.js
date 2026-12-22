@@ -5,7 +5,8 @@ require("dotenv").config();
 const { createAuthRouter } = require("./routes/auth");
 const { createPedidosRepartidorRouter } = require("./routes/pedidosRepartidor");
 const { createCuentaRouter } = require("./routes/cuenta");
-const { getJwtSecret, requireAuth, requireSelf } = require("./auth");
+const { createPedidosRouter } = require("./routes/pedidos");
+const { getJwtSecret } = require("./auth");
 
 getJwtSecret(); // falla al arrancar en produccion si falta JWT_SECRET
 
@@ -142,12 +143,13 @@ app.get("/api/productos/:id", async (req, res) => {
   }
 });
 
-// 4. Direcciones
+
 
 // --- USUARIOS / LOGIN: ver routes/auth.js ---
 app.use("/api", createAuthRouter(pool));
 app.use("/api", createPedidosRepartidorRouter(pool));
 app.use("/api", createCuentaRouter(pool));
+app.use("/api", createPedidosRouter(pool));
 
 
 // 5.8. Validar Cupon
@@ -177,182 +179,6 @@ app.post("/api/cupones/validar", async (req, res) => {
         .status(404)
         .json({ success: false, message: "Cupón no válido o expirado" });
     }
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// 6. Pedidos (API NUEVA)
-app.post("/api/pedidos", async (req, res) => {
-  const connection = await pool.getConnection();
-  try {
-    await connection.beginTransaction();
-
-    const { usuario_id, total, items, restaurante_id, direccion_entrega_id } =
-      req.body;
-
-    // Defaults for missing data (since frontend might not send everything yet)
-    const finalUserId = usuario_id || 1;
-    const finalRestauranteId = restaurante_id || 1; // Default to first restaurant if not sent
-    const finalDireccionId = direccion_entrega_id || 1; // Default to first address
-
-    // Generate simple tracking code
-    const codigo = `ORD-${Date.now().toString().slice(-6)}`;
-
-    // 1. Assign Driver (Only if Delivery)
-    const tipoServicio =
-      req.body.tipoServicio || req.body.tipo_servicio || "delivery";
-    let conductorId = null;
-
-    if (tipoServicio === "delivery") {
-      const [conductores] = await connection.query(
-        "SELECT id FROM repartidores WHERE estado = 'disponible' LIMIT 1",
-      );
-
-      if (conductores.length > 0) {
-        conductorId = conductores[0].id;
-      } else {
-        // Fallback: Assign to ID 1 if exists
-        const [conductoresBackup] = await connection.query(
-          "SELECT id FROM repartidores LIMIT 1",
-        );
-        if (conductoresBackup.length > 0) conductorId = conductoresBackup[0].id;
-      }
-    }
-
-    // 1. Insert Header
-    const [pedidoResult] = await connection.query(
-      `INSERT INTO pedidos (
-        codigo_seguimiento, usuario_id, restaurante_id, direccion_entrega_id, conductor_id,
-        subtotal, costo_envio, total_final, estado, metodo_pago, notas, direccion_origen, tipo_servicio
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        codigo,
-        finalUserId,
-        finalRestauranteId,
-        finalDireccionId,
-        conductorId,
-        req.body.costo_envio || total - 2.0, // Use calculated shipping if sent (or subtract assumed base)
-        req.body.costo_envio || 2.0, // Shipping Cost
-        total,
-        "pendiente",
-        req.body.metodo_pago || "Efectivo",
-        req.body.notas || "",
-        req.body.direccion_origen || "",
-        req.body.tipo_servicio || "delivery",
-      ],
-    );
-
-    const pedidoId = pedidoResult.insertId;
-
-    // 2. Insert Details
-    if (items && items.length > 0) {
-      for (const item of items) {
-        await connection.query(
-          `INSERT INTO detalle_pedido (pedido_id, producto_id, cantidad, precio_unitario, nombre_producto_snapshot) 
-            VALUES (?, ?, ?, ?, ?)`,
-          [
-            pedidoId,
-            item.producto_id || 1,
-            item.cantidad,
-            item.precio,
-            "Producto Generico",
-          ],
-          // Note: In a real app we would fetch product name from DB to enable snapshot
-        );
-      }
-    }
-
-    await connection.commit();
-    res.json({
-      success: true,
-      message: "Pedido creado correctamente",
-      id: pedidoId,
-      codigo,
-    });
-  } catch (err) {
-    await connection.rollback();
-    console.error("Error creando pedido:", err);
-    res
-      .status(500)
-      .json({ success: false, message: "Error al procesar el pedido" });
-  } finally {
-    connection.release();
-  }
-});
-
-app.get("/api/pedidos", async (req, res) => {
-  try {
-    const { usuario_id, repartidor_id, estado } = req.query;
-    let query = `
-      SELECT p.*, r.nombre as restaurante_nombre, r.imagen_logo as restaurante_logo
-      FROM pedidos p
-      JOIN restaurantes r ON p.restaurante_id = r.id
-    `;
-    const params = [];
-
-    if (usuario_id) {
-      query += " WHERE p.usuario_id = ?";
-      params.push(usuario_id);
-    } else if (repartidor_id) {
-      query += " WHERE p.repartidor_id = ?";
-      params.push(repartidor_id);
-      if (estado) {
-        query += " AND p.estado = ?";
-        params.push(estado);
-      }
-    }
-
-    query += " ORDER BY p.fecha_creacion DESC";
-
-    const [rows] = await pool.query(query, params);
-
-    // Transform to match frontend expectations if needed
-    // Current frontend expects simple list, this seems compatible.
-    res.json(rows);
-  } catch (err) {
-    console.error("Error fetching pedidos:", err);
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// 7. Get Pedido by ID (with driver info)
-app.get("/api/pedidos/:id", async (req, res) => {
-  try {
-    const { id } = req.params;
-    const [rows] = await pool.query(
-      `
-      SELECT p.*, 
-             r.nombre as restaurante_nombre, 
-             r.direccion_texto as restaurante_direccion,
-             r.latitud as restaurante_lat,
-             r.longitud as restaurante_lon,
-             rep.nombre as repartidor_nombre,
-             rep.telefono as repartidor_telefono,
-             rep.modelo_vehiculo as repartidor_vehiculo,
-             rep.latitud_actual as repartidor_lat,
-             rep.longitud_actual as repartidor_lon,
-             d.titulo as direccion_entrega_titulo,
-             d.calle_numero as direccion_entrega_texto
-      FROM pedidos p
-      LEFT JOIN restaurantes r ON p.restaurante_id = r.id
-      LEFT JOIN repartidores rep ON p.conductor_id = rep.id
-      LEFT JOIN direcciones d ON p.direccion_entrega_id = d.id
-      WHERE p.id = ?
-    `,
-      [id],
-    );
-
-    if (rows.length === 0)
-      return res.status(404).json({ error: "Pedido no encontrado" });
-
-    // Get details
-    const [detalles] = await pool.query(
-      "SELECT * FROM detalle_pedido WHERE pedido_id = ?",
-      [id],
-    );
-
-    res.json({ ...rows[0], items: detalles });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

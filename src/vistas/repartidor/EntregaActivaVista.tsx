@@ -35,7 +35,7 @@ export default function EntregaActivaVista() {
       setBuscando(false);
       return;
     }
-    fetch(`${API_URL}/pedidos?repartidor_id=${repartidorInfo.id}`)
+    fetch(`${API_URL}/pedidos`, { headers: authHeaders() })
       .then((r) => (r.ok ? r.json() : []))
       .then((l) => setId(String((Array.isArray(l) ? l : []).find((p: any) => EN_CURSO.includes(p.estado))?.id ?? "") || null))
       .catch(() => setId(null))

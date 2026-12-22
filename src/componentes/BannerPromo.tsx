@@ -1,6 +1,6 @@
 import { FontAwesome5 } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, View, type ImageSourcePropType } from "react-native";
 
 import { colores, radios } from "../tema/tokens";
 import { Pulsa } from "./Pulsa";
@@ -13,10 +13,19 @@ type Props = {
   colores: readonly [string, string, ...string[]];
   onPress?: () => void;
   ancho: number;
+  /** Imagen del banner (ya trae el texto dibujado). Sin ella se arma con degradado e ícono. */
+  imagen?: ImageSourcePropType;
 };
 
 /** Banner de promoción hecho con degradado e ícono (sin fotos de terceros). */
-export function BannerPromo({ etiqueta, titulo, detalle, icono, colores: tonos, onPress, ancho }: Props) {
+export function BannerPromo({ etiqueta, titulo, detalle, icono, colores: tonos, onPress, ancho, imagen }: Props) {
+  if (imagen) {
+    return (
+      <Pulsa onPress={onPress} accessibilityLabel={`${etiqueta}. ${titulo}. ${detalle}`}>
+        <Image source={imagen} style={[estilos.imagen, { width: ancho, height: ancho / 2 }]} resizeMode="cover" />
+      </Pulsa>
+    );
+  }
   return (
     <Pulsa onPress={onPress} accessibilityLabel={`${etiqueta}. ${titulo}. ${detalle}`}>
       <LinearGradient colors={tonos} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[estilos.caja, { width: ancho }]}>
@@ -35,6 +44,7 @@ export function BannerPromo({ etiqueta, titulo, detalle, icono, colores: tonos, 
 }
 
 const estilos = StyleSheet.create({
+  imagen: { borderRadius: radios.tarjeta },
   caja: {
     height: 140,
     borderRadius: radios.tarjeta,

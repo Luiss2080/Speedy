@@ -65,7 +65,7 @@ function createPanelRestauranteRouter(pool) {
            JOIN usuarios u ON u.id = p.usuario_id
            LEFT JOIN repartidores rep ON rep.id = p.repartidor_id
           WHERE p.restaurante_id = ?${filtro}
-          ORDER BY p.fecha_creacion DESC
+          ORDER BY p.fecha_creacion DESC, p.id DESC
           LIMIT 100`,
         params,
       );

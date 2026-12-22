@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { StyleSheet, Switch, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import {
   Aparece,
@@ -9,13 +9,13 @@ import {
   BotonDegradado,
   Cargando,
   ChipEstado,
-  Chips,
   DialogoApp,
   EstadoVacio,
   Hoja,
   IconoMarca,
   Pantalla,
   TituloSeccion,
+  Interruptor,
 } from "../../componentes";
 import {
   panelAvanzar,
@@ -104,6 +104,10 @@ export default function CocinaVista() {
   const porGrupo = useMemo(() => {
     const g: Record<Filtro, PedidoCocina[]> = { nuevos: [], cocina: [], listos: [], historial: [] };
     for (const p of pedidos) g[grupoDe(p.estado)].push(p);
+    // La cocina atiende primero el más antiguo; el historial va del más nuevo al más viejo.
+    g.nuevos.reverse();
+    g.cocina.reverse();
+    g.listos.reverse();
     return g;
   }, [pedidos]);
 
@@ -169,12 +173,10 @@ export default function CocinaVista() {
                 {abierto ? "Los clientes pueden hacer pedidos." : "No recibes pedidos nuevos."}
               </Text>
             </View>
-            <Switch
+            <Interruptor
               value={abierto}
               onValueChange={cambiarLocal}
               disabled={!local}
-              trackColor={{ false: colores.linea, true: colores.carmesi }}
-              thumbColor={colores.blanco}
               accessibilityLabel="Local abierto"
             />
           </View>
@@ -187,15 +189,34 @@ export default function CocinaVista() {
       </Aparece>
 
       <TituloSeccion titulo="Pedidos" />
-      <View style={estilos.chips}>
-        <Chips
-          opciones={FILTROS.map((f) => ({ ...f, texto: porGrupo[f.id].length && f.id !== "historial" ? `${f.texto} · ${porGrupo[f.id].length}` : f.texto }))}
-          valor={filtro}
-          onCambio={(f) => {
-            setFiltro(f);
-            setAviso(null);
-          }}
-        />
+      {/* Segmentos de igual ancho: los cuatro caben en una fila (con chips sueltos el último bajaba de línea). */}
+      <View style={estilos.segmentos} accessibilityRole="tablist">
+        {FILTROS.map((f) => {
+          const activo = f.id === filtro;
+          const n = porGrupo[f.id].length;
+          return (
+            <Pressable
+              key={f.id}
+              onPress={() => {
+                setFiltro(f.id);
+                setAviso(null);
+              }}
+              style={[estilos.segmento, activo && estilos.segmentoActivo]}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: activo }}
+              accessibilityLabel={`${f.texto}: ${n}`}
+            >
+              <Text style={[estilos.segmentoTexto, activo && { color: colores.blanco }]} numberOfLines={1}>
+                {f.texto}
+              </Text>
+              {f.id !== "historial" && n > 0 ? (
+                <View style={[estilos.burbuja, activo && { backgroundColor: colores.blanco }]}>
+                  <Text style={[estilos.burbujaTexto, activo && { color: colores.carmesi }]}>{n}</Text>
+                </View>
+              ) : null}
+            </Pressable>
+          );
+        })}
       </View>
 
       {aviso ? (
@@ -338,7 +359,12 @@ const estilos = StyleSheet.create({
   dato: { flex: 1, backgroundColor: colores.fondo, borderRadius: 18, paddingHorizontal: 10, paddingVertical: 10, gap: 2 },
   datoValor: { fontSize: 16, fontWeight: "800", color: colores.tinta },
   datoTexto: { fontSize: 12, color: colores.gris },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 },
+  segmentos: { flexDirection: "row", gap: 6, marginBottom: 14, backgroundColor: colores.blanco, borderRadius: radios.pildora, padding: 4 },
+  segmento: { flex: 1, height: 38, borderRadius: radios.pildora, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5 },
+  segmentoActivo: { backgroundColor: colores.carmesi },
+  segmentoTexto: { fontSize: 13, fontWeight: "800", color: colores.tinta },
+  burbuja: { minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colores.carmesi, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
+  burbujaTexto: { fontSize: 11, fontWeight: "800", color: colores.blanco },
   cabeza: { flexDirection: "row", alignItems: "center", gap: 10 },
   numero: { fontSize: 16.5, fontWeight: "800", color: colores.tinta },
   detalle: { fontSize: 13, color: colores.gris, marginTop: 2 },

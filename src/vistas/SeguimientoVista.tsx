@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Image, Linking, Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -42,9 +42,12 @@ export default function SeguimientoVista() {
     }
   }, [id]);
 
-  useEffect(() => {
-    cargar();
-  }, [cargar]);
+  // Al volver de Calificar se recarga para mostrar la reseña.
+  useFocusEffect(
+    useCallback(() => {
+      cargar();
+    }, [cargar]),
+  );
 
   // Mientras el pedido siga en curso se actualiza solo.
   const activo = pedidoActivo(pedido?.estado);
@@ -70,7 +73,9 @@ export default function SeguimientoVista() {
         onAtras={() => (router.canGoBack() ? router.back() : router.replace("/(client-tabs)/pedidos" as any))}
         alto={130}
         pie={
-          pedido && !activo ? (
+          pedido && pedido.estado === "entregado" && !pedido.resena ? (
+            <BotonDegradado texto="Calificar pedido" icono="star-outline" onPress={() => router.push(`/calificar/${pedido.id}` as any)} />
+          ) : pedido && !activo ? (
             <BotonDegradado texto="Volver a mis pedidos" icono="receipt-outline" secundario onPress={() => router.replace("/(client-tabs)/pedidos" as any)} />
           ) : undefined
         }

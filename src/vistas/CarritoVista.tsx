@@ -172,7 +172,7 @@ export default function CarritoVista() {
 
                   {item.instrucciones ? (
                     <Text style={CarritoEstilos.textoInstruccion}>
-                      "{item.instrucciones}"
+                      «{item.instrucciones}»
                     </Text>
                   ) : null}
 

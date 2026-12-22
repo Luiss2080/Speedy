@@ -1,164 +1,69 @@
-import { FontAwesome5 } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import {
-  Alert,
-  ScrollView,
-  StyleSheet,
-  Switch,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import { API_URL } from "../../src/servicios/BaseDeDatos";
+import { Switch } from "react-native";
+
+import { Aparece, Hoja, OpcionHoja, Pantalla, TituloSeccion } from "../../src/componentes";
 import { useAuthStore } from "../../src/stores/useAuthStore";
+import { imagenes } from "../../src/tema/imagenes";
+import { colores } from "../../src/tema/tokens";
+import { CerrarSesion, DatosCuenta, VersionApp } from "../../src/vistas/comun/MenuCuenta";
 
 export default function DriverPerfil() {
   const router = useRouter();
-  const { user, logout } = useAuthStore();
-
-  const [nombre, setNombre] = useState(user?.nombre || "");
-  const [email, setEmail] = useState(user?.email || "");
-  const [notificaciones, setNotificaciones] = useState(true);
-
-  const handleLogout = () => {
-    logout();
-    router.replace("/");
-  };
-
-  const guardarCambios = async () => {
-    try {
-      await fetch(`${API_URL}/usuarios/${user?.id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          nombre,
-          email,
-          // Removed password field as it is not part of the User type and shouldn't be sent if unchanged
-        }),
-      });
-      Alert.alert("Éxito", "Perfil actualizado correctamente");
-    } catch (e) {
-      Alert.alert("Error", "No se pudo actualizar");
-    }
-  };
+  const { user, repartidorInfo } = useAuthStore();
+  const [avisos, setAvisos] = useState(true);
+  const info: any = repartidorInfo || {};
+  const vehiculo = [info.tipo_vehiculo, info.modelo_vehiculo].filter(Boolean).join(" · ");
 
   return (
-    <ScrollView style={styles.container}>
-      <View style={styles.header}>
-        <View style={styles.avatarContainer}>
-          <FontAwesome5 name="user" size={40} color="#C21833" />
-        </View>
-        <Text style={styles.name}>{user?.nombre}</Text>
-        <Text style={styles.role}>Socio Repartidor</Text>
-      </View>
+    <Pantalla
+      etiqueta="Socio repartidor"
+      titulo={user?.nombre || "Mi perfil"}
+      subtitulo={user?.email || ""}
+      avatar={{ inicial: user?.nombre, uri: user?.avatar || info.foto_perfil }}
+      acciones={[{ icono: "create-outline", etiqueta: "Editar perfil", onPress: () => router.push("/perfil/editar" as any) }]}
+      imagen={imagenes.cabeceraRepartidor}
+      alto={150}
+      solape={36}
+    >
+      <Aparece>
+        <DatosCuenta />
+      </Aparece>
 
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Información Personal</Text>
+      <TituloSeccion titulo="Mi vehículo" />
+      <Aparece indice={1}>
+        <Hoja relleno={12}>
+          <OpcionHoja icono="bicycle-outline" titulo={vehiculo || "Sin datos del vehículo"} detalle="Tipo y modelo" />
+          <OpcionHoja icono="pricetag-outline" titulo={info.placa_vehiculo || "Sin placa"} detalle="Placa" ultima />
+        </Hoja>
+      </Aparece>
 
-        <Text style={styles.label}>Nombre</Text>
-        <TextInput
-          style={styles.input}
-          value={nombre}
-          onChangeText={setNombre}
-        />
-
-        <Text style={styles.label}>Email</Text>
-        <TextInput
-          style={styles.input}
-          value={email}
-          onChangeText={setEmail}
-          keyboardType="email-address"
-        />
-
-        <TouchableOpacity style={styles.saveBtn} onPress={guardarCambios}>
-          <Text style={styles.saveBtnText}>Guardar Cambios</Text>
-        </TouchableOpacity>
-      </View>
-
-      <View style={styles.section}>
-        <View style={styles.row}>
-          <Text style={styles.rowText}>Notificaciones Push</Text>
-          <Switch
-            value={notificaciones}
-            onValueChange={setNotificaciones}
-            trackColor={{ false: "#767577", true: "#C21833" }}
+      <TituloSeccion titulo="Preferencias" />
+      <Aparece indice={2}>
+        <Hoja relleno={12}>
+          <OpcionHoja
+            icono="notifications-outline"
+            titulo="Avisos de pedidos nuevos"
+            detalle={avisos ? "Activados" : "Desactivados"}
+            derecha={
+              <Switch
+                value={avisos}
+                onValueChange={setAvisos}
+                trackColor={{ false: colores.linea, true: colores.carmesi }}
+                thumbColor={colores.blanco}
+                accessibilityLabel="Avisos de pedidos nuevos"
+              />
+            }
           />
-        </View>
-      </View>
+          <OpcionHoja icono="key-outline" titulo="Cambiar contraseña" detalle="Protege tu cuenta" onPress={() => router.push("/perfil/clave" as any)} />
+          <OpcionHoja icono="help-circle-outline" titulo="Centro de ayuda" detalle="Preguntas frecuentes y contacto" onPress={() => router.push("/perfil/ayuda" as any)} ultima />
+        </Hoja>
+      </Aparece>
 
-      <TouchableOpacity
-        style={[styles.section, styles.row]}
-        onPress={() => router.push("/perfil/clave" as any)}
-        accessibilityRole="button"
-        accessibilityLabel="Cambiar contraseña"
-      >
-        <Text style={styles.rowText}>Cambiar contraseña</Text>
-        <Text style={styles.rowText}>›</Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
-        <Text style={styles.logoutText}>Cerrar Sesión</Text>
-      </TouchableOpacity>
-    </ScrollView>
+      <Aparece indice={3} style={{ marginTop: 16 }}>
+        <CerrarSesion />
+      </Aparece>
+      <VersionApp />
+    </Pantalla>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f8fafc" },
-  header: {
-    alignItems: "center",
-    padding: 30,
-    backgroundColor: "#fff",
-    marginBottom: 20,
-  },
-  avatarContainer: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: "#f1f5f9",
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 10,
-  },
-  name: { fontSize: 22, fontWeight: "bold", color: "#333" },
-  role: { color: "#C21833", fontWeight: "600" },
-  section: { backgroundColor: "#fff", padding: 20, marginBottom: 20 },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: "bold",
-    marginBottom: 15,
-    color: "#333",
-  },
-  label: { color: "#64748b", marginBottom: 5 },
-  input: {
-    borderWidth: 1,
-    borderColor: "#e2e8f0",
-    borderRadius: 8,
-    padding: 10,
-    marginBottom: 15,
-    fontSize: 16,
-  },
-  saveBtn: {
-    backgroundColor: "#333",
-    padding: 15,
-    borderRadius: 8,
-    alignItems: "center",
-  },
-  saveBtnText: { color: "#fff", fontWeight: "bold" },
-  row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  rowText: { fontSize: 16, color: "#333" },
-  logoutBtn: {
-    margin: 20,
-    padding: 15,
-    backgroundColor: "#fee2e2",
-    borderRadius: 8,
-    alignItems: "center",
-  },
-  logoutText: { color: "#ef4444", fontWeight: "bold", fontSize: 16 },
-});

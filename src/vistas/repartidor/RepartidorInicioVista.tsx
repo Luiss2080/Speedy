@@ -16,7 +16,7 @@ import {
   TituloSeccion,
 } from "../../componentes";
 import { API_URL } from "../../servicios/BaseDeDatos";
-import { useAuthStore } from "../../stores/useAuthStore";
+import { authHeaders, useAuthStore } from "../../stores/useAuthStore";
 import { colores, formatoMonto, radios } from "../../tema/tokens";
 import { saludoPorHora } from "../../utils/saludo";
 import { imagenes } from "../../tema/imagenes";
@@ -32,11 +32,11 @@ export default function RepartidorInicioVista() {
   const cargar = useCallback(async (silencioso = false) => {
     if (!silencioso) setEstado("cargando");
     try {
-      const res = await fetch(`${API_URL}/pedidos?estado=pendiente`);
+      // Pedidos de delivery pendientes que todavía no tomó ningún repartidor.
+      const res = await fetch(`${API_URL}/pedidos?disponibles=1`, { headers: authHeaders() });
       if (!res.ok) throw new Error(String(res.status));
       const data = await res.json();
-      // El backend solo filtra por estado junto con repartidor_id: se filtra aquí.
-      setPedidos(Array.isArray(data) ? data.filter((p) => !p.estado || p.estado === "pendiente") : []);
+      setPedidos(Array.isArray(data) ? data : []);
       setEstado("listo");
     } catch {
       setEstado("error");

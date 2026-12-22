@@ -1,313 +1,299 @@
-import { FontAwesome5 } from "@expo/vector-icons";
+import { FontAwesome5, Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import React, { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
+
 import {
-  Dimensions,
-  Image,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { getCategorias, getRestaurantes } from "../../servicios/BaseDeDatos";
+  AccesoRapido,
+  Aparece,
+  Aviso,
+  BannerPromo,
+  Cargando,
+  EstadoVacio,
+  Hoja,
+  MarcadorImagen,
+  Pantalla,
+  Pulsa,
+  TituloSeccion,
+} from "../../componentes";
+import { useCarrito } from "../../context/ContextoCarrito";
+import { cargarInicio } from "../../servicios/BaseDeDatos";
+import { useAuthStore } from "../../stores/useAuthStore";
+import { colores, formatoMonto, radios, sombra } from "../../tema/tokens";
 
-const { width } = Dimensions.get("window");
-
-const EXAMPLE_BANNERS = [
-  "https://img.freepik.com/premium-photo/delicious-food-collage-setup_23-2150586940.jpg",
-  "https://t3.ftcdn.net/jpg/02/52/38/80/360_F_252388016_KjPnB9vglSCuUJAumCDNbmMzGdzPAucK.jpg",
+const PROMOS = [
+  { etiqueta: "HOY", titulo: "Envío gratis", detalle: "En tu primer pedido del día", icono: "motorcycle", colores: ["#FF7A18", "#E11D48"] as const },
+  { etiqueta: "COMBOS", titulo: "Hasta 30% menos", detalle: "En combos para compartir", icono: "hamburger", colores: ["#E11D48", "#9F1239"] as const },
+  { etiqueta: "NUEVO", titulo: "Postres y café", detalle: "Algo dulce para la tarde", icono: "coffee", colores: ["#1E293B", "#C21833"] as const },
 ];
+
+/** «Buenos días», «Buenas tardes» o «Buenas noches» según la hora. */
+export function saludoPorHora(h = new Date().getHours()): string {
+  if (h >= 5 && h < 12) return "Buenos días";
+  if (h >= 12 && h < 19) return "Buenas tardes";
+  return "Buenas noches";
+}
 
 export default function ClienteHomeVista() {
   const router = useRouter();
+  const { width } = useWindowDimensions();
+  const { user } = useAuthStore();
+  const { cantidadItems } = useCarrito();
+
   const [categorias, setCategorias] = useState<any[]>([]);
   const [restaurantes, setRestaurantes] = useState<any[]>([]);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [estado, setEstado] = useState<"cargando" | "listo" | "error">("cargando");
+  const [recargando, setRecargando] = useState(false);
+  const [busqueda, setBusqueda] = useState("");
+  const [categoria, setCategoria] = useState<number | null>(null);
 
-  useEffect(() => {
-    loadData();
+  const cargar = useCallback(async (silencioso = false) => {
+    if (!silencioso) setEstado("cargando");
+    try {
+      const datos = await cargarInicio();
+      setCategorias(Array.isArray(datos.categorias) ? datos.categorias : []);
+      setRestaurantes(Array.isArray(datos.restaurantes) ? datos.restaurantes : []);
+      setEstado("listo");
+    } catch {
+      setEstado("error");
+    }
   }, []);
 
-  const loadData = async () => {
-    const cats = await getCategorias();
-    const rests = await getRestaurantes();
-    setCategorias(cats);
-    setRestaurantes(rests);
+  useEffect(() => {
+    cargar();
+  }, [cargar]);
+
+  const recargar = async () => {
+    setRecargando(true);
+    await cargar(true);
+    setRecargando(false);
   };
 
-  const getValidImageSource = (image: string) => {
-    if (!image) return { uri: "https://via.placeholder.com/300" };
-    if (image.startsWith("http")) return { uri: image };
-    // Robust fallback for partial IDs or random strings
-    const seed = image.split("").reduce((a, b) => a + b.charCodeAt(0), 0);
-    return { uri: `https://picsum.photos/seed/${seed}/400/300` };
-  };
+  const visibles = useMemo(() => {
+    const q = busqueda.trim().toLowerCase();
+    return restaurantes.filter(
+      (r) =>
+        (categoria === null || r.categoria_id === categoria) &&
+        (!q || `${r.nombre} ${r.descripcion ?? ""}`.toLowerCase().includes(q)),
+    );
+  }, [restaurantes, busqueda, categoria]);
 
-  const renderRestaurantCard = (rest: any) => (
-    <TouchableOpacity
-      key={rest.id}
-      style={styles.card}
-      activeOpacity={0.9}
-      onPress={() => router.push(`/restaurante/${rest.id}`)}
-    >
-      <Image
-        source={getValidImageSource(rest.imagen_portada)}
-        style={styles.cardImage}
-      />
-      <View style={styles.timeBadge}>
-        <FontAwesome5 name="clock" size={12} color="#1F2937" />
-        <Text style={styles.timeText}>
-          {rest.tiempo_estimado_min}-{rest.tiempo_estimado_max} min
-        </Text>
-      </View>
-
-      <View style={styles.cardContent}>
-        <View
-          style={{
-            flexDirection: "row",
-            justifyContent: "space-between",
-            alignItems: "center",
-          }}
-        >
-          <Text style={styles.restName}>{rest.nombre}</Text>
-          <View style={styles.ratingBadge}>
-            <Text style={styles.ratingText}>{rest.calificacion}</Text>
-            <FontAwesome5 name="star" size={10} color="#fff" solid />
-          </View>
-        </View>
-        <Text style={styles.restDesc} numberOfLines={1}>
-          {rest.descripcion}
-        </Text>
-        <Text style={styles.deliveryFee}>
-          {parseFloat(rest.costo_envio_base) === 0
-            ? "Envío Gratis"
-            : `$${rest.costo_envio_base} envío`}
-        </Text>
-      </View>
-    </TouchableOpacity>
-  );
+  const nombre = (user?.nombre || "").split(" ")[0] || "invitado";
+  const anchoBanner = Math.min(width - 56, 360);
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <View style={styles.locationContainer}>
-          <FontAwesome5 name="map-marker-alt" size={16} color="#EA052C" />
-          <Text style={styles.locationText} numberOfLines={1}>
-            Casa • Calle Principal 123
-          </Text>
-          <FontAwesome5
-            name="chevron-down"
-            size={12}
-            color="#6B7280"
-            style={{ marginLeft: 5 }}
+    <Pantalla
+      etiqueta={saludoPorHora()}
+      titulo={nombre}
+      subtitulo="¿Qué se te antoja hoy?"
+      avatar={{ inicial: nombre, uri: user?.avatar }}
+      acciones={[
+        { icono: "notifications-outline", etiqueta: "Notificaciones", onPress: () => router.push("/notificaciones" as any) },
+        { icono: "bag-handle-outline", etiqueta: "Carrito", onPress: () => router.push("/carrito" as any), insignia: cantidadItems },
+      ]}
+      alto={170}
+      solape={48}
+      recargando={recargando}
+      onRecargar={recargar}
+    >
+      <Aparece>
+        <View style={estilos.buscador}>
+          <Ionicons name="search" size={20} color={colores.gris} />
+          <TextInput
+            style={estilos.buscadorTexto}
+            placeholder="Busca un restaurante o un plato"
+            placeholderTextColor={colores.grisClaro}
+            value={busqueda}
+            onChangeText={setBusqueda}
+            returnKeyType="search"
+            accessibilityLabel="Buscar restaurantes"
           />
+          {busqueda ? (
+            <Pressable onPress={() => setBusqueda("")} hitSlop={10} accessibilityRole="button" accessibilityLabel="Borrar búsqueda">
+              <Ionicons name="close-circle" size={20} color={colores.grisClaro} />
+            </Pressable>
+          ) : null}
         </View>
-        <FontAwesome5 name="bell" size={20} color="#374151" />
-      </View>
+      </Aparece>
 
-      <View style={styles.searchContainer}>
-        <FontAwesome5
-          name="search"
-          size={16}
-          color="#9CA3AF"
-          style={{ marginLeft: 15 }}
-        />
-        <TextInput
-          style={styles.searchInput}
-          placeholder="¿Qué se te antoja hoy?"
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-        />
-      </View>
-
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 100 }}
-      >
-        {/* Banners */}
+      <Aparece indice={1}>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          style={styles.bannerScroll}
+          snapToInterval={anchoBanner + 12}
+          decelerationRate="fast"
+          contentContainerStyle={{ gap: 12, paddingVertical: 4 }}
+          style={{ marginHorizontal: -20, paddingHorizontal: 20, marginTop: 16 }}
         >
-          {EXAMPLE_BANNERS.map((uri, idx) => (
-            <View key={idx} style={styles.bannerContainer}>
-              <Image source={{ uri }} style={styles.bannerImage} />
-              <View
-                style={{
-                  position: "absolute",
-                  bottom: 10,
-                  left: 10,
-                  backgroundColor: "#EA052C",
-                  paddingHorizontal: 10,
-                  paddingVertical: 5,
-                  borderRadius: 5,
-                }}
-              >
-                <Text
-                  style={{ color: "#fff", fontWeight: "bold", fontSize: 12 }}
-                >
-                  PROMO 50%
-                </Text>
-              </View>
-            </View>
+          {PROMOS.map((p) => (
+            <BannerPromo key={p.titulo} {...p} ancho={anchoBanner} onPress={() => router.push("/(client-tabs)/explorar" as any)} />
           ))}
+          <View style={{ width: 28 }} />
         </ScrollView>
+      </Aparece>
 
-        {/* Categories */}
-        <View
-          style={[
-            styles.sectionHeader,
-            {
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-            },
-          ]}
-        >
-          <Text style={styles.sectionTitle}>Categorías</Text>
-          <TouchableOpacity
-            onPress={() => router.push("/(client-tabs)/explorar" as any)}
-          >
-            <Text style={{ color: "#EA052C", fontWeight: "bold" }}>
-              Ver todo
-            </Text>
-          </TouchableOpacity>
+      <TituloSeccion titulo="Accesos rápidos" />
+      <Aparece indice={2} style={estilos.accesos}>
+        <View style={estilos.acceso}>
+          <AccesoRapido icono="compass-outline" titulo="Explorar" detalle="Todos los locales" onPress={() => router.push("/(client-tabs)/explorar" as any)} />
         </View>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.catScroll}
-        >
-          {categorias.map((cat) => (
-            <TouchableOpacity key={cat.id} style={styles.catItem}>
-              <View
-                style={[
-                  styles.catIconContainer,
-                  { backgroundColor: cat.color || "#FEF2F2" },
-                ]}
+        <View style={estilos.acceso}>
+          <AccesoRapido icono="receipt-outline" titulo="Mis pedidos" detalle="Sigue tu pedido" onPress={() => router.push("/(client-tabs)/pedidos" as any)} />
+        </View>
+        <View style={estilos.acceso}>
+          <AccesoRapido icono="heart-outline" titulo="Favoritos" detalle="Lo que te gusta" onPress={() => router.push("/favoritos" as any)} />
+        </View>
+      </Aparece>
+
+      {estado === "cargando" ? (
+        <Cargando texto="Buscando restaurantes cerca de ti…" />
+      ) : estado === "error" ? (
+        <View style={{ marginTop: 20 }}>
+          <Aviso tipo="error" texto="No pudimos conectar con el servidor." accion="Reintentar" onAccion={() => cargar()} />
+        </View>
+      ) : (
+        <>
+          {categorias.length ? (
+            <>
+              <TituloSeccion titulo="Categorías" accion="Ver todo" onAccion={() => router.push("/(client-tabs)/explorar" as any)} />
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ gap: 10 }}
+                style={{ marginHorizontal: -20, paddingHorizontal: 20 }}
               >
-                <FontAwesome5
-                  name={cat.icono || "utensils"}
-                  size={24}
-                  color="#EA052C"
-                />
-              </View>
-              <Text style={styles.catName}>{cat.nombre}</Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
+                {categorias.map((c, i) => {
+                  const activa = categoria === c.id;
+                  return (
+                    <Aparece key={c.id} indice={i}>
+                      <Pulsa
+                        onPress={() => setCategoria(activa ? null : c.id)}
+                        accessibilityLabel={`Categoría ${c.nombre}`}
+                        accessibilityState={{ selected: activa }}
+                        style={[estilos.categoria, activa && estilos.categoriaActiva]}
+                      >
+                        <View style={[estilos.categoriaIcono, { backgroundColor: activa ? colores.blanco : c.color || colores.carmesiSuave }]}>
+                          <FontAwesome5 name={c.icono || "utensils"} size={20} color={colores.carmesi} />
+                        </View>
+                        <Text style={[estilos.categoriaTexto, activa && { color: colores.blanco }]} numberOfLines={1}>
+                          {c.nombre}
+                        </Text>
+                      </Pulsa>
+                    </Aparece>
+                  );
+                })}
+                <View style={{ width: 30 }} />
+              </ScrollView>
+            </>
+          ) : null}
 
-        {/* Restaurants */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Restaurantes Recomendados</Text>
-        </View>
-        <View style={styles.restaurantList}>
-          {restaurantes.map(renderRestaurantCard)}
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+          <TituloSeccion titulo={busqueda || categoria !== null ? `Resultados (${visibles.length})` : "Recomendados para ti"} />
+          {visibles.length === 0 ? (
+            <EstadoVacio
+              icono="search-outline"
+              titulo={restaurantes.length ? "No encontramos coincidencias" : "Aún no hay restaurantes"}
+              mensaje={restaurantes.length ? "Prueba con otra palabra o quita el filtro de categoría." : "Vuelve en un rato: estamos sumando locales."}
+              accion={restaurantes.length ? "Ver todos" : undefined}
+              onAccion={() => {
+                setBusqueda("");
+                setCategoria(null);
+              }}
+            />
+          ) : (
+            visibles.map((r, i) => (
+              <Aparece key={r.id} indice={i} style={{ marginBottom: 14 }}>
+                <TarjetaRestaurante r={r} onPress={() => router.push(`/restaurante/${r.id}` as any)} />
+              </Aparece>
+            ))
+          )}
+        </>
+      )}
+    </Pantalla>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff" },
-  header: {
+function TarjetaRestaurante({ r, onPress }: { r: any; onPress: () => void }) {
+  const envio = parseFloat(r.costo_envio_base);
+  const tiempo = r.tiempo_estimado_min ? `${r.tiempo_estimado_min}-${r.tiempo_estimado_max} min` : r.tiempo_estimado;
+  return (
+    <Hoja relleno={0} onPress={onPress} etiqueta={`${r.nombre}. ${tiempo ?? ""}`}>
+      <View>
+        <MarcadorImagen uri={r.imagen_portada || r.imagen} style={estilos.portada} />
+        {tiempo ? (
+          <View style={estilos.tiempo}>
+            <Ionicons name="time-outline" size={13} color={colores.tinta} />
+            <Text style={estilos.tiempoTexto}>{tiempo}</Text>
+          </View>
+        ) : null}
+      </View>
+      <View style={{ padding: 14 }}>
+        <View style={estilos.filaNombre}>
+          <Text style={estilos.nombre} numberOfLines={1}>
+            {r.nombre}
+          </Text>
+          {r.calificacion ? (
+            <View style={estilos.nota}>
+              <Ionicons name="star" size={11} color={colores.blanco} />
+              <Text style={estilos.notaTexto}>{Number(r.calificacion).toFixed(1)}</Text>
+            </View>
+          ) : null}
+        </View>
+        {r.descripcion ? (
+          <Text style={estilos.descripcion} numberOfLines={1}>
+            {r.descripcion}
+          </Text>
+        ) : null}
+        <Text style={[estilos.envio, envio === 0 && { color: colores.exito }]}>
+          {Number.isFinite(envio) ? (envio === 0 ? "Envío gratis" : `Envío ${formatoMonto(envio)}`) : ""}
+        </Text>
+      </View>
+    </Hoja>
+  );
+}
+
+const estilos = StyleSheet.create({
+  buscador: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
-    paddingHorizontal: 20,
+    gap: 10,
+    height: 54,
+    paddingHorizontal: 18,
+    borderRadius: radios.pildora,
+    backgroundColor: colores.blanco,
+    ...sombra,
+  },
+  buscadorTexto: { flex: 1, fontSize: 15.5, color: colores.tinta, paddingVertical: 0 },
+  accesos: { flexDirection: "row", gap: 10 },
+  acceso: { flex: 1 },
+  categoria: {
+    alignItems: "center",
+    width: 84,
     paddingVertical: 10,
+    borderRadius: radios.boton,
+    backgroundColor: colores.blanco,
+    ...sombra,
   },
-  locationContainer: { flexDirection: "row", alignItems: "center", flex: 1 },
-  locationText: {
-    marginLeft: 8,
-    fontSize: 14,
-    fontWeight: "bold",
-    color: "#1F2937",
-    maxWidth: "80%",
-  },
-  searchContainer: {
+  categoriaActiva: { backgroundColor: colores.carmesi },
+  categoriaIcono: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center", marginBottom: 6 },
+  categoriaTexto: { fontSize: 12.5, fontWeight: "700", color: colores.tinta, paddingHorizontal: 4 },
+  portada: { width: "100%", height: 150, borderTopLeftRadius: radios.tarjeta, borderTopRightRadius: radios.tarjeta },
+  tiempo: {
+    position: "absolute",
+    left: 12,
+    bottom: 12,
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F3F4F6",
-    marginHorizontal: 20,
-    marginTop: 5,
-    marginBottom: 15,
-    borderRadius: 12,
-    height: 45,
-  },
-  searchInput: { flex: 1, height: "100%", paddingHorizontal: 10, fontSize: 16 },
-  bannerScroll: { paddingLeft: 20, marginBottom: 20 },
-  bannerContainer: {
-    width: width * 0.85,
-    height: 160,
-    marginRight: 15,
-    borderRadius: 15,
-    overflow: "hidden",
-  },
-  bannerImage: { width: "100%", height: "100%", resizeMode: "cover" },
-  sectionHeader: { paddingHorizontal: 20, marginBottom: 15 },
-  sectionTitle: { fontSize: 20, fontWeight: "bold", color: "#111827" },
-  catScroll: { paddingLeft: 20, marginBottom: 25 },
-  catItem: { alignItems: "center", marginRight: 20, width: 70 },
-  catIconContainer: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 8,
-  },
-  catName: { fontSize: 12, color: "#4B5563", textAlign: "center" },
-  restaurantList: { paddingHorizontal: 20 },
-  card: {
-    backgroundColor: "#fff",
-    borderRadius: 15,
-    marginBottom: 20,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 5,
-    elevation: 3,
-    overflow: "hidden",
-  },
-  cardImage: { width: "100%", height: 180, resizeMode: "cover" },
-  timeBadge: {
-    position: "absolute",
-    right: 15,
-    top: 150,
-    backgroundColor: "#fff",
+    gap: 4,
+    backgroundColor: colores.blanco,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    shadowColor: "#000",
-    shadowOpacity: 0.2,
-    shadowRadius: 3,
-    elevation: 2,
+    borderRadius: radios.pildora,
   },
-  timeText: { fontSize: 12, fontWeight: "bold", marginLeft: 5 },
-  cardContent: { padding: 15 },
-  restName: { fontSize: 18, fontWeight: "bold", color: "#1F2937", flex: 1 },
-  ratingBadge: {
-    backgroundColor: "#EA052C",
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
-  },
-  ratingText: {
-    color: "#fff",
-    fontSize: 12,
-    fontWeight: "bold",
-    marginRight: 3,
-  },
-  restDesc: { color: "#6B7280", fontSize: 14, marginTop: 4, marginBottom: 8 },
-  deliveryFee: { fontSize: 14, color: "#059669", fontWeight: "500" },
+  tiempoTexto: { fontSize: 12.5, fontWeight: "700", color: colores.tinta },
+  filaNombre: { flexDirection: "row", alignItems: "center", gap: 8 },
+  nombre: { flex: 1, fontSize: 17, fontWeight: "800", color: colores.tinta },
+  nota: { flexDirection: "row", alignItems: "center", gap: 3, backgroundColor: colores.exito, borderRadius: 8, paddingHorizontal: 7, paddingVertical: 2 },
+  notaTexto: { color: colores.blanco, fontSize: 12, fontWeight: "800" },
+  descripcion: { marginTop: 3, fontSize: 13.5, color: colores.gris },
+  envio: { marginTop: 6, fontSize: 13, fontWeight: "700", color: colores.carmesiOscuro },
 });

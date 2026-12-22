@@ -17,9 +17,10 @@ import {
 } from "react-native";
 import { loginUsuario } from "../servicios/BaseDeDatos";
 import { useAuthStore } from "../stores/useAuthStore";
+import { colores } from "../tema/tokens";
 
-// Modern Red Branding
-const APP_COLOR = "#EA052C";
+// Color de marca: viene del tema central.
+const APP_COLOR = colores.carmesiOscuro;
 
 export default function LoginVista() {
   const router = useRouter();
@@ -120,13 +121,13 @@ export default function LoginVista() {
                 <FontAwesome5
                   name="user"
                   size={18}
-                  color="#64748B"
+                  color={colores.gris}
                   style={styles.inputIcon}
                 />
                 <TextInput
                   style={styles.input}
                   placeholder="Nombre de usuario o correo"
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor={colores.grisClaro}
                   value={usuario}
                   onChangeText={setUsuario}
                   autoCapitalize="none"
@@ -138,13 +139,13 @@ export default function LoginVista() {
                 <FontAwesome5
                   name="lock"
                   size={18}
-                  color="#64748B"
+                  color={colores.gris}
                   style={styles.inputIcon}
                 />
                 <TextInput
                   style={styles.input}
                   placeholder="Contraseña"
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor={colores.grisClaro}
                   secureTextEntry={secureTextEntry}
                   value={password}
                   onChangeText={setPassword}
@@ -155,7 +156,7 @@ export default function LoginVista() {
                   <FontAwesome5
                     name={secureTextEntry ? "eye-slash" : "eye"}
                     size={18}
-                    color="#94A3B8"
+                    color={colores.grisClaro}
                   />
                 </TouchableOpacity>
               </View>
@@ -175,7 +176,7 @@ export default function LoginVista() {
               </TouchableOpacity>
 
               <TouchableOpacity style={{ alignSelf: "center", marginTop: 10 }}>
-                <Text style={{ color: "#64748B", fontWeight: "bold" }}>
+                <Text style={{ color: colores.gris, fontWeight: "bold" }}>
                   ¿Olvidaste tu contraseña?
                 </Text>
               </TouchableOpacity>
@@ -276,12 +277,12 @@ const styles = StyleSheet.create({
   welcomeTitle: {
     fontSize: 26,
     fontWeight: "bold",
-    color: "#0F172A",
+    color: colores.tintaFuerte,
     marginBottom: 8,
   },
   welcomeSubtitle: {
     fontSize: 15,
-    color: "#64748B",
+    color: colores.gris,
   },
   form: {
     gap: 15,
@@ -289,12 +290,12 @@ const styles = StyleSheet.create({
   inputContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F3F4F6",
+    backgroundColor: colores.campo,
     borderRadius: 16,
     paddingHorizontal: 20,
     height: 60,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: colores.linea,
   },
   inputIcon: {
     marginRight: 15,
@@ -303,17 +304,17 @@ const styles = StyleSheet.create({
     flex: 1,
     height: "100%",
     fontSize: 16,
-    color: "#1E293B",
+    color: colores.tinta,
     fontWeight: "500",
   },
   loginButton: {
-    backgroundColor: "#1E293B", // Dark charcoal/black for modernization
+    backgroundColor: colores.tinta, // Dark charcoal/black for modernization
     height: 60,
     borderRadius: 16,
     justifyContent: "center",
     alignItems: "center",
     marginTop: 10,
-    shadowColor: "#1E293B",
+    shadowColor: colores.tinta,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 10,
@@ -333,11 +334,11 @@ const styles = StyleSheet.create({
   line: {
     flex: 1,
     height: 1,
-    backgroundColor: "#E2E8F0",
+    backgroundColor: colores.linea,
   },
   dividerText: {
     marginHorizontal: 15,
-    color: "#94A3B8",
+    color: colores.grisClaro,
     fontSize: 12,
   },
   socialContainer: {
@@ -351,7 +352,7 @@ const styles = StyleSheet.create({
     height: 55,
     borderRadius: 15,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: colores.linea,
     justifyContent: "center",
     alignItems: "center",
     backgroundColor: "#fff",
@@ -363,7 +364,7 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   footerText: {
-    color: "#64748B",
+    color: colores.gris,
     fontSize: 14,
   },
   signupText: {

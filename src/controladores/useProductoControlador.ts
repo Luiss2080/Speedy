@@ -1,120 +1,120 @@
 import * as Haptics from "expo-haptics";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+
 import { useCarrito } from "../context/ContextoCarrito";
 import { useFavoritos } from "../context/ContextoFavoritos";
-import { Producto } from "../modelos/tipos";
-import { getProductoDetalle } from "../servicios/BaseDeDatos";
+import type { Extra, Producto } from "../modelos/tipos";
+import { API_URL } from "../servicios/BaseDeDatos";
+
+export type ProductoDetalle = Producto & { restaurante_id?: number; disponible?: boolean };
+
+/** Precio de una unidad con los extras elegidos. */
+export function precioConExtras(base: number, extras: Extra[] = [], elegidos: string[] = []): number {
+  return base + extras.filter((e) => elegidos.includes(e.id)).reduce((s, e) => s + (Number(e.precio) || 0), 0);
+}
 
 export const useProductoControlador = () => {
-  const { id } = useLocalSearchParams();
+  const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-
-  const [loading, setLoading] = useState(true);
-  const [producto, setProducto] = useState<Producto | null>(null);
-
+  const [producto, setProducto] = useState<ProductoDetalle | null>(null);
+  const [estado, setEstado] = useState<"cargando" | "listo" | "error" | "noExiste">("cargando");
   const [cantidad, setCantidad] = useState(1);
   const [instrucciones, setInstrucciones] = useState("");
   const [extrasSeleccionados, setExtrasSeleccionados] = useState<string[]>([]);
-
-  const { toggleFavorito: toggleFavContext, esFavorito: checkEsFavorito } =
-    useFavoritos();
+  const { toggleFavorito: alternarFavorito, esFavorito: esFav } = useFavoritos();
   const { agregarItem } = useCarrito();
 
-  useEffect(() => {
-    const cargarProducto = async () => {
-      if (!id) return;
-      setLoading(true);
-      const data = await getProductoDetalle(id as string);
-      if (data) {
-        // Ensure numbers are numbers (MySQL sometimes returns strings for decimals)
-        data.precio = parseFloat(data.precio);
-        if (data.extrasDisponibles) {
-          data.extrasDisponibles = data.extrasDisponibles.map((e: any) => ({
-            ...e,
-            precio: parseFloat(e.precio),
-          }));
-        }
-        setProducto(data);
+  const cargar = useCallback(async () => {
+    if (!id) return;
+    try {
+      const res = await fetch(`${API_URL}/productos/${id}`);
+      if (res.status === 404) {
+        setEstado("noExiste");
+        return;
       }
-      setLoading(false);
-    };
-    cargarProducto();
+      if (!res.ok) throw new Error(String(res.status));
+      const d = await res.json();
+      let restaurante = "Restaurante";
+      try {
+        const rr = await fetch(`${API_URL}/restaurantes`);
+        const lista = rr.ok ? await rr.json() : [];
+        restaurante = (Array.isArray(lista) ? lista : []).find((r: any) => r.id === d.restaurante_id)?.nombre || restaurante;
+      } catch {
+        // El nombre del restaurante es opcional.
+      }
+      setProducto({
+        ...d,
+        id: String(d.id),
+        precio: Number(d.precio) || 0,
+        restaurante,
+        disponible: d.disponible === undefined ? true : !!Number(d.disponible),
+        tiempoPreparacion: d.tiempo_preparacion_min ? `${d.tiempo_preparacion_min} min` : undefined,
+        extrasDisponibles: (d.extrasDisponibles || []).map((e: any) => ({ ...e, precio: Number(e.precio) || 0 })),
+      });
+      setEstado("listo");
+    } catch {
+      setEstado("error");
+    }
   }, [id]);
 
-  const esFavorito = producto ? checkEsFavorito(producto.id) : false;
+  useEffect(() => {
+    cargar();
+  }, [cargar]);
 
-  const incrementarCantidad = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setCantidad((prev) => prev + 1);
-  };
+  const unitario = useMemo(
+    () => (producto ? precioConExtras(producto.precio, producto.extrasDisponibles, extrasSeleccionados) : 0),
+    [producto, extrasSeleccionados],
+  );
 
-  const decrementarCantidad = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setCantidad((prev) => Math.max(1, prev - 1));
-  };
-
-  const toggleExtra = (extraId: string) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setExtrasSeleccionados((prev) =>
-      prev.includes(extraId)
-        ? prev.filter((id) => id !== extraId)
-        : [...prev, extraId],
-    );
-  };
-
-  const toggleFavorito = () => {
-    if (!producto) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    toggleFavContext(producto);
-  };
-
-  const precioUnitarioConExtras = useMemo(() => {
-    if (!producto) return 0;
-    const costoExtras =
-      producto.extrasDisponibles
-        ?.filter((e) => extrasSeleccionados.includes(e.id))
-        .reduce((sum, e) => sum + e.precio, 0) || 0;
-    return producto.precio + costoExtras;
-  }, [producto, extrasSeleccionados]);
-
-  const total = (precioUnitarioConExtras * cantidad).toFixed(2);
-
-  const agregarAlCarrito = () => {
-    if (!producto) return;
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-
-    // Obtener objetos Extra completos
-    const extrasObj = producto.extrasDisponibles?.filter((e) =>
-      extrasSeleccionados.includes(e.id),
-    );
-
-    agregarItem({
-      id: producto.id + Date.now().toString(), // Unique ID for cart list
-      producto_id: producto.id, // Real DB ID for checkout
-      nombre: producto.nombre,
-      precio: precioUnitarioConExtras,
-      cantidad: cantidad,
-      restaurante: producto.restaurante || "Restaurante", // Safe fallback
-      extrasSeleccionados: extrasObj,
-      instrucciones: instrucciones.trim(),
-    });
-    router.push("/carrito" as any);
-  };
+  const toque = () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
 
   return {
     producto,
-    loading,
+    estado,
+    reintentar: () => {
+      setEstado("cargando");
+      cargar();
+    },
     cantidad,
     instrucciones,
     setInstrucciones,
     extrasSeleccionados,
-    toggleExtra,
-    incrementarCantidad,
-    decrementarCantidad,
-    agregarAlCarrito,
-    total,
-    esFavorito,
-    toggleFavorito,
+    toggleExtra: (extraId: string) => {
+      toque();
+      setExtrasSeleccionados((prev) => (prev.includes(extraId) ? prev.filter((x) => x !== extraId) : [...prev, extraId]));
+    },
+    incrementarCantidad: () => {
+      toque();
+      setCantidad((c) => Math.min(20, c + 1));
+    },
+    decrementarCantidad: () => {
+      toque();
+      setCantidad((c) => Math.max(1, c - 1));
+    },
+    total: unitario * cantidad,
+    esFavorito: producto ? esFav(producto.id) : false,
+    toggleFavorito: () => {
+      if (!producto) return;
+      toque();
+      alternarFavorito(producto);
+    },
+    agregarAlCarrito: () => {
+      if (!producto) return;
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      agregarItem({
+        id: `${producto.id}-${Date.now()}`,
+        producto_id: producto.id,
+        restaurante_id: producto.restaurante_id,
+        nombre: producto.nombre,
+        imagen: producto.imagen,
+        precio: unitario,
+        cantidad,
+        restaurante: producto.restaurante,
+        extrasSeleccionados: producto.extrasDisponibles?.filter((e) => extrasSeleccionados.includes(e.id)),
+        instrucciones: instrucciones.trim(),
+      });
+      router.push("/carrito" as any);
+    },
   };
 };

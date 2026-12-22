@@ -1,6 +1,6 @@
 -- Datos de demostración para una base nueva. Idempotente.
 -- Cuentas: cliente@gmail.com y moto@gmail.com, contraseña «Speedy2026» (hash bcrypt).
--- Ver docs/CUENTAS-DEMO.md. No usar en producción.
+-- Ver docs/05_Credenciales.md. No usar en producción.
 
 -- 1. Contraseñas con bcrypt (antes «1234» en texto plano) y nombres más claros.
 UPDATE usuarios SET password = '$2b$10$/Amz7tf81WEqf45f6NWYG.ywmYgclaeBMIGV.Sc25QjNQNUyGJFBK', nombre = 'Ana Cliente', telefono = IFNULL(telefono, '70000001')

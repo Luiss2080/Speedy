@@ -20,19 +20,13 @@ import { useCarrito } from "../../context/ContextoCarrito";
 import { cargarInicio } from "../../servicios/BaseDeDatos";
 import { useAuthStore } from "../../stores/useAuthStore";
 import { colores, formatoMonto, radios, sombra } from "../../tema/tokens";
+import { saludoPorHora } from "../../utils/saludo";
 
 const PROMOS = [
   { etiqueta: "HOY", titulo: "Envío gratis", detalle: "En tu primer pedido del día", icono: "motorcycle", colores: ["#FF7A18", "#E11D48"] as const },
   { etiqueta: "COMBOS", titulo: "Hasta 30% menos", detalle: "En combos para compartir", icono: "hamburger", colores: ["#E11D48", "#9F1239"] as const },
   { etiqueta: "NUEVO", titulo: "Postres y café", detalle: "Algo dulce para la tarde", icono: "coffee", colores: ["#1E293B", "#C21833"] as const },
 ];
-
-/** «Buenos días», «Buenas tardes» o «Buenas noches» según la hora. */
-export function saludoPorHora(h = new Date().getHours()): string {
-  if (h >= 5 && h < 12) return "Buenos días";
-  if (h >= 12 && h < 19) return "Buenas tardes";
-  return "Buenas noches";
-}
 
 export default function ClienteHomeVista() {
   const router = useRouter();

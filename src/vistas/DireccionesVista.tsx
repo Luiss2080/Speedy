@@ -1,288 +1,194 @@
-import { FontAwesome5 } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import { LinearGradient } from "expo-linear-gradient";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
-import {
-  Alert,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  SafeAreaView,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+
+import { Aparece, Aviso, BotonDegradado, Campo, Cargando, EstadoVacio, Hoja, HojaApp, IconoMarca, Pantalla } from "../componentes";
 import { useCarrito } from "../context/ContextoCarrito";
-import { DireccionesEstilos } from "../estilos/DireccionesEstilos";
-import { crearDireccion, getDirecciones } from "../servicios/BaseDeDatos";
+import { API_URL } from "../servicios/BaseDeDatos";
+import { authHeaders, useAuthStore } from "../stores/useAuthStore";
+import { imagenes } from "../tema/imagenes";
+import { colores, radios } from "../tema/tokens";
+
+type Direccion = { id: number; titulo: string; direccion: string; referencia?: string | null };
+
+const ETIQUETAS = ["Casa", "Trabajo", "Otra"] as const;
+
+const iconoDe = (titulo: string): keyof typeof Ionicons.glyphMap =>
+  /casa|hogar/i.test(titulo) ? "home" : /trabajo|oficina/i.test(titulo) ? "briefcase" : "location";
+
+/** Errores del formulario de dirección. */
+export function validarDireccion(titulo: string, direccion: string): { titulo?: string; direccion?: string } {
+  const e: { titulo?: string; direccion?: string } = {};
+  if (!titulo.trim()) e.titulo = "Ponle un nombre, por ejemplo Casa.";
+  if (direccion.trim().length < 6) e.direccion = "Escribe la calle y el número.";
+  return e;
+}
 
 export default function DireccionesVista() {
   const router = useRouter();
-  const params = useLocalSearchParams();
-  const modoSeleccion = params.modo === "seleccion";
-
+  const { modo } = useLocalSearchParams<{ modo?: string }>();
+  const seleccion = modo === "seleccion";
+  const { user } = useAuthStore();
   const { setDireccionEntrega, direccionEntrega } = useCarrito();
+  const [lista, setLista] = useState<Direccion[]>([]);
+  const [estado, setEstado] = useState<"cargando" | "listo" | "error">("cargando");
+  const [formulario, setFormulario] = useState(false);
+  const [titulo, setTitulo] = useState("Casa");
+  const [direccion, setDireccion] = useState("");
+  const [referencia, setReferencia] = useState("");
+  const [errores, setErrores] = useState<{ titulo?: string; direccion?: string }>({});
+  const [guardando, setGuardando] = useState(false);
+  const [errorGuardar, setErrorGuardar] = useState<string | null>(null);
 
-  const [direcciones, setDirecciones] = useState<any[]>([]);
-  const [modalVisible, setModalVisible] = useState(false);
-  const [nuevoTitulo, setNuevoTitulo] = useState("");
-  const [nuevaDireccion, setNuevaDireccion] = useState("");
-  const [nuevaReferencia, setNuevaReferencia] = useState("");
-
-  const seleccionarDireccion = (dir: any) => {
-    if (modoSeleccion) {
-      setDireccionEntrega(dir);
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      router.back();
-    } else {
-      Haptics.selectionAsync();
+  const cargar = useCallback(async () => {
+    if (!user) return;
+    try {
+      const res = await fetch(`${API_URL}/direcciones?usuario_id=${user.id}`, { headers: authHeaders() });
+      if (!res.ok) throw new Error(String(res.status));
+      const d = await res.json();
+      setLista(Array.isArray(d) ? d : []);
+      setEstado("listo");
+    } catch {
+      setEstado("error");
     }
-  };
+  }, [user]);
 
   useEffect(() => {
-    cargarDirecciones();
-  }, []);
+    cargar();
+  }, [cargar]);
 
-  const cargarDirecciones = async () => {
-    try {
-      const datos = await getDirecciones();
-      setDirecciones(datos);
-    } catch (e) {
-      console.error(e);
-    }
+  const elegir = (d: Direccion) => {
+    if (!seleccion) return;
+    setDireccionEntrega(d);
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    router.back();
   };
 
-  const guardarDireccion = async () => {
-    if (!nuevoTitulo || !nuevaDireccion) {
-      Alert.alert("Error", "Completa los campos obligatorios");
-      return;
-    }
+  const abrir = () => {
+    setTitulo("Casa");
+    setDireccion("");
+    setReferencia("");
+    setErrores({});
+    setErrorGuardar(null);
+    setFormulario(true);
+  };
 
+  const guardar = async () => {
+    const e = validarDireccion(titulo, direccion);
+    setErrores(e);
+    if (e.titulo || e.direccion || !user) return;
+    setGuardando(true);
+    setErrorGuardar(null);
     try {
-      await crearDireccion(nuevoTitulo, nuevaDireccion, nuevaReferencia);
-      setModalVisible(false);
-      setNuevoTitulo("");
-      setNuevaDireccion("");
-      setNuevaReferencia("");
-      await cargarDirecciones();
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    } catch (e) {
-      Alert.alert("Error", "No se pudo guardar la dirección");
+      const res = await fetch(`${API_URL}/direcciones`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...authHeaders() },
+        body: JSON.stringify({ usuario_id: user.id, titulo: titulo.trim(), direccion: direccion.trim(), referencia: referencia.trim() }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      const { id } = await res.json();
+      setFormulario(false);
+      await cargar();
+      if (seleccion && id) elegir({ id, titulo: titulo.trim(), direccion: direccion.trim(), referencia: referencia.trim() });
+    } catch {
+      setErrorGuardar("No se pudo guardar la dirección. Inténtalo de nuevo.");
+    } finally {
+      setGuardando(false);
     }
   };
 
   return (
-    <View style={DireccionesEstilos.contenedor}>
-      <LinearGradient
-        colors={["#C21833", "#9f1239"]}
-        style={DireccionesEstilos.encabezado}
+    <>
+      <Stack.Screen options={{ headerShown: false }} />
+      <Pantalla
+        etiqueta={seleccion ? "Entrega" : "Tu cuenta"}
+        titulo={seleccion ? "¿A dónde lo llevamos?" : "Mis direcciones"}
+        subtitulo={lista.length ? `${lista.length} ${lista.length === 1 ? "dirección guardada" : "direcciones guardadas"}` : "Guarda tus lugares de siempre"}
+        onAtras={() => router.back()}
+        acciones={[{ icono: "add", etiqueta: "Agregar dirección", onPress: abrir }]}
+        alto={130}
+        pie={lista.length ? <BotonDegradado texto="Agregar dirección" icono="add-circle-outline" secundario onPress={abrir} /> : undefined}
       >
-        <SafeAreaView style={{ backgroundColor: "transparent" }}>
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              paddingHorizontal: 20,
-              paddingTop: 10,
-            }}
-          >
-            <TouchableOpacity
-              onPress={() => router.back()}
-              style={{ marginRight: 15 }}
-            >
-              <FontAwesome5 name="arrow-left" size={20} color="#fff" />
-            </TouchableOpacity>
-            <Text style={DireccionesEstilos.tituloEncabezado}>
-              Mis Direcciones
-            </Text>
-          </View>
-        </SafeAreaView>
-      </LinearGradient>
+        {estado === "cargando" ? (
+          <Cargando texto="Cargando tus direcciones…" />
+        ) : estado === "error" ? (
+          <Aviso tipo="error" texto="No pudimos cargar tus direcciones." accion="Reintentar" onAccion={() => { setEstado("cargando"); cargar(); }} />
+        ) : lista.length === 0 ? (
+          <EstadoVacio
+            icono="location-outline"
+            imagen={imagenes.vacioDirecciones}
+            titulo="Sin direcciones"
+            mensaje="Agrega tu casa o tu trabajo para pedir más rápido."
+            accion="Agregar dirección"
+            onAccion={abrir}
+          />
+        ) : (
+          lista.map((d, i) => {
+            const activa = seleccion && direccionEntrega?.id === d.id;
+            return (
+              <Aparece key={d.id} indice={i} style={{ marginBottom: 12 }}>
+                <Hoja relleno={14} onPress={seleccion ? () => elegir(d) : undefined} etiqueta={`${d.titulo}: ${d.direccion}`} style={activa ? estilos.activa : undefined}>
+                  <View style={estilos.fila}>
+                    <IconoMarca icono={iconoDe(d.titulo)} tam={44} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={estilos.titulo}>{d.titulo}</Text>
+                      <Text style={estilos.direccion}>{d.direccion}</Text>
+                      {d.referencia ? <Text style={estilos.referencia}>{d.referencia}</Text> : null}
+                    </View>
+                    {seleccion ? <Ionicons name={activa ? "radio-button-on" : "radio-button-off"} size={22} color={activa ? colores.carmesi : colores.grisClaro} /> : null}
+                  </View>
+                </Hoja>
+              </Aparece>
+            );
+          })
+        )}
+      </Pantalla>
 
-      <ScrollView contentContainerStyle={DireccionesEstilos.lista}>
-        {direcciones.map((dir) => (
-          <TouchableOpacity
-            key={dir.id}
-            style={[
-              DireccionesEstilos.tarjeta,
-              modoSeleccion &&
-                direccionEntrega?.id === dir.id && {
-                  borderColor: "#C21833",
-                  borderWidth: 2,
-                  backgroundColor: "#fff5f5",
-                },
-            ]}
-            activeOpacity={0.7}
-            onPress={() => seleccionarDireccion(dir)}
-          >
-            <View
-              style={{ flexDirection: "row", alignItems: "center", flex: 1 }}
-            >
-              <View style={DireccionesEstilos.iconoDireccion}>
-                <FontAwesome5
-                  name={
-                    modoSeleccion && direccionEntrega?.id === dir.id
-                      ? "check-circle"
-                      : "map-marker-alt"
-                  }
-                  size={18}
-                  color="#C21833"
-                />
-              </View>
-              <View style={DireccionesEstilos.infoDireccion}>
-                <Text style={DireccionesEstilos.tituloDireccion}>
-                  {dir.titulo}
-                </Text>
-                <Text style={DireccionesEstilos.textoDireccion}>
-                  {dir.direccion}
-                </Text>
-                {dir.referencia ? (
-                  <Text
-                    style={{ fontSize: 12, color: "#666", fontStyle: "italic" }}
-                  >
-                    {dir.referencia}
-                  </Text>
-                ) : null}
-              </View>
-            </View>
-            {!modoSeleccion && (
-              <FontAwesome5 name="pen" size={14} color="#9ca3af" />
-            )}
-          </TouchableOpacity>
-        ))}
-
-        <TouchableOpacity
-          style={DireccionesEstilos.botonAgregar}
-          activeOpacity={0.8}
-          onPress={() => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-            setModalVisible(true);
-          }}
-        >
-          <FontAwesome5 name="plus" size={16} color="#fff" />
-          <Text style={DireccionesEstilos.textoBoton}>
-            Agregar Nueva Dirección
-          </Text>
-        </TouchableOpacity>
-      </ScrollView>
-
-      {/* Modal para agregar dirección */}
-      <Modal
-        animationType="slide"
-        transparent={true}
-        visible={modalVisible}
-        onRequestClose={() => setModalVisible(false)}
+      <HojaApp
+        visible={formulario}
+        titulo="Nueva dirección"
+        subtitulo="El repartidor la verá al llevar tu pedido"
+        onCerrar={() => setFormulario(false)}
+        pie={<BotonDegradado texto="Guardar dirección" icono="save-outline" onPress={guardar} cargando={guardando} />}
       >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
-          style={{
-            flex: 1,
-            justifyContent: "flex-end",
-            backgroundColor: "rgba(0,0,0,0.5)",
-          }}
-        >
-          <View
-            style={{
-              backgroundColor: "#fff",
-              borderTopLeftRadius: 20,
-              borderTopRightRadius: 20,
-              padding: 20,
-              maxHeight: "80%", // Limit height so it doesn't cover full screen unwieldily
-            }}
-          >
-            <ScrollView showsVerticalScrollIndicator={false}>
-              <Text
-                style={{
-                  fontSize: 20,
-                  fontWeight: "bold",
-                  marginBottom: 20,
-                  color: "#333",
-                }}
+        <View style={estilos.etiquetas}>
+          {ETIQUETAS.map((t) => {
+            const activo = t === "Otra" ? !ETIQUETAS.slice(0, 2).includes(titulo as any) : titulo === t;
+            return (
+              <Pressable
+                key={t}
+                onPress={() => setTitulo(t === "Otra" ? "" : t)}
+                style={[estilos.etiqueta, activo && estilos.etiquetaActiva]}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: activo }}
               >
-                Nueva Dirección
-              </Text>
-
-              <Text style={{ marginBottom: 5, fontWeight: "600" }}>
-                Nombre (Ej: Casa, Trabajo)
-              </Text>
-              <TextInput
-                style={{
-                  borderWidth: 1,
-                  borderColor: "#ddd",
-                  borderRadius: 10,
-                  padding: 10,
-                  marginBottom: 15,
-                  backgroundColor: "#f9f9f9",
-                }}
-                placeholder="Ej: Casa"
-                value={nuevoTitulo}
-                onChangeText={setNuevoTitulo}
-              />
-
-              <Text style={{ marginBottom: 5, fontWeight: "600" }}>
-                Dirección exacta
-              </Text>
-              <TextInput
-                style={{
-                  borderWidth: 1,
-                  borderColor: "#ddd",
-                  borderRadius: 10,
-                  padding: 10,
-                  marginBottom: 15,
-                  backgroundColor: "#f9f9f9",
-                }}
-                placeholder="Av. Principal 123"
-                value={nuevaDireccion}
-                onChangeText={setNuevaDireccion}
-              />
-
-              <Text style={{ marginBottom: 5, fontWeight: "600" }}>
-                Referencia (Opcional)
-              </Text>
-              <TextInput
-                style={{
-                  borderWidth: 1,
-                  borderColor: "#ddd",
-                  borderRadius: 10,
-                  padding: 10,
-                  marginBottom: 20,
-                  backgroundColor: "#f9f9f9",
-                }}
-                placeholder="Frente al parque..."
-                value={nuevaReferencia}
-                onChangeText={setNuevaReferencia}
-              />
-
-              <TouchableOpacity
-                style={{
-                  backgroundColor: "#C21833",
-                  padding: 15,
-                  borderRadius: 10,
-                  alignItems: "center",
-                  marginBottom: 10,
-                }}
-                onPress={guardarDireccion}
-              >
-                <Text
-                  style={{ color: "#fff", fontWeight: "bold", fontSize: 16 }}
-                >
-                  Guardar Dirección
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={{ padding: 15, alignItems: "center", marginBottom: 20 }}
-                onPress={() => setModalVisible(false)}
-              >
-                <Text style={{ color: "#666", fontSize: 16 }}>Cancelar</Text>
-              </TouchableOpacity>
-            </ScrollView>
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
-    </View>
+                <Ionicons name={iconoDe(t)} size={16} color={activo ? colores.blanco : colores.gris} />
+                <Text style={[estilos.etiquetaTexto, activo && { color: colores.blanco }]}>{t}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        {!["Casa", "Trabajo"].includes(titulo) ? (
+          <Campo etiqueta="Nombre del lugar" icono="bookmark-outline" value={titulo} onChangeText={setTitulo} error={errores.titulo} />
+        ) : null}
+        <Campo etiqueta="Calle y número" icono="location-outline" value={direccion} onChangeText={setDireccion} error={errores.direccion} textContentType="fullStreetAddress" />
+        <Campo etiqueta="Referencia (opcional)" icono="information-circle-outline" value={referencia} onChangeText={setReferencia} />
+        {errorGuardar ? <Aviso tipo="error" texto={errorGuardar} /> : null}
+      </HojaApp>
+    </>
   );
 }
+
+const estilos = StyleSheet.create({
+  fila: { flexDirection: "row", alignItems: "center", gap: 12 },
+  activa: { borderWidth: 2, borderColor: colores.carmesi },
+  titulo: { fontSize: 15.5, fontWeight: "800", color: colores.tinta },
+  direccion: { fontSize: 14, color: colores.tinta, marginTop: 2 },
+  referencia: { fontSize: 13, color: colores.gris, marginTop: 2 },
+  etiquetas: { flexDirection: "row", gap: 8, marginBottom: 14 },
+  etiqueta: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, height: 38, borderRadius: radios.pildora, borderWidth: 1, borderColor: colores.linea },
+  etiquetaActiva: { backgroundColor: colores.carmesi, borderColor: colores.carmesi },
+  etiquetaTexto: { fontSize: 14, fontWeight: "700", color: colores.tinta },
+});

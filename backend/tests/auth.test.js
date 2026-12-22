@@ -50,7 +50,7 @@ async function start(pool) {
     });
     return { status: res.status, body: await res.json() };
   };
-  return { call, close: () => server.close() };
+  return { call, close: () => { server.closeAllConnections?.(); server.close(); } };
 }
 
 describe("passwords", () => {
@@ -159,7 +159,7 @@ describe("auth routes", () => {
       assert.equal(me.body.password, undefined);
       assert.ok(!pool.calls[0].sql.includes("SELECT *"));
 
-      const body = { nombre: "Ana", email: "a@a.com", password: "nueva-clave" };
+      const body = { nombre: "Ana", email: "a@a.com", password: "nueva-clave1" };
       assert.equal((await call("PUT", "/api/usuarios/5", body)).status, 401);
       assert.equal((await call("PUT", "/api/usuarios/5", body, signToken({ id: 6 }))).status, 403);
       assert.equal((await call("PUT", "/api/usuarios/5", body, signToken({ id: 5 }))).status, 200);
@@ -270,5 +270,47 @@ describe("cambio de contraseña", () => {
     } finally {
       close();
     }
+  });
+});
+
+describe("registro", () => {
+  const nuevo = { nombre: "Ana Rojas", email: "Ana@Correo.com", password: "pide2026" };
+
+  test("crea un cliente con la clave en bcrypt y devuelve token", async () => {
+    const pool = fakePool({ "INSERT INTO usuarios": () => ({ insertId: 31 }) });
+    const { call, close } = await start(pool);
+    const r = await call("POST", "/api/registro", nuevo);
+    assert.equal(r.status, 201);
+    assert.equal(verifyToken(r.body.token), 31);
+    assert.equal(r.body.user.email, "ana@correo.com");
+    const ins = pool.calls.find((c) => c.sql.includes("INSERT INTO usuarios"));
+    assert.ok(isBcryptHash(ins.params[2]));
+    assert.match(ins.sql, /'cliente'/);
+    close();
+  });
+
+  test("clave corta, sin número o sin letra: 400", async () => {
+    const { call, close } = await start(fakePool({}));
+    for (const password of ["abc12", "solamenteletras", "12345678"]) {
+      assert.equal((await call("POST", "/api/registro", { ...nuevo, password })).status, 400, password);
+    }
+    assert.equal((await call("POST", "/api/registro", { ...nuevo, email: "sin-arroba" })).status, 400);
+    close();
+  });
+
+  test("correo ya registrado: 409", async () => {
+    const { call, close } = await start(fakePool({ "SELECT id FROM usuarios WHERE email": () => [{ id: 1 }] }));
+    assert.equal((await call("POST", "/api/registro", nuevo)).status, 409);
+    close();
+  });
+});
+
+describe("editar perfil con clave nueva", () => {
+  test("exige 8 caracteres con letras y números", async () => {
+    const tok = signToken({ id: 3 });
+    const { call, close } = await start(fakePool({}));
+    assert.equal((await call("PUT", "/api/usuarios/3", { nombre: "A", email: "a@b.co", password: "1234" }, tok)).status, 400);
+    assert.equal((await call("PUT", "/api/usuarios/3", { nombre: "A", email: "a@b.co", password: "clave2026" }, tok)).status, 200);
+    close();
   });
 });

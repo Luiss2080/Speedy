@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { ItemCarrito } from "../modelos/tipos";
 import { API_URL } from "../servicios/BaseDeDatos";
 
@@ -33,6 +34,8 @@ type ContextoCarritoType = {
   removerCupon: () => void;
 };
 
+const CLAVE_CARRITO = "speedy-carrito";
+
 export const ContextoCarrito = createContext<ContextoCarritoType | undefined>(
   undefined,
 );
@@ -43,6 +46,23 @@ export const CarritoProvider = ({
   children: React.ReactNode;
 }) => {
   const [items, setItems] = useState<ItemCarrito[]>([]);
+
+  // El carrito se guarda en el dispositivo: al recargar la página (web) o reabrir la app no se pierde.
+  const cargado = useRef(false);
+  useEffect(() => {
+    AsyncStorage.getItem(CLAVE_CARRITO)
+      .then((t) => {
+        const guardados = t ? JSON.parse(t) : null;
+        if (Array.isArray(guardados) && guardados.length) setItems((actuales) => (actuales.length ? actuales : guardados));
+      })
+      .catch(() => {})
+      .finally(() => {
+        cargado.current = true;
+      });
+  }, []);
+  useEffect(() => {
+    if (cargado.current) AsyncStorage.setItem(CLAVE_CARRITO, JSON.stringify(items)).catch(() => {});
+  }, [items]);
 
   const [metodoPago, setMetodoPago] = useState("Efectivo");
   const [notas, setNotas] = useState("");

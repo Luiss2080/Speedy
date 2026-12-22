@@ -80,7 +80,7 @@ export default function LoginVista() {
     await guardarUsuarioRecordado(recordar ? usuario.trim() : null);
     login(res.user, res.repartidor, res.token);
     const destino =
-      res.user.rol === "repartidor" ? "/(driver-tabs)/" : res.user.rol === "restaurante" ? "/(restaurante-tabs)/" : "/(client-tabs)/inicio";
+      res.user.rol === "repartidor" ? "/(driver-tabs)/" : res.user.rol === "restaurante" ? "/(restaurante-tabs)/cocina" : "/(client-tabs)/inicio";
     router.replace(destino as any);
   };
 

@@ -15,7 +15,7 @@ export default function RestauranteTabsLayout() {
       }}
     >
       <Tabs.Screen
-        name="index"
+        name="cocina"
         options={{ title: "Pedidos", tabBarIcon: ({ color, size }) => <Ionicons name="receipt-outline" size={size} color={color} /> }}
       />
       <Tabs.Screen

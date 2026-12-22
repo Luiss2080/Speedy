@@ -179,7 +179,7 @@ export default function LoginVista() {
         </Aparece>
 
         <View style={{ flex: 1 }} />
-        <PieLogin texto="Pide fácil, recibe rápido con" />
+        <PieLogin texto="Pide fácil, pide con Speedy" />
       </ScrollView>
 
       <DialogoApp
@@ -195,8 +195,8 @@ export default function LoginVista() {
 }
 
 const estilos = StyleSheet.create({
-  raiz: { flex: 1, backgroundColor: colores.fondo },
-  contenido: { paddingHorizontal: 20, marginTop: -36 },
+  raiz: { flex: 1, backgroundColor: colores.blanco },
+  contenido: { paddingHorizontal: 20, marginTop: -12 },
   tituloFila: { flexDirection: "row", alignItems: "center", marginBottom: 20 },
   barra: { width: 5, height: 40, borderRadius: 3, backgroundColor: colores.carmesi, marginRight: 12 },
   titulo: { fontSize: 22, fontWeight: "800", color: colores.tinta },

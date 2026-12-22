@@ -20,3 +20,5 @@ export { OpcionHoja } from "./OpcionHoja";
 export { ChipEstado } from "./ChipEstado";
 export { Chips } from "./Chips";
 export { CuentasDemo, type CuentaDemo } from "./CuentasDemo";
+export { ImagenFondo } from "./ImagenFondo";
+export { Interruptor } from "./Interruptor";

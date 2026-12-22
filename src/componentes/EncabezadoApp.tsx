@@ -5,6 +5,7 @@ import { Image, Pressable, StyleSheet, Text, View, type ImageSourcePropType } fr
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { colores, degradadoMarca } from "../tema/tokens";
+import { ImagenFondo } from "./ImagenFondo";
 
 export type AccionEncabezado = { icono: keyof typeof Ionicons.glyphMap; etiqueta: string; onPress: () => void; insignia?: number };
 
@@ -32,7 +33,7 @@ export function EncabezadoApp({ etiqueta, titulo, subtitulo, avatar, acciones = 
       <LinearGradient colors={degradadoMarca} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       {imagen ? (
         <>
-          <Image source={imagen} resizeMode="cover" style={StyleSheet.absoluteFill} accessibilityElementsHidden />
+          <ImagenFondo source={imagen} accessibilityElementsHidden />
           {/* Velo de marca de izquierda a derecha para que el texto blanco se lea sobre la foto. */}
           <LinearGradient
             colors={["rgba(194,24,51,0.96)", "rgba(225,29,72,0.78)", "rgba(225,29,72,0.05)"]}

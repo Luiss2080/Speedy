@@ -34,7 +34,7 @@ export function Pantalla({ children, pie, solape = 28, recargando, onRecargar, .
         }
       >
         <EncabezadoApp {...cabecera} />
-        <View style={[estilos.hoja, { marginTop: -solape }]}>{children}</View>
+        <View style={[estilos.hoja, { marginTop: -solape, zIndex: 1 }]}>{children}</View>
       </ScrollView>
       {pie ? <View style={[estilos.pie, { paddingBottom: 12 + bottom }]}>{pie}</View> : null}
     </View>

@@ -19,3 +19,4 @@ export { HojaApp } from "./HojaApp";
 export { OpcionHoja } from "./OpcionHoja";
 export { ChipEstado } from "./ChipEstado";
 export { Chips } from "./Chips";
+export { CuentasDemo, type CuentaDemo } from "./CuentasDemo";

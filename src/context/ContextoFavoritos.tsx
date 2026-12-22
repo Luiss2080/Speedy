@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { Producto } from "../modelos/tipos";
 import { API_URL } from "../servicios/BaseDeDatos";
-import { useAuthStore } from "../stores/useAuthStore";
+import { authHeaders, useAuthStore } from "../stores/useAuthStore";
 
 type FavoritoItem = {
   id: string;
@@ -40,12 +40,13 @@ export const FavoritosProvider = ({
 
   const fetchFavoritos = async (usuarioId: number) => {
     try {
-      const res = await fetch(`${API_URL}/favoritos/${usuarioId}`);
+      const res = await fetch(`${API_URL}/favoritos`, { headers: authHeaders() });
+      if (!res.ok) return;
       const data = await res.json();
       if (Array.isArray(data)) {
         setFavoritos(
           data.map((p: any) => ({
-            id: p.id,
+            id: String(p.id), // la app compara ids como texto
             nombre: p.nombre,
             imagen: p.imagen,
             precio: p.precio,
@@ -66,14 +67,7 @@ export const FavoritosProvider = ({
     if (esFav) {
       setFavoritos((prev) => prev.filter((f) => f.id !== producto.id));
       try {
-        await fetch(`${API_URL}/favoritos`, {
-          method: "DELETE",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            usuario_id: user.id,
-            producto_id: producto.id,
-          }),
-        });
+        await fetch(`${API_URL}/favoritos/${producto.id}`, { method: "DELETE", headers: authHeaders() });
       } catch (e) {
         console.error(e);
       }
@@ -89,11 +83,8 @@ export const FavoritosProvider = ({
       try {
         await fetch(`${API_URL}/favoritos`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            usuario_id: user.id,
-            producto_id: producto.id,
-          }),
+          headers: { "Content-Type": "application/json", ...authHeaders() },
+          body: JSON.stringify({ producto_id: producto.id }),
         });
       } catch (e) {
         console.error(e);

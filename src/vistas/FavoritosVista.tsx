@@ -1,67 +1,81 @@
-import { FontAwesome5 } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
-import { useRouter } from "expo-router";
-import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { Stack, useRouter } from "expo-router";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+
+import { Aparece, EstadoVacio, Hoja, MarcadorImagen, Pantalla } from "../componentes";
 import { useFavoritos } from "../context/ContextoFavoritos";
-import { FavoritosEstilos } from "../estilos/FavoritosEstilos";
+import { imagenes } from "../tema/imagenes";
+import { colores, formatoMonto } from "../tema/tokens";
 
 export default function FavoritosVista() {
   const router = useRouter();
-  const { favoritos } = useFavoritos();
+  const { favoritos, toggleFavorito } = useFavoritos();
 
   return (
-    <View style={FavoritosEstilos.contenedor}>
-      <LinearGradient
-        colors={["#C21833", "#9f1239"]}
-        style={FavoritosEstilos.encabezado}
+    <>
+      <Stack.Screen options={{ headerShown: false }} />
+      <Pantalla
+        etiqueta="Tu lista"
+        titulo="Mis favoritos"
+        subtitulo={favoritos.length ? `${favoritos.length} ${favoritos.length === 1 ? "plato guardado" : "platos guardados"}` : "Guarda lo que más te gusta"}
+        onAtras={() => router.back()}
+        alto={120}
       >
-        <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <TouchableOpacity
-            onPress={() => router.back()}
-            style={{ marginRight: 15 }}
-          >
-            <FontAwesome5 name="arrow-left" size={20} color="#fff" />
-          </TouchableOpacity>
-          <Text style={FavoritosEstilos.tituloEncabezado}>Mis Favoritos</Text>
-        </View>
-      </LinearGradient>
-
-      <ScrollView contentContainerStyle={FavoritosEstilos.grid}>
         {favoritos.length === 0 ? (
-          <View style={{ alignItems: "center", marginTop: 50, width: "100%" }}>
-            <FontAwesome5 name="heart-broken" size={50} color="#cbd5e1" />
-            <Text
-              style={{ marginTop: 20, color: "#64748b", textAlign: "center" }}
-            >
-              Aún no tienes favoritos.{"\n"}¡Explora y guarda lo que te guste!
-            </Text>
-          </View>
+          <EstadoVacio
+            icono="heart-outline"
+            imagen={imagenes.vacioFavoritos}
+            titulo="Aún no tienes favoritos"
+            mensaje="Toca el corazón en un plato para encontrarlo rápido aquí."
+            accion="Explorar platos"
+            onAccion={() => router.push("/(client-tabs)/explorar" as any)}
+          />
         ) : (
-          favoritos.map((fav) => (
-            <TouchableOpacity
-              key={fav.id}
-              style={FavoritosEstilos.card}
-              activeOpacity={0.9}
-              onPress={() => router.push(`/producto/${fav.id}`)}
-            >
-              <Image
-                source={{ uri: fav.imagen }}
-                style={FavoritosEstilos.imagen}
-              />
-              <View style={FavoritosEstilos.botonCorazon}>
-                <FontAwesome5 name="heart" size={14} color="#C21833" solid />
-              </View>
-              <View style={FavoritosEstilos.info}>
-                <Text style={FavoritosEstilos.nombre}>{fav.nombre}</Text>
-                <View style={FavoritosEstilos.rating}>
-                  <FontAwesome5 name="star" size={12} color="#eab308" solid />
-                  <Text style={FavoritosEstilos.textoRating}>{fav.rating}</Text>
-                </View>
-              </View>
-            </TouchableOpacity>
-          ))
+          <View style={estilos.grilla}>
+            {favoritos.map((f, i) => (
+              <Aparece key={f.id} indice={i} style={estilos.celda}>
+                <Hoja relleno={0} onPress={() => router.push(`/producto/${f.id}` as any)} etiqueta={`${f.nombre}, ${formatoMonto(Number(f.precio) || 0)}`}>
+                  <MarcadorImagen valor={f.imagen} tipo="producto" nombre={f.nombre} style={estilos.foto} />
+                  <Pressable
+                    onPress={() => toggleFavorito({ id: f.id, nombre: f.nombre, imagen: f.imagen, precio: f.precio } as any)}
+                    style={estilos.corazon}
+                    hitSlop={8}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Quitar ${f.nombre} de favoritos`}
+                  >
+                    <Ionicons name="heart" size={18} color={colores.carmesi} />
+                  </Pressable>
+                  <View style={{ padding: 12 }}>
+                    <Text style={estilos.nombre} numberOfLines={2}>
+                      {f.nombre}
+                    </Text>
+                    <Text style={estilos.precio}>{formatoMonto(Number(f.precio) || 0)}</Text>
+                  </View>
+                </Hoja>
+              </Aparece>
+            ))}
+          </View>
         )}
-      </ScrollView>
-    </View>
+      </Pantalla>
+    </>
   );
 }
+
+const estilos = StyleSheet.create({
+  grilla: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 14 },
+  celda: { width: "48%" },
+  foto: { width: "100%", height: 120, borderTopLeftRadius: 24, borderTopRightRadius: 24 },
+  corazon: {
+    position: "absolute",
+    top: 10,
+    right: 10,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: colores.blanco,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  nombre: { fontSize: 14.5, fontWeight: "700", color: colores.tinta, minHeight: 38 },
+  precio: { marginTop: 4, fontSize: 15, fontWeight: "800", color: colores.carmesiOscuro },
+});

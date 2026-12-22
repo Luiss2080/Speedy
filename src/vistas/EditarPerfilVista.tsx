@@ -22,7 +22,7 @@ export default function EditarPerfilVista() {
 
   const guardarCambios = async () => {
     try {
-      await fetch(`${API_URL}/api/usuarios/${user?.id}`, {
+      await fetch(`${API_URL}/usuarios/${user?.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json", ...authHeaders() },
         body: JSON.stringify({

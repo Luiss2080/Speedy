@@ -29,7 +29,7 @@ export default function DriverPerfil() {
 
   const guardarCambios = async () => {
     try {
-      await fetch(`${API_URL}/api/usuarios/${user?.id}`, {
+      await fetch(`${API_URL}/usuarios/${user?.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

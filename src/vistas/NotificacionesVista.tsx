@@ -19,7 +19,7 @@ export default function NotificacionesVista() {
 
   const fetchNotificaciones = async () => {
     try {
-      const res = await fetch(`${API_URL}/api/notificaciones/${user?.id}`);
+      const res = await fetch(`${API_URL}/notificaciones/${user?.id}`);
       const data = await res.json();
       if (Array.isArray(data)) {
         setNotificaciones(

@@ -53,7 +53,7 @@ export default function CarritoVista() {
 
   const fetchTarjetas = async () => {
     try {
-      const res = await fetch(`${API_URL}/api/pagos/${user?.id}`, {
+      const res = await fetch(`${API_URL}/pagos/${user?.id}`, {
         headers: authHeaders(),
       });
       const data = await res.json();

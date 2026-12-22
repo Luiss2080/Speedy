@@ -29,7 +29,7 @@ export default function DriverDashboard() {
       setLoading(true);
       // Fetch orders pending assignment or assigned to me
       // For demo, just fetching all 'pendiente' for now or simulating
-      const res = await fetch(`${API_URL}/api/pedidos?estado=pendiente`);
+      const res = await fetch(`${API_URL}/pedidos?estado=pendiente`);
       const data = await res.json();
       setPedidos(data);
     } catch (e) {

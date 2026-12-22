@@ -34,7 +34,7 @@ export default function MetodosPagoVista() {
     if (!user) return;
     try {
       setLoading(true);
-      const res = await fetch(`${API_URL}/api/pagos/${user.id}`, {
+      const res = await fetch(`${API_URL}/pagos/${user.id}`, {
         headers: authHeaders(),
       });
       const data = await res.json();
@@ -52,7 +52,7 @@ export default function MetodosPagoVista() {
       return;
     }
     try {
-      await fetch(`${API_URL}/api/pagos`, {
+      await fetch(`${API_URL}/pagos`, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...authHeaders() },
         body: JSON.stringify({
@@ -71,7 +71,7 @@ export default function MetodosPagoVista() {
 
   const eliminarTarjeta = async (id: number) => {
     try {
-      await fetch(`${API_URL}/api/pagos/${id}`, {
+      await fetch(`${API_URL}/pagos/${id}`, {
         method: "DELETE",
         headers: authHeaders(),
       });

@@ -4,7 +4,7 @@ import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, type TextInput } from "react-native";
 
-import { Aparece, Aviso, BotonDegradado, Campo, DialogoApp, Hoja } from "../componentes";
+import { Aparece, Aviso, BotonDegradado, Campo, CuentasDemo, DialogoApp, Hoja, type CuentaDemo } from "../componentes";
 import { CabeceraLogin } from "../componentes/login/CabeceraLogin";
 import { PieLogin } from "../componentes/login/PieLogin";
 import { loginUsuario } from "../servicios/BaseDeDatos";
@@ -13,6 +13,14 @@ import { useAuthStore } from "../stores/useAuthStore";
 import { colores, radios } from "../tema/tokens";
 
 type Errores = { usuario?: string; clave?: string };
+
+/** Cuentas de la migración de demostración (ver docs/05_Credenciales.md), para entrar rápido al probar. */
+const CUENTAS_DEMO: CuentaDemo[] = [
+  { etiqueta: "Ana", detalle: "Cliente", icono: "person", email: "cliente@gmail.com", clave: "Speedy2026" },
+  { etiqueta: "Carla", detalle: "Cliente nueva", icono: "person-outline", email: "carla@gmail.com", clave: "Speedy2026" },
+  { etiqueta: "Juan", detalle: "Repartidor", icono: "bicycle", email: "moto@gmail.com", clave: "Speedy2026" },
+  { etiqueta: "Horno", detalle: "Restaurante", icono: "restaurant", email: "horno@gmail.com", clave: "Speedy2026" },
+];
 
 /** Valida el formulario de login. Devuelve los errores por campo (vacío si está bien). */
 export function validarLogin(usuario: string, clave: string): Errores {
@@ -71,7 +79,9 @@ export default function LoginVista() {
     }
     await guardarUsuarioRecordado(recordar ? usuario.trim() : null);
     login(res.user, res.repartidor, res.token);
-    router.replace((res.user.rol === "repartidor" ? "/(driver-tabs)/" : "/(client-tabs)/inicio") as any);
+    const destino =
+      res.user.rol === "repartidor" ? "/(driver-tabs)/" : res.user.rol === "restaurante" ? "/(restaurante-tabs)/" : "/(client-tabs)/inicio";
+    router.replace(destino as any);
   };
 
   return (
@@ -87,7 +97,7 @@ export default function LoginVista() {
                 <Text style={estilos.titulo} accessibilityRole="header">
                   Iniciar sesión
                 </Text>
-                <Text style={estilos.subtitulo}>Entra para pedir o repartir</Text>
+                <Text style={estilos.subtitulo}>Entra para pedir, repartir o atender tu local</Text>
               </View>
             </View>
 
@@ -157,6 +167,18 @@ export default function LoginVista() {
                 <Aviso tipo="error" texto={errorServidor} />
               </View>
             ) : null}
+
+            <CuentasDemo
+              cuentas={CUENTAS_DEMO}
+              elegida={usuario.trim().toLowerCase()}
+              onElegir={(c) => {
+                vibrar("ok");
+                setUsuario(c.email);
+                setClave(c.clave);
+                setErrores({});
+                setErrorServidor(null);
+              }}
+            />
 
             <BotonDegradado texto="Entrar" icono="log-in-outline" onPress={entrar} cargando={cargando} />
 

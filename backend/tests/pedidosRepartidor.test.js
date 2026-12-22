@@ -64,7 +64,16 @@ describe("repartidor acepta un pedido", () => {
     assert.equal(r.status, 200);
     assert.equal(r.body.estado, "confirmado");
     const upd = pool.calls.find((c) => c.sql.startsWith("UPDATE pedidos"));
-    assert.deepEqual(upd.params, [3, 3, 1, 3]);
+    assert.deepEqual(upd.params, [3, 3, "confirmado", 1, 3]);
+    s.close();
+  });
+
+  test("pedido que la cocina ya prepara: se asigna y conserva su estado", async () => {
+    const pool = conPedido({ id: 1, estado: "preparando", conductor_id: null, repartidor_id: null });
+    const s = await start(pool);
+    const r = await s.call("/api/pedidos/1/aceptar", {}, token);
+    assert.equal(r.status, 200);
+    assert.equal(r.body.estado, "preparando");
     s.close();
   });
 

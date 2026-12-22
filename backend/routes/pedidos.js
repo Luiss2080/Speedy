@@ -1,5 +1,6 @@
 const express = require("express");
 const { requireAuth } = require("../auth");
+const { ACEPTABLES } = require("./pedidosRepartidor");
 
 const ESTADOS = ["pendiente", "confirmado", "preparando", "listo_recojo", "en_camino", "entregado", "cancelado"];
 
@@ -108,7 +109,8 @@ function createPedidosRouter(pool) {
       let where;
       const params = [];
       if (disponibles && yo) {
-        where = "p.estado IN ('pendiente', 'confirmado') AND p.repartidor_id IS NULL AND p.tipo_servicio = 'delivery'";
+        where = "p.estado IN (?) AND p.repartidor_id IS NULL AND p.tipo_servicio = 'delivery'";
+        params.push(ACEPTABLES);
       } else if (yo) {
         where = "p.repartidor_id = ?";
         params.push(yo);
@@ -144,7 +146,7 @@ function createPedidosRouter(pool) {
       const p = rows[0];
       if (p.usuario_id !== req.userId) {
         const yo = await repartidorDe(req.userId);
-        const libre = !p.repartidor_id && ["pendiente", "confirmado"].includes(p.estado);
+        const libre = !p.repartidor_id && ACEPTABLES.includes(p.estado);
         if (!yo || (p.repartidor_id !== yo && !libre)) return res.status(403).json({ success: false, message: "Este pedido no es tuyo." });
       }
       const [items] = await pool.query("SELECT * FROM detalle_pedido WHERE pedido_id = ?", [p.id]);

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { API_URL } from "../servicios/BaseDeDatos";
+import { authHeaders } from "../stores/useAuthStore";
 
 /** Carga un pedido por id para las pantallas del repartidor. */
 export function usePedidoRepartidor(id?: string | number | null) {
@@ -13,7 +14,7 @@ export function usePedidoRepartidor(id?: string | number | null) {
       return;
     }
     try {
-      const res = await fetch(`${API_URL}/pedidos/${id}`);
+      const res = await fetch(`${API_URL}/pedidos/${id}`, { headers: authHeaders() });
       if (res.status === 404) {
         setEstado("noExiste");
         return;

@@ -1,170 +1,87 @@
 import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
-import { useContext, useEffect } from "react";
-import { Alert } from "react-native";
+import { useContext, useEffect, useState } from "react";
+
 import { ContextoCarrito } from "../context/ContextoCarrito";
 import { crearPedido } from "../servicios/BaseDeDatos";
+import { useAuthStore } from "../stores/useAuthStore";
+
+/** Qué falta para poder confirmar el pedido (null si está todo). */
+export function faltaParaPedir(o: { cantidad: number; tipoServicio: string; direccion: unknown; metodoPago: string; tarjeta: unknown }): string | null {
+  if (o.cantidad === 0) return "Tu carrito está vacío.";
+  if (o.tipoServicio === "delivery" && !o.direccion) return "Elige a qué dirección te llevamos el pedido.";
+  if (o.metodoPago === "Tarjeta" && !o.tarjeta) return "Elige una tarjeta o cambia a efectivo.";
+  return null;
+}
 
 export const useCarritoControlador = () => {
   const router = useRouter();
-  const {
-    items,
-    total,
-    removerItem,
-    limpiarCarrito,
-    actualizarCantidad,
-    metodoPago,
-    setMetodoPago,
-    notas,
-    setNotas,
-    direccionEntrega,
-    setDireccionEntrega,
-    tipoServicio,
-    setTipoServicio,
-    costoEnvio,
-    cotizarEnvio,
-    cupon,
-    aplicarCupon,
-    removerCupon,
-    descuento,
-    subTotal,
-  } = useContext(ContextoCarrito)!;
+  const { user } = useAuthStore();
+  const ctx = useContext(ContextoCarrito)!;
+  const { items, total, costoEnvio, direccionEntrega, tipoServicio, cotizarEnvio, limpiarCarrito, actualizarCantidad, removerItem, metodoPago, notas } = ctx;
+  const [tarjeta, setTarjeta] = useState<any>(null);
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
+  const restauranteId = items[0]?.restaurante_id;
   useEffect(() => {
-    if (items.length > 0 && direccionEntrega) {
-      const restauranteId = (items[0] as any).restaurante_id || 1; // Fallback
-      cotizarEnvio(restauranteId, direccionEntrega.id, tipoServicio);
+    if (restauranteId && direccionEntrega?.id) cotizarEnvio(restauranteId, direccionEntrega.id, tipoServicio);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [restauranteId, direccionEntrega?.id, tipoServicio]);
+
+  const envio = tipoServicio === "retiro" ? 0 : costoEnvio;
+  const totalPagar = total + envio;
+  const falta = faltaParaPedir({ cantidad: items.length, tipoServicio, direccion: direccionEntrega, metodoPago, tarjeta });
+
+  const toque = () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+
+  const confirmar = async (): Promise<number | null> => {
+    if (falta || !user) return null;
+    setEnviando(true);
+    setError(null);
+    const res = await crearPedido({
+      usuario_id: user.id,
+      restaurante_id: restauranteId,
+      total: totalPagar,
+      items: items.map((i) => ({ producto_id: Number(i.producto_id), cantidad: i.cantidad, precio: i.precio })),
+      metodo_pago: metodoPago === "Tarjeta" && tarjeta ? `Tarjeta ${tarjeta.marca} ${tarjeta.ultimos_digitos}` : metodoPago,
+      notas,
+      direccion_entrega_id: tipoServicio === "delivery" ? direccionEntrega?.id : null,
+      direccion_origen: items[0]?.restaurante,
+      tipo_servicio: tipoServicio,
+    });
+    setEnviando(false);
+    if (!res?.success) {
+      setError(res?.message || "No se pudo hacer el pedido. Inténtalo de nuevo.");
+      return null;
     }
-  }, [direccionEntrega, tipoServicio, items]);
-
-  useEffect(() => {
-    if (items.length === 0) {
-      router.back();
-    }
-  }, [items]);
-
-  const subtotal = total;
-  const totalPagar = subtotal + costoEnvio;
-
-  const procederAlPago = () => {
-    if (items.length === 0) return;
-
-    // Validation
-    if (
-      !direccionEntrega &&
-      (items[0] as any)?.tipo_servicio === "delivery" &&
-      tipoServicio === "delivery"
-    ) {
-      // Maybe alert strict requirement, or default to main address if available.
-      // For now, let's allow it to be empty and backend defaults to ID 1, STRICTLY FOR DEMO.
-      // But better to warn.
-      // Alert.alert("Falta Dirección", "Por favor selecciona una dirección de entrega.");
-      // return;
-    }
-
-    Alert.alert(
-      "Confirmar Pedido",
-      `Total: $${totalPagar.toFixed(2)}\n¿Deseas procesar tu pedido ahora?`,
-      [
-        { text: "Cancelar", style: "cancel" },
-        {
-          text: "Confirmar",
-          onPress: async () => {
-            // Prepare payload
-            const payload = {
-              usuario_id: 1, // Hardcoded for now
-              total: totalPagar,
-              restaurante: items[0]?.restaurante || "Varios",
-              items: items.map((i: any) => ({
-                producto_id: (i as any).producto_id || 1,
-                cantidad: i.cantidad,
-                precio: i.precio,
-              })),
-              metodo_pago: metodoPago,
-              notas: notas,
-              // If pickup, ensure address is NOT user address, maybe keep null or default to restaurant location
-              direccion_entrega_id:
-                tipoServicio === "delivery" ? direccionEntrega?.id || 1 : null,
-              direccion_origen: items[0]?.restaurante || "Restaurante",
-              tipo_servicio: tipoServicio,
-            };
-
-            const res = await crearPedido(payload);
-
-            if (res.success) {
-              Haptics.notificationAsync(
-                Haptics.NotificationFeedbackType.Success,
-              );
-              limpiarCarrito();
-              router.push("/seguimiento/nuevo" as any);
-            } else {
-              Alert.alert("Error", "No se pudo procesar el pedido.");
-            }
-          },
-        },
-      ],
-    );
-  };
-
-  const vaciarCarrito = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    Alert.alert(
-      "Vaciar Carrito",
-      "¿Estás seguro que deseas eliminar todos los productos?",
-      [
-        { text: "Cancelar", style: "cancel" },
-        {
-          text: "Sí, vaciar",
-          style: "destructive",
-          onPress: () => limpiarCarrito(),
-        },
-      ],
-    );
-  };
-
-  const eliminarItem = (id: string) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    removerItem(id);
-  };
-
-  const seguirComprando = () => {
-    router.back();
-  };
-
-  const incrementar = (id: string, cantidadActual: number) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    actualizarCantidad(id, cantidadActual + 1);
-  };
-
-  const decrementar = (id: string, cantidadActual: number) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    actualizarCantidad(id, cantidadActual - 1);
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    limpiarCarrito();
+    return res.id ?? null;
   };
 
   return {
-    items,
-    subtotal,
-    costoEnvio,
-    totalPagar,
-    eliminarItem,
-    incrementar,
-    decrementar,
-    vaciarCarrito,
-    procederAlPago,
-    seguirComprando,
+    ...ctx,
     router,
-    metodoPago,
-    setMetodoPago,
-    notas,
-    setNotas,
-    direccionEntrega,
-    setDireccionEntrega,
-    tipoServicio,
-    setTipoServicio,
-    cupon,
-    aplicarCupon,
-    removerCupon,
-    descuento,
-    subTotal,
+    envio,
+    totalPagar,
+    falta,
+    tarjeta,
+    setTarjeta,
+    enviando,
+    error,
+    confirmar,
+    incrementar: (id: string, c: number) => {
+      toque();
+      actualizarCantidad(id, c + 1);
+    },
+    decrementar: (id: string, c: number) => {
+      toque();
+      actualizarCantidad(id, c - 1);
+    },
+    eliminarItem: (id: string) => {
+      toque();
+      removerItem(id);
+    },
   };
 };

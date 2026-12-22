@@ -1,295 +1,134 @@
-import { FontAwesome5 } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import React from "react";
-import {
-  FlatList,
-  Image,
-  KeyboardAvoidingView,
-  Platform,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useExplorarControlador } from "../../controladores/useExplorarControlador";
+import { useState } from "react";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+
+import { Aparece, Aviso, Cargando, Chips, EstadoVacio, Hoja, MarcadorImagen, Pantalla } from "../../componentes";
+import { CATEGORIAS_EXPLORAR, useExplorarControlador } from "../../controladores/useExplorarControlador";
+import { comida, imagenes } from "../../tema/imagenes";
+import { colores, formatoMonto, radios, sombra } from "../../tema/tokens";
+
+const IMAGEN_CATEGORIA: Record<string, string> = {
+  Hamburguesas: "comida/cat-hamburguesas",
+  Pizza: "comida/cat-pizza",
+  Pollo: "comida/cat-pollo",
+  Bebidas: "comida/cat-bebidas",
+  Postres: "comida/cat-postres",
+  Saludable: "comida/cat-saludable",
+  Tradicional: "comida/cat-tradicional",
+};
+
+const OPCIONES = CATEGORIAS_EXPLORAR.map((c) => ({ id: c, texto: c, imagen: IMAGEN_CATEGORIA[c] ? comida[IMAGEN_CATEGORIA[c]] : undefined }));
 
 export default function ExplorarCompletoVista() {
   const router = useRouter();
-  const {
-    busqueda,
-    setBusqueda,
-    recursosFiltrados,
-    categoriaActiva,
-    setCategoriaActiva,
-    categorias,
-  } = useExplorarControlador();
-
-  const getValidImageSource = (image: string | null | undefined) => {
-    if (!image) return { uri: "https://via.placeholder.com/150" };
-    if (image.startsWith("http")) return { uri: image };
-    // Consistent picsum fallback
-    let hash = 0;
-    for (let i = 0; i < image.length; i++) {
-      hash = (hash << 5) - hash + image.charCodeAt(i);
-      hash |= 0;
-    }
-    const seed = Math.abs(hash);
-    return { uri: `https://picsum.photos/seed/${seed}/200` };
-  };
-
-  const renderItem = ({ item }: { item: any }) => (
-    <TouchableOpacity
-      style={styles.card}
-      activeOpacity={0.9}
-      onPress={() => router.push(`/producto/${item.id}`)}
-    >
-      <View style={styles.imageContainer}>
-        <Image
-          source={getValidImageSource(item.imagen)}
-          style={styles.cardImage}
-          resizeMode="cover"
-        />
-        <View style={styles.categoryBadge}>
-          <Text style={styles.categoryText}>{item.categoria}</Text>
-        </View>
-      </View>
-
-      <View style={styles.cardContent}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.cardTitle} numberOfLines={1}>
-            {item.titulo}
-          </Text>
-          <Text style={styles.cardDesc} numberOfLines={2}>
-            {item.descripcion}
-          </Text>
-        </View>
-        <TouchableOpacity style={styles.addButton}>
-          <FontAwesome5 name="plus" size={14} color="#fff" />
-        </TouchableOpacity>
-      </View>
-    </TouchableOpacity>
-  );
+  const { busqueda, setBusqueda, categoriaActiva, setCategoriaActiva, filtrados, total, estado, reintentar, recargar } = useExplorarControlador();
+  const [recargando, setRecargando] = useState(false);
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-        style={{ flex: 1 }}
-      >
-        <View style={styles.header}>
-          <Text style={styles.screenTitle}>Explorar</Text>
-          <View style={styles.searchBar}>
-            <FontAwesome5 name="search" size={16} color="#94A3B8" />
-            <TextInput
-              style={styles.input}
-              placeholder="¿Qué se te antoja hoy?"
-              placeholderTextColor="#94A3B8"
-              value={busqueda}
-              onChangeText={setBusqueda}
-            />
-            {busqueda.length > 0 && (
-              <TouchableOpacity onPress={() => setBusqueda("")}>
-                <FontAwesome5 name="times-circle" size={16} color="#94A3B8" />
-              </TouchableOpacity>
-            )}
-          </View>
-
-          <FlatList
-            data={categorias}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            keyExtractor={(item) => item.name}
-            style={styles.tagsContainer}
-            contentContainerStyle={{ paddingHorizontal: 5 }}
-            renderItem={({ item }) => (
-              <TouchableOpacity
-                onPress={() => setCategoriaActiva(item.name)}
-                style={[
-                  styles.tag,
-                  categoriaActiva === item.name && styles.tagActive,
-                ]}
-              >
-                <FontAwesome5
-                  name={item.icon}
-                  size={14}
-                  color={categoriaActiva === item.name ? "#fff" : "#64748B"}
-                  style={{ marginRight: 8 }}
-                />
-                <Text
-                  style={[
-                    styles.tagText,
-                    categoriaActiva === item.name && styles.tagTextActive,
-                  ]}
-                >
-                  {item.name}
-                </Text>
-              </TouchableOpacity>
-            )}
+    <Pantalla
+      etiqueta="Descubre"
+      titulo="Explorar"
+      subtitulo={total ? `${total} platos para elegir` : "Platos de todos los locales"}
+      imagen={imagenes.cabeceraInicio}
+      alto={130}
+      solape={40}
+      recargando={recargando}
+      onRecargar={async () => {
+        setRecargando(true);
+        await recargar();
+        setRecargando(false);
+      }}
+    >
+      <Aparece>
+        <View style={estilos.buscador}>
+          <Ionicons name="search" size={20} color={colores.gris} />
+          <TextInput
+            style={estilos.buscadorTexto}
+            placeholder="Busca un plato"
+            placeholderTextColor={colores.grisClaro}
+            value={busqueda}
+            onChangeText={setBusqueda}
+            returnKeyType="search"
+            accessibilityLabel="Buscar platos"
           />
+          {busqueda ? (
+            <Pressable onPress={() => setBusqueda("")} hitSlop={10} accessibilityRole="button" accessibilityLabel="Borrar búsqueda">
+              <Ionicons name="close-circle" size={20} color={colores.grisClaro} />
+            </Pressable>
+          ) : null}
         </View>
+      </Aparece>
 
-        <FlatList
-          data={recursosFiltrados}
-          keyExtractor={(item) => item.id}
-          renderItem={renderItem}
-          contentContainerStyle={styles.list}
-          showsVerticalScrollIndicator={false}
-          ListEmptyComponent={
-            <View style={styles.emptyContainer}>
-              <FontAwesome5 name="search" size={48} color="#CBD5E1" />
-              <Text style={styles.emptyText}>No encontramos resultados.</Text>
-              <Text style={styles.emptySubtext}>
-                Intenta con otra categoría.
-              </Text>
-            </View>
-          }
-        />
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+      <Aparece indice={1} style={{ marginTop: 14 }}>
+        <Chips opciones={OPCIONES} valor={categoriaActiva as (typeof CATEGORIAS_EXPLORAR)[number]} onCambio={setCategoriaActiva} desplazable />
+      </Aparece>
+
+      <View style={{ marginTop: 16 }}>
+        {estado === "cargando" ? (
+          <Cargando texto="Cargando platos…" />
+        ) : estado === "error" ? (
+          <Aviso tipo="error" texto="No pudimos cargar los platos." accion="Reintentar" onAccion={reintentar} />
+        ) : filtrados.length === 0 ? (
+          <EstadoVacio
+            icono="search-outline"
+            titulo="Sin resultados"
+            mensaje={busqueda ? `No encontramos «${busqueda}». Prueba con otra palabra.` : "Todavía no hay platos en esta categoría."}
+            accion="Ver todo"
+            onAccion={() => {
+              setBusqueda("");
+              setCategoriaActiva("Todos");
+            }}
+          />
+        ) : (
+          <View style={estilos.grilla}>
+            {filtrados.map((p, i) => (
+              <Aparece key={p.id} indice={i} style={estilos.celda}>
+                <Hoja relleno={0} onPress={() => router.push(`/producto/${p.id}` as any)} etiqueta={`${p.nombre}, ${formatoMonto(p.precio)}`}>
+                  <MarcadorImagen valor={p.imagen} tipo="producto" nombre={`${p.nombre} ${p.descripcion}`} style={estilos.foto} />
+                  <View style={estilos.chip}>
+                    <Text style={estilos.chipTexto}>{p.categoria}</Text>
+                  </View>
+                  <View style={{ padding: 12 }}>
+                    <Text style={estilos.nombre} numberOfLines={2}>
+                      {p.nombre}
+                    </Text>
+                    <View style={estilos.filaPrecio}>
+                      <Text style={estilos.precio}>{formatoMonto(p.precio)}</Text>
+                      <View style={estilos.mas}>
+                        <Ionicons name="add" size={18} color={colores.blanco} />
+                      </View>
+                    </View>
+                  </View>
+                </Hoja>
+              </Aparece>
+            ))}
+          </View>
+        )}
+      </View>
+    </Pantalla>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F8FAFC" },
-  header: {
-    paddingHorizontal: 20,
-    paddingTop: 10, // Reduced padding as SafeAreaView handles the status bar
-    paddingBottom: 10,
-    backgroundColor: "#fff",
-    borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.03,
-    shadowRadius: 10,
-    elevation: 3,
-    zIndex: 10,
-  },
-  screenTitle: {
-    fontSize: 28,
-    fontWeight: "800",
-    color: "#1E293B",
-    marginBottom: 15,
-  },
-  searchBar: {
+const estilos = StyleSheet.create({
+  buscador: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F1F5F9",
-    paddingHorizontal: 15,
-    height: 48,
-    borderRadius: 12,
-    marginBottom: 15,
+    gap: 10,
+    height: 54,
+    paddingHorizontal: 18,
+    borderRadius: radios.pildora,
+    backgroundColor: colores.blanco,
+    ...sombra,
   },
-  input: { flex: 1, marginLeft: 10, fontSize: 16, color: "#1E293B" },
-  tagsContainer: { maxHeight: 40 },
-  tag: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: "#F1F5F9",
-    marginRight: 10,
-    borderWidth: 1,
-    borderColor: "transparent",
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  tagActive: {
-    backgroundColor: "#EA052C",
-    borderColor: "#EA052C",
-  },
-  tagText: { color: "#64748B", fontWeight: "600", fontSize: 13 },
-  tagTextActive: { color: "#fff" },
-
-  list: { padding: 20, paddingBottom: 100 },
-
-  card: {
-    backgroundColor: "#fff",
-    borderRadius: 16,
-    marginBottom: 20,
-    shadowColor: "#64748B",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    elevation: 4,
-    overflow: "hidden",
-    borderWidth: 1,
-    borderColor: "#E2E8F0", // Subtle border
-  },
-  imageContainer: {
-    height: 160,
-    width: "100%",
-    backgroundColor: "#E2E8F0",
-    position: "relative",
-  },
-  cardImage: { width: "100%", height: "100%" },
-  categoryBadge: {
-    position: "absolute",
-    top: 12,
-    left: 12,
-    backgroundColor: "rgba(255,255,255,0.95)",
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 8,
-    shadowColor: "#000",
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-  },
-  categoryText: {
-    fontSize: 10,
-    fontWeight: "800",
-    color: "#EA052C",
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
-  },
-
-  cardContent: {
-    padding: 16,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  cardTitle: {
-    fontSize: 17,
-    fontWeight: "700",
-    color: "#1E293B",
-    marginBottom: 4,
-  },
-  cardDesc: {
-    fontSize: 13,
-    color: "#64748B",
-    lineHeight: 18,
-    marginRight: 10,
-  },
-  addButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "#EA052C",
-    justifyContent: "center",
-    alignItems: "center",
-    shadowColor: "#EA052C",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 5,
-  },
-
-  emptyContainer: {
-    alignItems: "center",
-    justifyContent: "center",
-    paddingTop: 60,
-  },
-  emptyText: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: "#475569",
-    marginTop: 20,
-  },
-  emptySubtext: {
-    fontSize: 14,
-    color: "#94A3B8",
-    marginTop: 5,
-  },
+  buscadorTexto: { flex: 1, fontSize: 15.5, color: colores.tinta, paddingVertical: 0 },
+  grilla: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 14 },
+  celda: { width: "48%" },
+  foto: { width: "100%", height: 118, borderTopLeftRadius: 24, borderTopRightRadius: 24 },
+  chip: { position: "absolute", top: 10, left: 10, backgroundColor: colores.blanco, borderRadius: radios.pildora, paddingHorizontal: 9, paddingVertical: 3 },
+  chipTexto: { fontSize: 11.5, fontWeight: "800", color: colores.carmesiOscuro },
+  nombre: { fontSize: 14.5, fontWeight: "700", color: colores.tinta, minHeight: 38 },
+  filaPrecio: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 6 },
+  precio: { fontSize: 15.5, fontWeight: "800", color: colores.carmesiOscuro },
+  mas: { width: 30, height: 30, borderRadius: 15, backgroundColor: colores.carmesi, alignItems: "center", justifyContent: "center" },
 });

@@ -71,6 +71,7 @@ function createAuthRouter(pool) {
           email: user.email,
           rol: user.rol,
           avatar: user.avatar,
+          telefono: user.telefono,
         },
         repartidor: repartidorInfo,
       });

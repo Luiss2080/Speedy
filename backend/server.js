@@ -141,14 +141,13 @@ app.get("/api/productos/:id", async (req, res) => {
 });
 
 // 4. Direcciones
-app.get("/api/direcciones", async (req, res) => {
+// Direcciones del usuario del token (antes cualquiera podía leer las de otro y,
+// sin usuario_id, se usaban las del usuario 1).
+app.get("/api/direcciones", requireAuth, async (req, res) => {
   try {
-    const { usuario_id } = req.query;
-    // Default to user 1 for demo
-    const userId = usuario_id || 1;
     const [rows] = await pool.query(
-      "SELECT * FROM direcciones WHERE usuario_id = ?",
-      [userId],
+      "SELECT *, calle_numero AS direccion FROM direcciones WHERE usuario_id = ?",
+      [req.userId],
     );
     res.json(rows);
   } catch (err) {
@@ -159,13 +158,16 @@ app.get("/api/direcciones", async (req, res) => {
 // --- USUARIOS / LOGIN: ver routes/auth.js ---
 app.use("/api", createAuthRouter(pool));
 
-app.post("/api/direcciones", async (req, res) => {
+app.post("/api/direcciones", requireAuth, async (req, res) => {
   try {
-    const { titulo, direccion, referencia, usuario_id } = req.body;
-    const userId = usuario_id || 1;
+    const { titulo, direccion, referencia } = req.body;
+    if (!titulo || !direccion || String(direccion).trim().length < 6) {
+      return res.status(400).json({ error: "Faltan el nombre o la dirección." });
+    }
+    // La columna es calle_numero: antes se insertaba en «direccion», que no existe.
     const [result] = await pool.query(
-      "INSERT INTO direcciones (usuario_id, titulo, direccion, referencia) VALUES (?, ?, ?, ?)",
-      [userId, titulo, direccion, referencia],
+      "INSERT INTO direcciones (usuario_id, titulo, calle_numero, referencia) VALUES (?, ?, ?, ?)",
+      [req.userId, titulo, direccion, referencia || null],
     );
     res.json({ id: result.insertId, message: "Dirección guardada" });
   } catch (err) {

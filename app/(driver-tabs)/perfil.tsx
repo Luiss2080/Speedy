@@ -88,6 +88,16 @@ export default function DriverPerfil() {
         </View>
       </View>
 
+      <TouchableOpacity
+        style={[styles.section, styles.row]}
+        onPress={() => router.push("/perfil/clave" as any)}
+        accessibilityRole="button"
+        accessibilityLabel="Cambiar contraseña"
+      >
+        <Text style={styles.rowText}>Cambiar contraseña</Text>
+        <Text style={styles.rowText}>›</Text>
+      </TouchableOpacity>
+
       <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
         <Text style={styles.logoutText}>Cerrar Sesión</Text>
       </TouchableOpacity>

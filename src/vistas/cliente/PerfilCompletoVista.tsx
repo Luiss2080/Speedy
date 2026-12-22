@@ -222,13 +222,18 @@ export default function PerfilCompletoVista() {
                 <FontAwesome5 name="chevron-right" size={12} color="#CBD5E1" />
               </TouchableOpacity>
 
-              <TouchableOpacity style={styles.menuItem}>
+              <TouchableOpacity
+                style={styles.menuItem}
+                onPress={() => router.push("/perfil/clave" as any)}
+                accessibilityRole="button"
+                accessibilityLabel="Cambiar contraseña"
+              >
                 <View
                   style={[styles.menuIconBox, { backgroundColor: "#F0FDF4" }]}
                 >
                   <FontAwesome5 name="shield-alt" size={16} color="#22C55E" />
                 </View>
-                <Text style={styles.menuText}>Seguridad y Privacidad</Text>
+                <Text style={styles.menuText}>Cambiar contraseña</Text>
                 <FontAwesome5 name="chevron-right" size={12} color="#CBD5E1" />
               </TouchableOpacity>
             </View>

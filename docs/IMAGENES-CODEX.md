@@ -226,6 +226,53 @@ Render 3D semirrealista estilo ícono de app de comida: {PLATO}, centrado, ocupa
 | `combo-pollo.png` | Combo de pollo | `Combo con un cuarto de pollo a la brasa, papas fritas, ensalada y un vaso de limonada, en una bandeja de cartón kraft lisa.` |
 | `producto-generico.png` | Respaldo (reemplaza a `picsum` en `ExplorarCompletoVista.tsx:39` y `HistorialPedidosVista.tsx:111`) | `Plato hondo blanco con cubiertos cruzados encima y una servilleta crema, sobre madera clara, composición minimalista y cálida, sin comida reconocible.` |
 
+### 4.4 Catálogo completo: un plato por producto — `assets/images/comida/productos/*.png`
+
+Cada producto de la base tiene su propia foto (antes varios compartían `combo-pollo`, `refresco` o la categoría; el «Bife Angosto» mostraba un refresco). Las enlaza la migración `016_catalogo_y_cuentas.sql`.
+
+- **Generar:** 1024×1024. **Final:** 600×600, PNG con fondo crema `#FFF4EC`.
+- **Prompt:** el texto de la tabla + el «Estilo común» de la sección 4 + las restricciones de la sección 1.
+
+| Archivo | Producto (id) | Prompt |
+|---|---|---|
+| `mega-banquete.png` | Mega Banquete (3) | `Banquete familiar de pollo frito crocante: ocho piezas doradas, papas fritas, ensalada de col y tres salsas en cuencos lisos, todo en una bandeja grande de cartón kraft liso.` |
+| `wrap-crocante.png` | Wrap Crocante Clásico (4) | `Wrap de tortilla de harina cortado en diagonal mostrando tiras de pollo crocante, lechuga, tomate y salsa cremosa, sobre papel encerado liso.` |
+| `fajitas.png` | Fajitas Clásicas (5) | `Sartén de hierro humeante con tiras de carne, pimientos rojos, verdes y amarillos y cebolla, con tortillas de harina dobladas y cuencos de guacamole y pico de gallo al lado.` |
+| `volcan-chocolate.png` | Volcán de Chocolate (6) | `Volcán de chocolate recién cortado con el centro líquido derramándose, una bola de helado de vainilla y frutillas, en plato blanco liso.` |
+| `frappe-caramelo.png` | Frappé de Caramelo (7) | `Vaso alto transparente liso con frappé de café helado, crema batida y un hilo de caramelo cayendo por el borde, pajilla de papel crema.` |
+| `cappuccino.png` | Cappuccino (8) | `Taza de cerámica blanca lisa con cappuccino y arte latte en forma de hoja, sobre platito, con granos de café alrededor.` |
+| `croissant-jamon-queso.png` | Croissant de Jamón y Queso (9) | `Croissant de mantequilla dorado abierto y relleno de jamón y queso fundido, sobre una tabla de madera.` |
+| `acevichado-roll.png` | Acevichado Roll (12) | `Ocho piezas de sushi roll acevichado con salsa naranja cremosa encima, láminas de pescado y cebollín, en plato rectangular negro liso, palitos de madera lisos.` |
+| `sashimi-variado.png` | Sashimi Variado (13) | `Sashimi variado de salmón, atún y pescado blanco en láminas sobre hielo picado, con hojas de shiso, rábano rallado y wasabi, en bandeja de cerámica lisa.` |
+| `bife-angosto.png` | Bife Angosto 300g (14) | `Bife angosto a la parrilla cortado en tajadas jugosas término medio, con marcas de parrilla, papas rústicas y chimichurri, sobre tabla de madera.` |
+| `fettuccine-huancaina.png` | Fettuccine a la Huancaína (15) | `Plato hondo de fettuccine bañado en salsa huancaína amarilla cremosa, con aceitunas negras, huevo duro en cuartos y perejil.` |
+| `churros-rellenos.png` | Churros Rellenos (16) | `Tres churros dorados rellenos de dulce de leche espolvoreados con azúcar y canela, en un cucurucho de papel crema liso, con un cuenco de chocolate para mojar.` |
+| `chocolate-caliente.png` | Chocolate Caliente (17) | `Taza grande de chocolate caliente espeso con espuma y cacao en polvo, junto a una rama de canela y dos onzas de chocolate.` |
+| `gaseosa-2l.png` | Gaseosa 2 litros (18) | `Botella de plástico transparente de dos litros sin etiqueta ni logo con gaseosa oscura y burbujas, junto a dos vasos con hielo.` |
+| `pizza-margarita.png` | Pizza Margarita Mediana (19) | `Pizza margarita entera vista desde arriba con salsa de tomate, círculos de mozzarella fresca derretida y hojas de albahaca, bordes inflados con manchas del horno de leña, sobre tabla de madera.` |
+| `cuarto-pollo-brasa.png` | Cuarto de Pollo a la Brasa (21) | `Cuarto de pollo a la brasa con piel dorada y crujiente, papas fritas y ensalada fresca de lechuga y tomate, en plato blanco liso, con cremas en potecitos.` |
+| `limonada-frozen.png` | Limonada Frozen (22) | `Vaso alto liso con limonada frozen verde clara escarchada, rodaja de limón en el borde, hojas de menta y pajilla de papel.` |
+| `pollo-entero.png` | Pollo Entero Familiar (23) | `Pollo entero a la brasa dorado en una bandeja grande, con una montaña de papas fritas, ensalada y cuatro cremas en cuencos lisos, para compartir.` |
+| `chairo.png` | Chairo Paceño (24) | `Plato hondo de barro con chairo, sopa espesa andina con chuño, trigo, carne, papas, zanahoria y hierbabuena encima.` |
+| `sopa-mani.png` | Sopa de Maní (25) | `Plato hondo con sopa de maní cremosa de color beige, trozos de carne, fideos cortos y papas fritas en bastón encima, perejil picado.` |
+| `bowl-quinua.png` | Bowl de Quinua y Pollo (26) | `Bowl de cerámica liso con quinua, pollo a la plancha en tajadas, palta, tomate cherry, maíz y verduras asadas, ordenado por secciones.` |
+| `ensalada-cesar.png` | Ensalada César (27) | `Ensalada césar con lechuga romana, crutones dorados, láminas de parmesano y aderezo cremoso, con tiras de pollo a la plancha, en bowl blanco liso.` |
+
+### 4.5 Portadas por tipo de restaurante — `assets/images/comida/portadas/*.png`
+
+- **Generar:** 1536×1024. **Final:** 800×450, PNG. Mismo estilo que la sección 4.2 (tercio izquierdo más oscuro o desenfocado para el nombre).
+
+| Archivo | Restaurante | Prompt |
+|---|---|---|
+| `portada-brasas.png` | Brasas del Valle | `Asador de pollos a la leña con varios pollos dorados girando sobre brasas encendidas, chispas naranjas, pared de ladrillo; tercio izquierdo oscuro y desenfocado.` |
+| `portada-sopas.png` | Sopas de la Casa | `Mesa rústica de comedor andino con ollas de barro humeantes, platos hondos de sopa, pan y hierbas frescas, luz cálida de ventana; tercio izquierdo desenfocado.` |
+| `portada-texmex.png` | Cactus Tex Mex | `Mesa colorida de comida tex mex con tacos, nachos con queso, guacamole y una sartén de fajitas humeante, un cactus en maceta al fondo desenfocado; tercio izquierdo despejado.` |
+| `portada-saludable.png` | Verde Fresco | `Mesa de madera clara con bowls de ensaladas, quinua, palta y frutas frescas, hojas verdes y luz natural de mañana; tercio izquierdo despejado y claro.` |
+| `portada-cafe.png` | Café Grano de Oro | `Barra de cafetería acogedora con una máquina de espresso cromada sin marca, tazas de cappuccino y croissants en una vitrina, luz cálida; tercio izquierdo desenfocado.` |
+| `portada-sushi.png` | Sakura Roll | `Barra de sushi moderna con tablas de rolls y nigiris, palitos de madera, ramas de cerezo en flor desenfocadas al fondo; tercio izquierdo oscuro.` |
+| `portada-pasta.png` | Fuego y Pasta | `Cocina abierta con una parrilla con bifes chisporroteando y un plato de pasta fresca humeante en primer plano a la derecha, llamas suaves; tercio izquierdo oscuro.` |
+| `portada-churros.png` | Churros La Abuela | `Mostrador de churrería tradicional con churros recién fritos en papel, tazas de chocolate caliente espeso y azúcar con canela, luz cálida; tercio izquierdo desenfocado.` |
+
 ---
 
 ## 5. Ilustraciones del flujo de pedido

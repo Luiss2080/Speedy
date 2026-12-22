@@ -1,310 +1,213 @@
-import { FontAwesome5 } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import { useRouter } from "expo-router";
-import React, { useState } from "react";
-import {
-  Alert,
-  Linking,
-  Platform,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import MapView, { Marker, Polyline } from "react-native-maps";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useState } from "react";
+import { Image, Linking, Platform, StyleSheet, Text, View } from "react-native";
 
-const STATES = ["Recogiendo", "En Camino", "Entregado"];
+import { Aparece, Aviso, BotonDegradado, Cargando, DialogoApp, EstadoVacio, Hoja, OpcionHoja, Pantalla, TituloSeccion } from "../../componentes";
+import { usePedidoRepartidor } from "../../controladores/usePedidoRepartidor";
+import { API_URL, avanzarPedido } from "../../servicios/BaseDeDatos";
+import { authHeaders, useAuthStore } from "../../stores/useAuthStore";
+import { imagenes } from "../../tema/imagenes";
+import { colores, formatoMonto } from "../../tema/tokens";
 
-export default function EntregaActivaVista() {
-  const router = useRouter();
-  const [step, setStep] = useState(0);
+const EN_CURSO = ["confirmado", "preparando", "listo_recojo", "en_camino"];
 
-  // Mock Active Order
-  const order = {
-    id: "#12345",
-    restaurant: { name: "Parrilla Brava", lat: -17.393835, long: -66.156946 },
-    customer: {
-      name: "Juan Pérez",
-      lat: -17.396835,
-      long: -66.154946,
-      phone: "77712345",
-    },
-  };
-
-  const handleNextStep = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    if (step < 2) {
-      setStep(step + 1);
-    } else {
-      // Complete
-      Alert.alert("¡Excelente!", "Has completado el pedido.", [
-        {
-          text: "Volver al Inicio",
-          onPress: () => router.replace("/repartidor/home"),
-        },
-      ]);
-    }
-  };
-
-  const openMaps = () => {
-    const scheme = Platform.select({
-      ios: "maps:0,0?q=",
-      android: "geo:0,0?q=",
-    });
-    const latLng = `${order.customer.lat},${order.customer.long}`;
-    const label = "Cliente";
-    const url = Platform.select({
-      ios: `${scheme}${label}@${latLng}`,
-      android: `${scheme}${latLng}(${label})`,
-    });
-    if (url) Linking.openURL(url);
-  };
-
-  const callCustomer = () => {
-    Linking.openURL(`tel:${order.customer.phone}`);
-  };
-
-  return (
-    <SafeAreaView style={styles.container} edges={["bottom"]}>
-      {/* Map Header */}
-      <View style={styles.mapContainer}>
-        <MapView
-          style={styles.map}
-          initialRegion={{
-            latitude: -17.395, // Center roughly
-            longitude: -66.155,
-            latitudeDelta: 0.015,
-            longitudeDelta: 0.015,
-          }}
-        >
-          <Marker
-            coordinate={{
-              latitude: order.restaurant.lat,
-              longitude: order.restaurant.long,
-            }}
-            title="Restaurante"
-          >
-            <View style={styles.markerRest}>
-              <FontAwesome5 name="utensils" size={15} color="#fff" />
-            </View>
-          </Marker>
-          <Marker
-            coordinate={{
-              latitude: order.customer.lat,
-              longitude: order.customer.long,
-            }}
-            title="Cliente"
-          >
-            <View style={styles.markerClient}>
-              <FontAwesome5 name="user" size={15} color="#fff" />
-            </View>
-          </Marker>
-          <Polyline
-            coordinates={[
-              {
-                latitude: order.restaurant.lat,
-                longitude: order.restaurant.long,
-              },
-              { latitude: order.customer.lat, longitude: order.customer.long },
-            ]}
-            strokeColor="#3B82F6"
-            strokeWidth={4}
-            lineDashPattern={[1]}
-          />
-        </MapView>
-
-        <View style={styles.topOverlay}>
-          <View style={styles.statusBadge}>
-            <View style={styles.pulse} />
-            <Text style={styles.statusText}>{STATES[step]}</Text>
-          </View>
-        </View>
-      </View>
-
-      {/* Floating Action Card */}
-      <View style={styles.panel}>
-        <View style={styles.customerRow}>
-          <View>
-            <Text style={styles.customerLabel}>Cliente</Text>
-            <Text style={styles.customerName}>{order.customer.name}</Text>
-          </View>
-          <View style={styles.actions}>
-            <TouchableOpacity style={styles.iconBtn} onPress={callCustomer}>
-              <FontAwesome5 name="phone" size={20} color="#10B981" />
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.iconBtn} onPress={openMaps}>
-              <FontAwesome5 name="directions" size={20} color="#3B82F6" />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        <View style={styles.divider} />
-
-        <View style={styles.stepsContainer}>
-          {STATES.map((s, idx) => (
-            <View
-              key={idx}
-              style={[
-                styles.stepItem,
-                idx <= step ? styles.stepActive : styles.stepInactive,
-              ]}
-            >
-              <View style={styles.stepDot}>
-                {idx < step ? (
-                  <FontAwesome5 name="check" size={10} color="#fff" />
-                ) : (
-                  <Text style={styles.stepNum}>{idx + 1}</Text>
-                )}
-              </View>
-              <Text
-                style={[
-                  styles.stepLabel,
-                  idx === step && styles.stepLabelActive,
-                ]}
-              >
-                {s}
-              </Text>
-            </View>
-          ))}
-        </View>
-
-        <TouchableOpacity
-          style={[
-            styles.mainBtn,
-            step === 2 ? styles.btnFinish : styles.btnAction,
-          ]}
-          onPress={handleNextStep}
-          activeOpacity={0.8}
-        >
-          <Text style={styles.btnText}>
-            {step === 0
-              ? "Confirmar Recogida"
-              : step === 1
-                ? "Confirmar Entrega"
-                : "Finalizar"}
-          </Text>
-          <FontAwesome5
-            name={step === 2 ? "check-circle" : "arrow-right"}
-            size={18}
-            color="#fff"
-            style={{ marginLeft: 10 }}
-          />
-        </TouchableOpacity>
-      </View>
-    </SafeAreaView>
+/** Abre la app de mapas buscando una dirección. */
+function abrirMapa(direccion?: string | null) {
+  if (!direccion) return;
+  const q = encodeURIComponent(direccion);
+  Linking.openURL(Platform.OS === "ios" ? `maps:0,0?q=${q}` : `geo:0,0?q=${q}`).catch(() =>
+    Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${q}`),
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff" },
-  mapContainer: { flex: 1 },
-  map: { width: "100%", height: "110%" },
-  topOverlay: {
-    position: "absolute",
-    top: 50,
-    left: 20,
-    right: 20,
-    flexDirection: "row",
-    justifyContent: "center",
-  },
-  statusBadge: {
-    backgroundColor: "#1E293B",
-    paddingHorizontal: 15,
-    paddingVertical: 8,
-    borderRadius: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    shadowColor: "#000",
-    shadowOpacity: 0.3,
-    elevation: 5,
-  },
-  pulse: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: "#10B981",
-    marginRight: 8,
-  },
-  statusText: { color: "#fff", fontWeight: "bold" },
-  markerRest: {
-    backgroundColor: "#EF4444",
-    padding: 8,
-    borderRadius: 15,
-    borderWidth: 2,
-    borderColor: "#fff",
-  },
-  markerClient: {
-    backgroundColor: "#3B82F6",
-    padding: 8,
-    borderRadius: 15,
-    borderWidth: 2,
-    borderColor: "#fff",
-  },
+export default function EntregaActivaVista() {
+  const router = useRouter();
+  const params = useLocalSearchParams<{ id?: string }>();
+  const { repartidorInfo } = useAuthStore();
+  const [id, setId] = useState<string | null>(params.id ?? null);
+  const [buscando, setBuscando] = useState(!params.id);
 
-  panel: {
-    backgroundColor: "#fff",
-    borderTopLeftRadius: 30,
-    borderTopRightRadius: 30,
-    padding: 25,
-    marginTop: -30,
-    shadowColor: "#000",
-    shadowOffset: { height: -5, width: 0 },
-    shadowOpacity: 0.1,
-    elevation: 15,
-  },
-  customerRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 20,
-  },
-  customerLabel: {
-    color: "#64748B",
-    fontSize: 12,
-    textTransform: "uppercase",
-    fontWeight: "bold",
-  },
-  customerName: { fontSize: 20, fontWeight: "bold", color: "#1E293B" },
-  actions: { flexDirection: "row", gap: 15 },
-  iconBtn: {
-    width: 45,
-    height: 45,
-    borderRadius: 22.5,
-    backgroundColor: "#F1F5F9",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  divider: { height: 1, backgroundColor: "#E2E8F0", marginBottom: 20 },
-  stepsContainer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 25,
-  },
-  stepItem: { alignItems: "center", flex: 1 },
-  stepActive: { opacity: 1 },
-  stepInactive: { opacity: 0.4 },
-  stepDot: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: "#1E293B",
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 5,
-  },
-  stepNum: { color: "#fff", fontSize: 10, fontWeight: "bold" },
-  stepLabel: { fontSize: 10, color: "#64748B" },
-  stepLabelActive: { color: "#1E293B", fontWeight: "bold" },
+  // Sin id (entrada desde el inicio): se busca la entrega en curso del repartidor.
+  useEffect(() => {
+    if (params.id || !repartidorInfo?.id) {
+      setBuscando(false);
+      return;
+    }
+    fetch(`${API_URL}/pedidos?repartidor_id=${repartidorInfo.id}`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((l) => setId(String((Array.isArray(l) ? l : []).find((p: any) => EN_CURSO.includes(p.estado))?.id ?? "") || null))
+      .catch(() => setId(null))
+      .finally(() => setBuscando(false));
+  }, [params.id, repartidorInfo?.id]);
 
-  mainBtn: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    paddingVertical: 18,
-    borderRadius: 16,
-  },
-  btnAction: { backgroundColor: "#3B82F6" },
-  btnFinish: { backgroundColor: "#10B981" },
-  btnText: { color: "#fff", fontSize: 18, fontWeight: "bold" },
+  const { pedido: p, estado, reintentar, recargar } = usePedidoRepartidor(buscando ? null : id);
+  const [preguntar, setPreguntar] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [terminado, setTerminado] = useState(false);
+
+  const enCamino = p?.estado === "en_camino";
+  const siguiente = enCamino ? "entregado" : "en_camino";
+
+  const avanzar = async () => {
+    setPreguntar(false);
+    setEnviando(true);
+    setError(null);
+    const r = await avanzarPedido(p.id, siguiente, authHeaders());
+    setEnviando(false);
+    if (!r.success) {
+      setError(r.message || "No se pudo actualizar el pedido.");
+      return;
+    }
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    if (siguiente === "entregado") setTerminado(true);
+    else recargar();
+  };
+
+  const destino = enCamino ? p?.direccion_entrega_texto : p?.restaurante_direccion;
+  const efectivo = p && !/tarjeta/i.test(p.metodo_pago || "");
+
+  return (
+    <>
+      <Stack.Screen options={{ headerShown: false }} />
+      <Pantalla
+        etiqueta={p ? `Pedido #${p.codigo_seguimiento || p.id}` : "Entrega"}
+        titulo={!p ? (buscando || estado === "cargando" ? "Cargando…" : "Sin entrega") : enCamino ? "Rumbo al cliente" : "Ve a recoger"}
+        subtitulo={p ? (enCamino ? p.direccion_entrega_titulo || "Entrega" : p.restaurante_nombre) : undefined}
+        imagen={imagenes.cabeceraRepartidor}
+        onAtras={() => router.back()}
+        alto={150}
+        solape={36}
+        pie={
+          p && EN_CURSO.includes(p.estado) ? (
+            <BotonDegradado
+              texto={enCamino ? "Marcar como entregado" : "Ya recogí el pedido"}
+              icono={enCamino ? "checkmark-done-outline" : "bag-check-outline"}
+              onPress={() => setPreguntar(true)}
+              cargando={enviando}
+            />
+          ) : undefined
+        }
+      >
+        {buscando || estado === "cargando" ? (
+          <Cargando texto="Buscando tu entrega…" />
+        ) : estado === "error" ? (
+          <Aviso tipo="error" texto="No pudimos cargar la entrega." accion="Reintentar" onAccion={reintentar} />
+        ) : estado === "noExiste" || !p ? (
+          <EstadoVacio
+            icono="bicycle-outline"
+            imagen={imagenes.buscandoPedidos}
+            titulo="No tienes una entrega en curso"
+            mensaje="Acepta un pedido desde el inicio para empezar."
+            accion="Ver pedidos"
+            onAccion={() => router.replace("/(driver-tabs)" as any)}
+          />
+        ) : (
+          <>
+            <Aparece>
+              <Hoja relleno={16}>
+                <Image source={enCamino ? imagenes.pedidoEnCamino : imagenes.pedidoConfirmado} style={estilos.ilustracion} resizeMode="contain" accessibilityElementsHidden />
+                <View style={estilos.pasos}>
+                  <Paso texto="Recoger" hecho={enCamino || p.estado === "entregado"} ahora={!enCamino && p.estado !== "entregado"} />
+                  <View style={estilos.raya} />
+                  <Paso texto="Entregar" hecho={p.estado === "entregado"} ahora={enCamino} />
+                </View>
+              </Hoja>
+            </Aparece>
+
+            <TituloSeccion titulo={enCamino ? "Entrega" : "Recojo"} />
+            <Aparece indice={1}>
+              <Hoja relleno={12}>
+                <OpcionHoja
+                  icono={enCamino ? "home-outline" : "storefront-outline"}
+                  titulo={enCamino ? p.direccion_entrega_titulo || "Cliente" : p.restaurante_nombre || "Restaurante"}
+                  detalle={destino || "Sin dirección"}
+                  derecha={destino ? <Ionicons name="navigate" size={20} color={colores.carmesi} /> : undefined}
+                  onPress={destino ? () => abrirMapa(destino) : undefined}
+                />
+                <OpcionHoja
+                  icono={efectivo ? "cash-outline" : "card-outline"}
+                  titulo={efectivo ? `Cobrar ${formatoMonto(Number(p.total_final) || 0)}` : "Pagado con tarjeta"}
+                  detalle={efectivo ? "En efectivo al entregar" : "No cobres nada al cliente"}
+                  ultima={!p.notas}
+                />
+                {p.notas ? <OpcionHoja icono="chatbubble-ellipses-outline" titulo={`«${p.notas}»`} detalle="Nota del cliente" ultima /> : null}
+              </Hoja>
+            </Aparece>
+
+            <TituloSeccion titulo="Pedido" />
+            <Aparece indice={2}>
+              <Hoja relleno={16}>
+                {(p.items ?? []).map((it: any) => (
+                  <View key={it.id} style={estilos.item}>
+                    <Text style={estilos.cantidad}>{it.cantidad}×</Text>
+                    <Text style={estilos.nombre}>{it.nombre_producto_snapshot || "Plato"}</Text>
+                  </View>
+                ))}
+                <View style={estilos.separador} />
+                <View style={estilos.item}>
+                  <Text style={[estilos.nombre, { color: colores.gris }]}>Tu ganancia</Text>
+                  <Text style={estilos.ganancia}>{formatoMonto(Number(p.costo_envio) || 0)}</Text>
+                </View>
+              </Hoja>
+            </Aparece>
+            {error ? (
+              <View style={{ marginTop: 14 }}>
+                <Aviso tipo="error" texto={error} />
+              </View>
+            ) : null}
+          </>
+        )}
+      </Pantalla>
+
+      <DialogoApp
+        visible={preguntar}
+        icono={enCamino ? "checkmark-done-outline" : "bag-check-outline"}
+        titulo={enCamino ? "¿Entregaste el pedido?" : "¿Ya tienes el pedido?"}
+        mensaje={enCamino ? (efectivo ? `Confirma que cobraste ${formatoMonto(Number(p?.total_final) || 0)}.` : "El cliente recibirá el aviso de entrega.") : "Revisa que estén todos los platos antes de salir."}
+        textoAceptar={enCamino ? "Sí, entregado" : "Sí, salgo"}
+        textoCancelar="Todavía no"
+        onCancelar={() => setPreguntar(false)}
+        onAceptar={avanzar}
+      />
+      <DialogoApp
+        visible={terminado}
+        icono="trophy-outline"
+        titulo="¡Entrega completada!"
+        mensaje={`Ganaste ${formatoMonto(Number(p?.costo_envio) || 0)} con este pedido.`}
+        textoAceptar="Volver al inicio"
+        onAceptar={() => {
+          setTerminado(false);
+          router.replace("/(driver-tabs)" as any);
+        }}
+      />
+    </>
+  );
+}
+
+function Paso({ texto, hecho, ahora }: { texto: string; hecho?: boolean; ahora?: boolean }) {
+  return (
+    <View style={estilos.paso} accessible accessibilityLabel={`${texto}${hecho ? ", listo" : ahora ? ", ahora" : ""}`}>
+      <View style={[estilos.punto, hecho && { backgroundColor: colores.exito }, ahora && { backgroundColor: colores.carmesi }]}>
+        <Ionicons name={hecho ? "checkmark" : ahora ? "ellipse" : "ellipse-outline"} size={14} color={colores.blanco} />
+      </View>
+      <Text style={[estilos.pasoTexto, (hecho || ahora) && { color: colores.tinta }]}>{texto}</Text>
+    </View>
+  );
+}
+
+const estilos = StyleSheet.create({
+  ilustracion: { width: "100%", height: 160 },
+  pasos: { flexDirection: "row", alignItems: "center", marginTop: 12 },
+  paso: { alignItems: "center", gap: 6 },
+  punto: { width: 28, height: 28, borderRadius: 14, backgroundColor: colores.linea, alignItems: "center", justifyContent: "center" },
+  pasoTexto: { fontSize: 13.5, fontWeight: "800", color: colores.grisClaro },
+  raya: { flex: 1, height: 2, backgroundColor: colores.linea, marginHorizontal: 8, marginBottom: 22 },
+  item: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4 },
+  cantidad: { width: 30, fontSize: 15, fontWeight: "800", color: colores.carmesiOscuro },
+  nombre: { flex: 1, fontSize: 15, color: colores.tinta },
+  ganancia: { fontSize: 17, fontWeight: "800", color: colores.exito },
+  separador: { height: StyleSheet.hairlineWidth, backgroundColor: colores.linea, marginVertical: 10 },
 });

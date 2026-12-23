@@ -26,3 +26,4 @@ export { Esqueleto, EsqueletoLista } from "./Esqueleto";
 export { ToastApp, useToast } from "./ToastApp";
 export { ContadorAnimado } from "./ContadorAnimado";
 export { GraficoBarras, GraficoDona, PALETA_DONA, type Barra, type Porcion } from "./Graficos";
+export { Acordeon } from "./Acordeon";

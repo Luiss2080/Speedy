@@ -29,7 +29,8 @@ module.exports = {
     extend: {
       colors: {
         // Marca: naranja → carmesí
-        carmesi: { DEFAULT: "#E11D48", oscuro: variable("carmesi-oscuro"), suave: variable("carmesi-suave") },
+        // «fijo» no cambia con el tema: texto sobre las píldoras blancas del degradado.
+        carmesi: { DEFAULT: "#E11D48", oscuro: variable("carmesi-oscuro"), suave: variable("carmesi-suave"), fijo: "#C21833" },
         naranja: { DEFAULT: "#FF7A18", claro: "#FFB37A" },
         // Texto y superficies (cambian en el tema oscuro)
         tinta: { DEFAULT: variable("tinta"), fuerte: variable("tinta-fuerte") },

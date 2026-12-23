@@ -35,7 +35,7 @@ export default function RestaurantePerfil() {
         </Hoja>
       </Aparece>
 
-      <Aparece indice={2} style={{ marginTop: 16 }}>
+      <Aparece indice={2} className="mt-[16px]">
         <CerrarSesion />
       </Aparece>
       <VersionApp />

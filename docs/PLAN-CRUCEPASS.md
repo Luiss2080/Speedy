@@ -137,7 +137,8 @@ Cada tarea se hace en uno o más commits pequeños. Antes de cada commit se corr
 - **`npm run demo:reiniciar`** (backend): deja la base con solo los datos de demostración, idempotente. Se usó para borrar las 3 tarjetas 4242 repetidas, las dos direcciones «Trabajo», el usuario «Prueba Nueva» y los pedidos sueltos.
 - **Pruebas de la app**: `npm test` en la raíz (`node --test "tests/*.test.ts"`), 22 pruebas de la lógica pura: carrito con extras y cupón, formularios, dinero, tarjetas, estados del pedido y categorías. La lógica salió de las pantallas a `src/utils/` (`carrito.ts`, `formularios.ts`, `catalogo.ts`, `tarjetas.ts`).
 - `expo lint` sin advertencias (sobraba `colorScheme` en las pestañas del cliente).
-- **Pruebas**: 71 en el backend y 22 en la app.
+- **Pruebas**: 72 en el backend y 22 en la app.
+- **Arreglos vistos en el navegador**: la hoja de pago del carrito no mostraba las tarjetas si estaba elegido Efectivo (no había cómo pagar con tarjeta); las categorías Sopas, Mexicana, Cafetería, Japonesa y Parrillas del Inicio usaban la foto genérica (migración 023).
 
 ### Tercera vuelta: navegador, acceso rápido, panel del restaurante y catálogo completo
 

@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript 5.9" />
   <img src="https://img.shields.io/badge/Express-4-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Express 4" />
   <img src="https://img.shields.io/badge/MySQL-mysql2-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL" />
-  <img src="https://img.shields.io/badge/tests%20backend-71-brightgreen?style=for-the-badge" alt="71 pruebas del backend" />
+  <img src="https://img.shields.io/badge/tests%20backend-72-brightgreen?style=for-the-badge" alt="72 pruebas del backend" />
   <img src="https://img.shields.io/badge/licencia-MIT-green?style=for-the-badge" alt="Licencia MIT" />
   <p>
     <a href="#-inicio-rápido">Inicio rápido</a> ·
@@ -160,7 +160,7 @@ La app busca la API en la IP de la computadora que sirve Metro, en el puerto 300
 ## 🧪 Pruebas
 
 ```bash
-cd backend && npm test     # 71 pruebas con node:test y un pool MySQL falso
+cd backend && npm test     # 72 pruebas con node:test y un pool MySQL falso
 npm test                   # 22 pruebas de la app (lógica pura, node --test sin dependencias nuevas)
 npx tsc --noEmit           # tipos de la app
 npm run lint               # expo lint

@@ -40,17 +40,6 @@ const fetchWithTimeout = async (
   }
 };
 
-// --- INITIALIZATION (No longer creates tables locally) ---
-export const initDB = async () => {
-  // Check API health if needed, simplifies to just returning true
-  console.log("Inicialización de Base de Datos (Modo API): LISTO");
-  return true;
-};
-
-export const seedDB = async () => {
-  console.log("Seeding handles by API/Backend Logic manually via SQL script.");
-};
-
 // --- DATA ACCESS METHODS ---
 
 export const getCategorias = async () => {
@@ -316,3 +305,27 @@ export const panelMenu = (headers: Record<string, string>) =>
 /** Marca un plato como disponible o agotado. */
 export const panelDisponible = (id: number, disponible: boolean, headers: Record<string, string>) =>
   pedirPanel<{ disponible: boolean }>(`/restaurante/productos/${id}`, headers, "PUT", { disponible });
+
+// --- Soporte (rol «soporte»): todos los reclamos y su respuesta ---
+
+export type ReclamoSoporte = {
+  id: number;
+  pedido_id: number | null;
+  motivo: string;
+  detalle: string;
+  estado: "recibido" | "en_revision" | "resuelto";
+  respuesta: string | null;
+  fecha_creado: string;
+  fecha_actualizado?: string;
+  cliente_nombre: string;
+  cliente_email?: string;
+  codigo_seguimiento?: string | null;
+  total_final?: string | number | null;
+  restaurante_nombre?: string | null;
+};
+
+export const soporteReclamos = (headers: Record<string, string>) => pedirPanel<ReclamoSoporte[]>("/soporte/reclamos", headers);
+
+/** Pasa un reclamo a revisión o lo resuelve con la respuesta para el cliente. */
+export const soporteResponder = (id: number, estado: "en_revision" | "resuelto", respuesta: string, headers: Record<string, string>) =>
+  pedirPanel<{ estado: string }>(`/soporte/reclamos/${id}`, headers, "PUT", { estado, respuesta: respuesta.trim() || undefined });

@@ -169,7 +169,7 @@ export default function ClienteHomeVista() {
                         style={[estilos.categoria, activa && estilos.categoriaActiva]}
                       >
                         <View style={[estilos.categoriaIcono, { backgroundColor: activa ? colores.blanco : c.color || colores.carmesiSuave }]}>
-                          <Image source={fuenteImagen(c.imagen, "categoria", `${c.nombre} ${c.slug ?? ""}`)} style={estilos.categoriaImagen} />
+                          <Image source={fuenteImagen(c.imagen_cover ?? c.imagen, "categoria", `${c.nombre} ${c.slug ?? ""}`)} style={estilos.categoriaImagen} />
                         </View>
                         <Text style={[estilos.categoriaTexto, activa && { color: colores.blanco }]} numberOfLines={1}>
                           {c.nombre}

@@ -40,16 +40,16 @@ export default function FavoritosVista() {
                 <Hoja relleno={0} onPress={() => router.push(`/producto/${f.id}` as any)} etiqueta={`${f.nombre}, ${formatoMonto(Number(f.precio) || 0)}`}>
                   <MarcadorImagen valor={f.imagen} tipo="producto" nombre={f.nombre} style={estilos.foto} />
                   <View className="p-[12px]">
-                    <Text className="text-[14.5px] font-bold text-tinta min-h-[38px]" numberOfLines={2}>
+                    <Text className="text-14.5 font-bold text-tinta min-h-[38px]" numberOfLines={2}>
                       {f.nombre}
                     </Text>
-                    <Text className="mt-[4px] text-[15px] font-extrabold text-carmesi-oscuro">{formatoMonto(Number(f.precio) || 0)}</Text>
+                    <Text className="mt-[4px] text-15 font-extrabold text-carmesi-oscuro">{formatoMonto(Number(f.precio) || 0)}</Text>
                   </View>
                 </Hoja>
                 {/* El corazón va fuera de la tarjeta pulsable: un botón dentro de otro no es válido en web. */}
                 <Pressable
                   onPress={() => toggleFavorito({ id: f.id, nombre: f.nombre, imagen: f.imagen, precio: f.precio } as any)}
-                  className="absolute top-[10px] right-[10px] w-[34px] h-[34px] rounded-[17px] bg-white items-center justify-center"
+                  className="absolute top-[10px] right-[10px] w-[34px] h-[34px] rounded-[17px] bg-superficie items-center justify-center"
                   hitSlop={8}
                   accessibilityRole="button"
                   accessibilityLabel={`Quitar ${f.nombre} de favoritos`}

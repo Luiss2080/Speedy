@@ -68,11 +68,11 @@ export default function DriverGanancias() {
             <Pressable
               key={p.id}
               onPress={() => setPeriodo(p.id)}
-              className={`px-[16px] h-[38px] rounded-pildora justify-center border ${activo ? 'bg-carmesi border-carmesi' : 'bg-white border-linea'}`}
+              className={`px-[16px] h-[38px] rounded-pildora justify-center border ${activo ? 'bg-carmesi border-carmesi' : 'bg-superficie border-linea'}`}
               accessibilityRole="button"
               accessibilityState={{ selected: activo }}
             >
-              <Text className="text-[14px] font-bold text-tinta" style={activo && { color: colores.blanco }}>{p.texto}</Text>
+              <Text className="text-14 font-bold text-tinta" style={activo && { color: colores.blanco }}>{p.texto}</Text>
             </Pressable>
           );
         })}
@@ -81,13 +81,13 @@ export default function DriverGanancias() {
       <Aparece indice={1} className="flex-row gap-[12px] mt-[16px]">
         <Hoja relleno={14} className="flex-1">
           <IconoMarca icono="checkmark-done" tam={40} />
-          <ContadorAnimado valor={r.entregas.length} className="mt-[10px] text-[20px] font-extrabold text-tinta" />
-          <Text className="text-[13px] text-gris">Entregas</Text>
+          <ContadorAnimado valor={r.entregas.length} className="mt-[10px] text-20 font-extrabold text-tinta" />
+          <Text className="text-13 text-gris">Entregas</Text>
         </Hoja>
         <Hoja relleno={14} className="flex-1">
           <IconoMarca icono="trending-up" tam={40} oscuro />
-          <ContadorAnimado valor={r.promedio} formato={(n) => formatoMonto(n)} className="mt-[10px] text-[20px] font-extrabold text-tinta" />
-          <Text className="text-[13px] text-gris">Promedio por entrega</Text>
+          <ContadorAnimado valor={r.promedio} formato={(n) => formatoMonto(n)} className="mt-[10px] text-20 font-extrabold text-tinta" />
+          <Text className="text-13 text-gris">Promedio por entrega</Text>
         </Hoja>
       </Aparece>
 
@@ -118,14 +118,14 @@ export default function DriverGanancias() {
               <Hoja relleno={14}>
                 <View className="flex-row items-center gap-[10px]">
                   <View className="flex-1">
-                    <Text className="text-[15.5px] font-extrabold text-tinta">Pedido #{p.id}</Text>
-                    <Text className="text-[13px] text-gris mt-[2px]" numberOfLines={1}>
+                    <Text className="text-15.5 font-extrabold text-tinta">Pedido #{p.id}</Text>
+                    <Text className="text-13 text-gris mt-[2px]" numberOfLines={1}>
                       {[p.restaurante_nombre, Number.isFinite(f.getTime()) ? f.toLocaleDateString("es-BO", { day: "numeric", month: "short" }) : null]
                         .filter(Boolean)
                         .join(" · ")}
                     </Text>
                   </View>
-                  <Text className="text-[16px] font-extrabold text-exito">+{formatoMonto(Number(p.costo_envio) || 0)}</Text>
+                  <Text className="text-16 font-extrabold text-exito">+{formatoMonto(Number(p.costo_envio) || 0)}</Text>
                 </View>
               </Hoja>
             </Aparece>

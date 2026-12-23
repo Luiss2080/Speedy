@@ -8,8 +8,10 @@ import { useCarrito } from "../context/ContextoCarrito";
 import { useRestauranteControlador } from "../controladores/useRestauranteControlador";
 import { fuenteImagen } from "../tema/imagenes";
 import { colores, formatoMonto, radios } from "../tema/tokens";
+import { useColores } from "../tema/useColores";
 
 export default function RestauranteVista() {
+  const colores = useColores();
   const router = useRouter();
   const { restaurante: r, secciones, seccion, setSeccion, productos, estado, reintentar, recargar } = useRestauranteControlador();
   const { cantidadItems, total } = useCarrito();
@@ -67,7 +69,7 @@ export default function RestauranteVista() {
                 {r.direccion_texto ? (
                   <View className="flex-row items-center gap-[6px] mt-[12px] pt-[12px] border-t-hairline border-t-linea">
                     <Ionicons name="location-outline" size={16} color={colores.gris} />
-                    <Text className="flex-1 text-[13.5px] text-gris" numberOfLines={1}>
+                    <Text className="flex-1 text-13.5 text-gris" numberOfLines={1}>
                       {r.direccion_texto}
                     </Text>
                   </View>
@@ -100,15 +102,15 @@ export default function RestauranteVista() {
                     >
                       <View className="flex-row gap-[12px] items-center" style={!p.disponible && { opacity: 0.5 }}>
                         <View className="flex-1">
-                          <Text className="text-[15.5px] font-extrabold text-tinta" numberOfLines={2}>
+                          <Text className="text-15.5 font-extrabold text-tinta" numberOfLines={2}>
                             {p.nombre}
                           </Text>
                           {p.descripcion ? (
-                            <Text className="text-[13px] text-gris mt-[3px] leading-[18px]" numberOfLines={2}>
+                            <Text className="text-13 text-gris mt-[3px] leading-18" numberOfLines={2}>
                               {p.descripcion}
                             </Text>
                           ) : null}
-                          <Text className="text-[15.5px] font-extrabold text-carmesi-oscuro mt-[6px]">{p.disponible ? formatoMonto(p.precio) : "Agotado"}</Text>
+                          <Text className="text-15.5 font-extrabold text-carmesi-oscuro mt-[6px]">{p.disponible ? formatoMonto(p.precio) : "Agotado"}</Text>
                         </View>
                         <View>
                           <MarcadorImagen valor={p.imagen} tipo="producto" nombre={`${p.nombre} ${p.descripcion}`} style={estilos.platoFoto} />
@@ -136,9 +138,9 @@ function Dato({ icono, valor, texto, color = colores.carmesi }: { icono: keyof t
     <View className="flex-1 items-center" accessible accessibilityLabel={`${texto}: ${valor}`}>
       <View className="flex-row items-center gap-[4px]">
         <Ionicons name={icono} size={16} color={color} />
-        <Text className="text-[15px] font-extrabold text-tinta">{valor}</Text>
+        <Text className="text-15 font-extrabold text-tinta">{valor}</Text>
       </View>
-      <Text className="text-[12px] text-gris mt-[2px]">{texto}</Text>
+      <Text className="text-12 text-gris mt-[2px]">{texto}</Text>
     </View>
   );
 }

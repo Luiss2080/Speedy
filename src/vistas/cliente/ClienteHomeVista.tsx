@@ -9,9 +9,10 @@ import { useSinLeer } from "../../controladores/useSinLeer";
 import { cargarInicio } from "../../servicios/BaseDeDatos";
 import { useAuthStore } from "../../stores/useAuthStore";
 import { usePreferencias } from "../../stores/usePreferencias";
-import { colores, formatoMonto, radios, sombra } from "../../tema/tokens";
+import { formatoMonto, radios, sombra } from "../../tema/tokens";
 import { saludoPorHora } from "../../utils/saludo";
 import { fuenteImagen, imagenes } from "../../tema/imagenes";
+import { useColores } from "../../tema/useColores";
 
 const PROMOS = [
   { etiqueta: "HOY", titulo: "Envío gratis", detalle: "En tu primer pedido", icono: "motorcycle", colores: ["#FF7A18", "#E11D48"] as const, imagen: imagenes.bannerPromo1 },
@@ -20,6 +21,7 @@ const PROMOS = [
 ];
 
 export default function ClienteHomeVista() {
+  const colores = useColores();
   const router = useRouter();
   const { width } = useWindowDimensions();
   const { user } = useAuthStore();
@@ -90,10 +92,10 @@ export default function ClienteHomeVista() {
       onRecargar={recargar}
     >
       <Aparece>
-        <View className="flex-row items-center gap-[10px] h-[54px] px-[18px] rounded-pildora bg-white" style={sombra}>
+        <View className="flex-row items-center gap-[10px] h-[54px] px-[18px] rounded-pildora bg-superficie" style={sombra}>
           <Ionicons name="search" size={20} color={colores.gris} />
           <TextInput
-            className="flex-1 text-[15.5px] text-tinta py-0"
+            className="flex-1 text-15.5 text-tinta py-0"
             placeholder="Busca un restaurante o un plato"
             placeholderTextColor={colores.grisClaro}
             value={busqueda}
@@ -125,7 +127,7 @@ export default function ClienteHomeVista() {
         </ScrollView>
         <Pressable onPress={() => router.push("/promociones" as any)} className="flex-row items-center gap-[6px] self-end mt-[8px]" hitSlop={8} accessibilityRole="link" accessibilityLabel="Ver todos los cupones">
           <Ionicons name="pricetags-outline" size={16} color={colores.carmesiOscuro} />
-          <Text className="text-carmesi-oscuro font-bold text-[14px]">Ver todos los cupones</Text>
+          <Text className="text-carmesi-oscuro font-bold text-14">Ver todos los cupones</Text>
         </Pressable>
       </Aparece>
 
@@ -167,12 +169,12 @@ export default function ClienteHomeVista() {
                         onPress={() => setCategoria(activa ? null : c.id)}
                         accessibilityLabel={`Categoría ${c.nombre}`}
                         accessibilityState={{ selected: activa }}
-                        className={`items-center w-[84px] py-[10px] rounded-boton ${activa ? 'bg-carmesi' : 'bg-white'}`} style={sombra}
+                        className={`items-center w-[84px] py-[10px] rounded-boton ${activa ? 'bg-carmesi' : 'bg-superficie'}`} style={sombra}
                       >
                         <View className="w-[52px] h-[52px] rounded-[26px] items-center justify-center mb-[6px] overflow-hidden" style={{ backgroundColor: activa ? colores.blanco : c.color || colores.carmesiSuave }}>
                           <Image source={fuenteImagen(c.imagen_cover ?? c.imagen, "categoria", `${c.nombre} ${c.slug ?? ""}`)} style={estilos.categoriaImagen} />
                         </View>
-                        <Text className="text-[12.5px] font-bold text-tinta px-[4px]" style={activa && { color: colores.blanco }} numberOfLines={1}>
+                        <Text className="text-12.5 font-bold text-tinta px-[4px]" style={activa && { color: colores.blanco }} numberOfLines={1}>
                           {c.nombre}
                         </Text>
                       </Pulsa>
@@ -210,6 +212,7 @@ export default function ClienteHomeVista() {
 }
 
 function TarjetaRestaurante({ r, onPress }: { r: any; onPress: () => void }) {
+  const colores = useColores();
   const envio = parseFloat(r.costo_envio_base);
   const tiempo = r.tiempo_estimado_min ? `${r.tiempo_estimado_min}-${r.tiempo_estimado_max} min` : r.tiempo_estimado;
   return (
@@ -217,30 +220,30 @@ function TarjetaRestaurante({ r, onPress }: { r: any; onPress: () => void }) {
       <View>
         <MarcadorImagen valor={r.imagen_portada || r.imagen} tipo="portada" nombre={`${r.nombre} ${r.descripcion ?? ""}`} style={estilos.portada} />
         {tiempo ? (
-          <View className="absolute left-[12px] bottom-[12px] flex-row items-center gap-[4px] bg-white px-[10px] py-[4px] rounded-pildora">
+          <View className="absolute left-[12px] bottom-[12px] flex-row items-center gap-[4px] bg-superficie px-[10px] py-[4px] rounded-pildora">
             <Ionicons name="time-outline" size={13} color={colores.tinta} />
-            <Text className="text-[12.5px] font-bold text-tinta">{tiempo}</Text>
+            <Text className="text-12.5 font-bold text-tinta">{tiempo}</Text>
           </View>
         ) : null}
       </View>
       <View className="p-[14px]">
         <View className="flex-row items-center gap-[8px]">
-          <Text className="flex-1 text-[17px] font-extrabold text-tinta" numberOfLines={1}>
+          <Text className="flex-1 text-17 font-extrabold text-tinta" numberOfLines={1}>
             {r.nombre}
           </Text>
           {r.calificacion ? (
             <View className="flex-row items-center gap-[3px] bg-exito rounded-[8px] px-[7px] py-[2px]">
               <Ionicons name="star" size={11} color={colores.blanco} />
-              <Text className="text-white text-[12px] font-extrabold">{Number(r.calificacion).toFixed(1)}</Text>
+              <Text className="text-white text-12 font-extrabold">{Number(r.calificacion).toFixed(1)}</Text>
             </View>
           ) : null}
         </View>
         {r.descripcion ? (
-          <Text className="mt-[3px] text-[13.5px] text-gris" numberOfLines={1}>
+          <Text className="mt-[3px] text-13.5 text-gris" numberOfLines={1}>
             {r.descripcion}
           </Text>
         ) : null}
-        <Text className="mt-[6px] text-[13px] font-bold text-carmesi-oscuro" style={envio === 0 && { color: colores.exito }}>
+        <Text className="mt-[6px] text-13 font-bold text-carmesi-oscuro" style={envio === 0 && { color: colores.exito }}>
           {Number.isFinite(envio) ? (envio === 0 ? "Envío gratis" : `Envío ${formatoMonto(envio)}`) : ""}
         </Text>
       </View>

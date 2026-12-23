@@ -3,12 +3,13 @@ import { Tabs } from "expo-router";
 
 import { HapticTab } from "@/components/haptic-tab";
 
-import { colores } from "../../src/tema/tokens";
 import { useReducirMovimiento } from "../../src/componentes/useReducirMovimiento";
 import { useDisposicion } from "../../src/componentes/useDisposicion";
+import { useColores } from "../../src/tema/useColores";
 
 /** Pestañas de la cuenta de restaurante: pedidos de la cocina, menú y perfil. */
 export default function RestauranteTabsLayout() {
+  const colores = useColores();
   // Al cambiar de pestaña la pantalla entra con un pequeño desplazamiento (sin él si se pidió reducir movimiento).
   const reducir = useReducirMovimiento();
   // En tablet las pestañas quedan agrupadas al centro (no repartidas en todo el ancho).

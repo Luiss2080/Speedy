@@ -9,6 +9,7 @@ import { authHeaders, useAuthStore } from "../../stores/useAuthStore";
 import { fuenteImagen, imagenes } from "../../tema/imagenes";
 import { colores, formatoMonto } from "../../tema/tokens";
 import { textoExtras } from "../../utils/extras";
+import { useColores } from "../../tema/useColores";
 
 type Filtro = "nuevos" | "cocina" | "listos" | "historial";
 
@@ -153,8 +154,8 @@ export default function CocinaVista() {
           <View className="flex-row items-center gap-[12px]">
             <IconoMarca icono={abierto ? "storefront" : "moon-outline"} tam={52} oscuro={!abierto} />
             <View className="flex-1">
-              <Text className="text-[18px] font-extrabold text-tinta">{abierto ? "Local abierto" : "Local cerrado"}</Text>
-              <Text className="text-[13.5px] text-gris mt-[2px]">
+              <Text className="text-18 font-extrabold text-tinta">{abierto ? "Local abierto" : "Local cerrado"}</Text>
+              <Text className="text-13.5 text-gris mt-[2px]">
                 {abierto ? "Los clientes pueden hacer pedidos." : "No recibes pedidos nuevos."}
               </Text>
             </View>
@@ -175,7 +176,7 @@ export default function CocinaVista() {
 
       <TituloSeccion titulo="Pedidos" />
       {/* Segmentos de igual ancho: los cuatro caben en una fila (con chips sueltos el último bajaba de línea). */}
-      <View className="flex-row gap-[6px] mb-[14px] bg-white rounded-pildora p-[4px]" accessibilityRole="tablist">
+      <View className="flex-row gap-[6px] mb-[14px] bg-superficie rounded-pildora p-[4px]" accessibilityRole="tablist">
         {FILTROS.map((f) => {
           const activo = f.id === filtro;
           const n = porGrupo[f.id].length;
@@ -191,12 +192,12 @@ export default function CocinaVista() {
               accessibilityState={{ selected: activo }}
               accessibilityLabel={`${f.texto}: ${n}`}
             >
-              <Text className="text-[13px] font-extrabold text-tinta" style={activo && { color: colores.blanco }} numberOfLines={1}>
+              <Text className="text-13 font-extrabold text-tinta" style={activo && { color: colores.blanco }} numberOfLines={1}>
                 {f.texto}
               </Text>
               {f.id !== "historial" && n > 0 ? (
                 <View className="min-w-[18px] h-[18px] rounded-[9px] bg-carmesi items-center justify-center px-[4px]" style={activo && { backgroundColor: colores.blanco }}>
-                  <Text className="text-[11px] font-extrabold text-white" style={activo && { color: colores.carmesi }}>{n}</Text>
+                  <Text className="text-11 font-extrabold text-white" style={activo && { color: colores.carmesi }}>{n}</Text>
                 </View>
               ) : null}
             </Pressable>
@@ -253,13 +254,14 @@ function TarjetaPedido({
   onAvanzar: (e: EstadoCocina) => void;
   onRechazar: () => void;
 }) {
+  const colores = useColores();
   const retiro = p.tipo_servicio === "retiro";
   return (
     <Hoja relleno={16}>
       <View className="flex-row items-center gap-[10px]">
         <View className="flex-1">
-          <Text className="text-[16.5px] font-extrabold text-tinta">Pedido #{p.id}</Text>
-          <Text className="text-[13px] text-gris mt-[2px]" numberOfLines={1}>
+          <Text className="text-16.5 font-extrabold text-tinta">Pedido #{p.id}</Text>
+          <Text className="text-13 text-gris mt-[2px]" numberOfLines={1}>
             {p.cliente_nombre} · {hora(p.fecha_creacion)}
           </Text>
         </View>
@@ -270,34 +272,34 @@ function TarjetaPedido({
         {(p.items || []).map((it, i) => (
           <View key={i} className="flex-row items-center gap-[10px]">
             <View className="min-w-[34px] h-[26px] rounded-pildora bg-carmesi-suave items-center justify-center px-[6px]">
-              <Text className="text-[13px] font-extrabold text-carmesi-oscuro">{it.cantidad}×</Text>
+              <Text className="text-13 font-extrabold text-carmesi-oscuro">{it.cantidad}×</Text>
             </View>
             <View className="flex-1">
-              <Text className="text-[14.5px] text-tinta font-semibold" numberOfLines={1}>
+              <Text className="text-14.5 text-tinta font-semibold" numberOfLines={1}>
                 {it.nombre}
               </Text>
-              {textoExtras(it.extras_json) ? <Text className="text-[12.5px] text-gris">Con {textoExtras(it.extras_json)}</Text> : null}
-              {it.notas_item ? <Text className="text-[12.5px] text-gris italic">«{it.notas_item}»</Text> : null}
+              {textoExtras(it.extras_json) ? <Text className="text-12.5 text-gris">Con {textoExtras(it.extras_json)}</Text> : null}
+              {it.notas_item ? <Text className="text-12.5 text-gris italic">«{it.notas_item}»</Text> : null}
             </View>
           </View>
         ))}
       </View>
 
       {p.notas ? (
-        <View className="flex-row gap-[6px] mt-[10px] bg-[#FFF4EC] rounded-[14px] p-[10px]">
+        <View className="flex-row gap-[6px] mt-[10px] bg-naranja/10 rounded-[14px] p-[10px]">
           <Ionicons name="chatbubble-ellipses-outline" size={15} color={colores.carmesiOscuro} />
-          <Text className="flex-1 text-[13px] text-tinta">{p.notas}</Text>
+          <Text className="flex-1 text-13 text-tinta">{p.notas}</Text>
         </View>
       ) : null}
 
       <View className="flex-row items-center mt-[12px] pt-[12px] border-t-hairline border-t-linea">
         <View className="flex-1 flex-row items-center gap-[6px]">
           <Ionicons name={retiro ? "storefront-outline" : "bicycle-outline"} size={15} color={colores.gris} />
-          <Text className="text-[13px] text-gris">
+          <Text className="text-13 text-gris">
             {retiro ? "Retira en el local" : p.repartidor_nombre ? `Repartidor: ${p.repartidor_nombre}` : "A domicilio · sin repartidor"}
           </Text>
         </View>
-        <Text className="text-[17px] font-extrabold text-carmesi-oscuro">{formatoMonto(Number(p.total_final) || 0)}</Text>
+        <Text className="text-17 font-extrabold text-carmesi-oscuro">{formatoMonto(Number(p.total_final) || 0)}</Text>
       </View>
 
       {grupoDe(p.estado) === "nuevos" ? (
@@ -322,7 +324,7 @@ function TarjetaPedido({
           </View>
         </View>
       ) : p.estado === "listo_recojo" ? (
-        <Text className="mt-[12px] text-[13px] text-gris italic">Esperando que el repartidor lo recoja.</Text>
+        <Text className="mt-[12px] text-13 text-gris italic">Esperando que el repartidor lo recoja.</Text>
       ) : null}
     </Hoja>
   );
@@ -332,10 +334,10 @@ function Dato({ icono, valor, texto }: { icono: keyof typeof Ionicons.glyphMap; 
   return (
     <View className="flex-1 bg-fondo rounded-boton px-[10px] py-[10px] gap-[2px]">
       <Ionicons name={icono} size={18} color={colores.carmesi} />
-      <Text className="text-[16px] font-extrabold text-tinta" numberOfLines={1} adjustsFontSizeToFit>
+      <Text className="text-16 font-extrabold text-tinta" numberOfLines={1} adjustsFontSizeToFit>
         {valor}
       </Text>
-      <Text className="text-[12px] text-gris">{texto}</Text>
+      <Text className="text-12 text-gris">{texto}</Text>
     </View>
   );
 }

@@ -99,7 +99,7 @@ export default function AyudaVista() {
             <Hoja relleno={6}>
               {visibles.map((q, i) => (
                 <Acordeon key={q.p} titulo={q.p} abierto={abierta === q.p} onCambio={() => setAbierta(abierta === q.p ? null : q.p)} ultima={i === visibles.length - 1}>
-                  <Text className="text-[14px] text-gris leading-[20px]">{q.r}</Text>
+                  <Text className="text-14 text-gris leading-20">{q.r}</Text>
                 </Acordeon>
               ))}
             </Hoja>
@@ -117,7 +117,7 @@ export default function AyudaVista() {
           </Hoja>
         </Aparece>
         <View className="items-center mt-[16px]">
-          <Text className="text-[12.5px] text-gris-claro text-center">Términos, privacidad y versión en Perfil → Acerca de Speedy.</Text>
+          <Text className="text-12.5 text-gris-claro text-center">Términos, privacidad y versión en Perfil → Acerca de Speedy.</Text>
         </View>
       </Pantalla>
     </>

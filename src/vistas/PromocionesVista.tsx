@@ -83,15 +83,15 @@ export default function PromocionesVista() {
               const activo = cupon?.codigo === c.codigo;
               return (
                 <Aparece key={c.codigo} indice={i} className="mb-[14px]">
-                  <View className="flex-row bg-white rounded-tarjeta overflow-hidden min-h-[150px]">
+                  <View className="flex-row bg-superficie rounded-tarjeta overflow-hidden min-h-[150px]">
                     <LinearGradient colors={i % 2 ? degradadoOscuro : degradadoMarca} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} className="w-[92px] items-center justify-center gap-[6px] p-[8px]">
                       <Ionicons name={ICONO[c.tipo] ?? "pricetag"} size={22} color={colores.blanco} />
-                      <Text className="text-white text-[18px] font-extrabold text-center">{valorCorto(c)}</Text>
+                      <Text className="text-white text-18 font-extrabold text-center">{valorCorto(c)}</Text>
                     </LinearGradient>
                     <View className="flex-1 p-[14px]">
-                      <Text className="text-[17px] font-extrabold text-tinta tracking-[1px]">{c.codigo}</Text>
-                      <Text className="text-[14px] text-gris mt-[2px]">{c.descripcion}</Text>
-                      <Text className="text-[12.5px] text-gris-claro mt-[4px]">{c.pedido_minimo ? `Pedido mínimo ${formatoMonto(c.pedido_minimo)}` : "Sin pedido mínimo"}</Text>
+                      <Text className="text-17 font-extrabold text-tinta tracking-[1px]">{c.codigo}</Text>
+                      <Text className="text-14 text-gris mt-[2px]">{c.descripcion}</Text>
+                      <Text className="text-12.5 text-gris-claro mt-[4px]">{c.pedido_minimo ? `Pedido mínimo ${formatoMonto(c.pedido_minimo)}` : "Sin pedido mínimo"}</Text>
                       <View className="mt-[10px]">
                         <BotonDegradado
                           texto={activo ? "Aplicado en tu carrito" : "Usar en mi carrito"}

@@ -63,8 +63,8 @@ export default function RepartidorInicioVista() {
           <View className="flex-row items-center gap-[12px]">
             <IconoMarca icono={conectado ? "bicycle" : "moon-outline"} tam={52} oscuro={!conectado} />
             <View className="flex-1">
-              <Text className="text-[18px] font-extrabold text-tinta">{conectado ? "Disponible" : "Fuera de turno"}</Text>
-              <Text className="text-[13.5px] text-gris mt-[2px]">
+              <Text className="text-18 font-extrabold text-tinta">{conectado ? "Disponible" : "Fuera de turno"}</Text>
+              <Text className="text-13.5 text-gris mt-[2px]">
                 {conectado ? "Te avisaremos cuando haya pedidos cerca." : "Conéctate para ver pedidos nuevos."}
               </Text>
             </View>
@@ -109,12 +109,12 @@ export default function RepartidorInicioVista() {
             <Hoja relleno={16}>
               <View className="flex-row items-center">
                 <View className="flex-1">
-                  <Text className="text-[16.5px] font-extrabold text-tinta">Pedido #{p.id}</Text>
-                  <Text className="text-[13.5px] text-gris mt-[2px]" numberOfLines={1}>
+                  <Text className="text-16.5 font-extrabold text-tinta">Pedido #{p.id}</Text>
+                  <Text className="text-13.5 text-gris mt-[2px]" numberOfLines={1}>
                     {p.restaurante_nombre || "Restaurante"}
                   </Text>
                 </View>
-                <Text className="text-[18px] font-extrabold text-carmesi-oscuro">{formatoMonto(parseFloat(p.total_final) || 0)}</Text>
+                <Text className="text-18 font-extrabold text-carmesi-oscuro">{formatoMonto(parseFloat(p.total_final) || 0)}</Text>
               </View>
               {/* Cómo va la cocina: así el repartidor sabe si el pedido ya está listo para recoger. */}
               <View className="flex-row mt-[8px]">
@@ -137,11 +137,11 @@ export default function RepartidorInicioVista() {
 
 function Dato({ icono, valor, texto }: { icono: keyof typeof Ionicons.glyphMap; valor: string; texto: string }) {
   return (
-    <View className="flex-1 flex-row items-center gap-[10px] bg-[#EDF1F4] rounded-tarjeta px-[14px] py-[10px]">
+    <View className="flex-1 flex-row items-center gap-[10px] bg-campo rounded-tarjeta px-[14px] py-[10px]">
       <Ionicons name={icono} size={22} color={colores.carmesi} />
       <View>
-        <Text className="text-[17px] font-extrabold text-tinta">{valor}</Text>
-        <Text className="text-[12px] text-gris">{texto}</Text>
+        <Text className="text-17 font-extrabold text-tinta">{valor}</Text>
+        <Text className="text-12 text-gris">{texto}</Text>
       </View>
     </View>
   );

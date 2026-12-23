@@ -8,9 +8,9 @@ import { API_URL } from "../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../stores/useAuthStore";
 import { usePreferencias } from "../stores/usePreferencias";
 import { imagenes } from "../tema/imagenes";
-import { colores } from "../tema/tokens";
 import { agruparPorFecha } from "../utils/listas";
 import { tipoNotificacion, type Notificacion } from "../utils/notificaciones";
+import { useColores } from "../tema/useColores";
 
 /** «Hace 5 min», «Hace 3 h», «Ayer» o la fecha. */
 export function haceCuanto(fecha: string, ahora = Date.now()): string {
@@ -37,6 +37,7 @@ const porFecha = (a: Notificacion, b: Notificacion) => new Date(b.fecha).getTime
 type Filtro = "todas" | "sin_leer" | "pedido" | "promo";
 
 export default function NotificacionesVista() {
+  const colores = useColores();
   const router = useRouter();
   const { user } = useAuthStore();
   const verPromos = usePreferencias((s) => s.notif_promos);
@@ -164,7 +165,7 @@ export default function NotificacionesVista() {
           <Chips opciones={filtros} valor={filtro} onCambio={setFiltro} desplazable />
         </Aparece>
         {estado === "listo" && visibles.length ? (
-          <Text className="text-[12.5px] text-gris-claro mt-[10px]">Desliza una notificación a la izquierda para marcarla o borrarla.</Text>
+          <Text className="text-12.5 text-gris-claro mt-[10px]">Desliza una notificación a la izquierda para marcarla o borrarla.</Text>
         ) : null}
 
         <View className="mt-[4px]">
@@ -271,23 +272,24 @@ export default function NotificacionesVista() {
 }
 
 function FilaNotificacion({ n, onPress, onMenu }: { n: Notificacion; onPress: () => void; onMenu: () => void }) {
+  const colores = useColores();
   const tipo = tipoNotificacion(n);
   return (
     <Hoja relleno={14}>
       <View className="flex-row gap-[10px] items-start">
         {/* El toque marca como leída; las opciones van en su propio botón (un botón dentro de otro no es válido en web). */}
         <Pulsa onPress={onPress} escala={0.98} estiloBoton={{ flex: 1 }} className="flex-1 flex-row gap-[12px] items-start" accessibilityLabel={`${n.leido ? "" : "Sin leer. "}${n.titulo}. ${n.mensaje}`}>
-          <View className={`w-[44px] h-[44px] rounded-[14px] items-center justify-center ${n.leido ? "bg-[#EDF1F4]" : "bg-carmesi-suave"}`}>
+          <View className={`w-[44px] h-[44px] rounded-[14px] items-center justify-center ${n.leido ? "bg-campo" : "bg-carmesi-suave"}`}>
             <Ionicons name={ICONOS[tipo]} size={20} color={n.leido ? colores.gris : colores.carmesi} />
           </View>
           <View className="flex-1">
             <View className="flex-row items-center gap-[8px]">
-              <Text className="flex-1 text-[15.5px] font-extrabold text-tinta" style={!!n.leido && { fontWeight: "700", color: colores.gris }} numberOfLines={1}>
+              <Text className="flex-1 text-15.5 font-extrabold text-tinta" style={!!n.leido && { fontWeight: "700", color: colores.gris }} numberOfLines={1}>
                 {n.titulo}
               </Text>
-              <Text className="text-[12px] text-gris-claro">{haceCuanto(n.fecha)}</Text>
+              <Text className="text-12 text-gris-claro">{haceCuanto(n.fecha)}</Text>
             </View>
-            <Text className="mt-[3px] text-[14px] text-gris leading-[19px]">{n.mensaje}</Text>
+            <Text className="mt-[3px] text-14 text-gris leading-19">{n.mensaje}</Text>
           </View>
         </Pulsa>
         <View className="items-center gap-[10px]">

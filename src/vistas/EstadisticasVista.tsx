@@ -104,8 +104,8 @@ export default function EstadisticasVista() {
           <>
             <Aparece indice={1} className="mt-[16px]">
               <Hoja esquina>
-                <Text className="text-[14px] text-gris">Gastaste en {PERIODOS.find((p) => p.id === periodo)?.texto.replace("1 año", "el último año")}</Text>
-                <ContadorAnimado valor={resumen.gastado} formato={(n) => formatoMonto(n)} className="text-[32px] font-extrabold text-tinta mt-[2px]" />
+                <Text className="text-14 text-gris">Gastaste en {PERIODOS.find((p) => p.id === periodo)?.texto.replace("1 año", "el último año")}</Text>
+                <ContadorAnimado valor={resumen.gastado} formato={(n) => formatoMonto(n)} className="text-32 font-extrabold text-tinta mt-[2px]" />
                 <View className="flex-row gap-[10px] mt-[14px]">
                   <Dato icono="receipt-outline" valor={resumen.pedidos} texto={resumen.pedidos === 1 ? "pedido" : "pedidos"} />
                   <Dato icono="checkmark-done-outline" valor={resumen.entregados} texto="entregados" />
@@ -119,7 +119,7 @@ export default function EstadisticasVista() {
               <Hoja>
                 <GraficoBarras datos={barras} formato={(n) => (n >= 100 ? String(Math.round(n)) : n.toFixed(0))} />
                 {mejorMes.valor ? (
-                  <Text className="mt-[14px] text-[13.5px] text-gris leading-[19px]">
+                  <Text className="mt-[14px] text-13.5 text-gris leading-19">
                     El mes en que más gastaste fue <Text className="font-extrabold text-tinta">{mejorMes.etiqueta}</Text>, con {formatoMonto(mejorMes.valor)}.
                   </Text>
                 ) : null}
@@ -137,7 +137,7 @@ export default function EstadisticasVista() {
                     formato={(n) => formatoMonto(n)}
                   />
                 ) : (
-                  <Text className="mt-[14px] text-[13.5px] text-gris leading-[19px]">No hay pedidos en este periodo.</Text>
+                  <Text className="mt-[14px] text-13.5 text-gris leading-19">No hay pedidos en este periodo.</Text>
                 )}
               </Hoja>
             </Aparece>
@@ -152,8 +152,8 @@ function Dato({ icono, valor, texto, monto }: { icono: keyof typeof Ionicons.gly
   return (
     <View className="flex-1 bg-fondo rounded-campo p-[10px] gap-[2px]">
       <Ionicons name={icono} size={18} color={colores.carmesi} />
-      <ContadorAnimado valor={valor} formato={(n) => (monto ? formatoMonto(n) : String(Math.round(n)))} className="text-[16px] font-extrabold text-tinta" />
-      <Text className="text-[12px] text-gris">{texto}</Text>
+      <ContadorAnimado valor={valor} formato={(n) => (monto ? formatoMonto(n) : String(Math.round(n)))} className="text-16 font-extrabold text-tinta" />
+      <Text className="text-12 text-gris">{texto}</Text>
     </View>
   );
 }

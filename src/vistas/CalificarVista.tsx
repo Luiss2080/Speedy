@@ -8,11 +8,12 @@ import { Aparece, Aviso, BotonDegradado, Cargando, DialogoApp, EstadoVacio, Hoja
 import { API_URL, calificarPedido } from "../servicios/BaseDeDatos";
 import { authHeaders } from "../stores/useAuthStore";
 import { imagenes } from "../tema/imagenes";
-import { colores } from "../tema/tokens";
+import { useColores } from "../tema/useColores";
 
 const TEXTO = ["", "Muy mal", "Mal", "Normal", "Bien", "¡Excelente!"];
 
 function Estrellas({ valor, onCambio, tam = 40, etiqueta }: { valor: number; onCambio: (n: number) => void; tam?: number; etiqueta: string }) {
+  const colores = useColores();
   return (
     <View className="flex-row justify-center gap-[8px]" accessibilityRole="adjustable" accessibilityLabel={`${etiqueta}: ${valor} de 5`}>
       {[1, 2, 3, 4, 5].map((n) => (
@@ -35,6 +36,7 @@ function Estrellas({ valor, onCambio, tam = 40, etiqueta }: { valor: number; onC
 }
 
 export default function CalificarVista() {
+  const colores = useColores();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [pedido, setPedido] = useState<any>(null);
@@ -112,9 +114,9 @@ export default function CalificarVista() {
             <Aparece>
               <Hoja relleno={18}>
                 <Image source={imagenes.pedidoEntregado} style={estilos.ilustracion} resizeMode="contain" accessibilityElementsHidden />
-                <Text className="text-[17px] font-extrabold text-tinta text-center mb-[12px]">¿Qué tal estuvo {pedido.restaurante_nombre || "la comida"}?</Text>
+                <Text className="text-17 font-extrabold text-tinta text-center mb-[12px]">¿Qué tal estuvo {pedido.restaurante_nombre || "la comida"}?</Text>
                 <Estrellas valor={estrellas} onCambio={setEstrellas} etiqueta="Restaurante" />
-                <Text className="text-center text-[14px] font-bold text-gris mt-[8px]">{TEXTO[estrellas] || "Toca las estrellas"}</Text>
+                <Text className="text-center text-14 font-bold text-gris mt-[8px]">{TEXTO[estrellas] || "Toca las estrellas"}</Text>
               </Hoja>
             </Aparece>
 
@@ -124,7 +126,7 @@ export default function CalificarVista() {
                 <Aparece indice={1}>
                   <Hoja relleno={16}>
                     <Estrellas valor={estrellasRep} onCambio={setEstrellasRep} tam={32} etiqueta="Repartidor" />
-                    <Text className="text-center text-[14px] font-bold text-gris mt-[8px]">{TEXTO[estrellasRep] || "Opcional"}</Text>
+                    <Text className="text-center text-14 font-bold text-gris mt-[8px]">{TEXTO[estrellasRep] || "Opcional"}</Text>
                   </Hoja>
                 </Aparece>
               </>
@@ -134,7 +136,7 @@ export default function CalificarVista() {
             <Aparece indice={2}>
               <Hoja relleno={14}>
                 <TextInput
-                  className="min-h-[90px] text-[15px] text-tinta bg-campo rounded-campo p-[12px] align-top"
+                  className="min-h-[90px] text-15 text-tinta bg-campo rounded-campo p-[12px] align-top"
                   placeholder="¿Qué te gustó? ¿Qué podemos mejorar?"
                   placeholderTextColor={colores.grisClaro}
                   multiline
@@ -143,7 +145,7 @@ export default function CalificarVista() {
                   onChangeText={setComentario}
                   accessibilityLabel="Comentario"
                 />
-                <Text className="self-end text-[12px] text-gris-claro mt-[6px]">{comentario.length}/500</Text>
+                <Text className="self-end text-12 text-gris-claro mt-[6px]">{comentario.length}/500</Text>
               </Hoja>
             </Aparece>
             {error ? (

@@ -6,7 +6,8 @@ import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Aparece, Aviso, Cargando, Chips, EstadoVacio, Hoja, MarcadorImagen, Pantalla, useDisposicion } from "../../componentes";
 import { useExplorarControlador } from "../../controladores/useExplorarControlador";
 import { comida, imagenes } from "../../tema/imagenes";
-import { colores, formatoMonto, sombra } from "../../tema/tokens";
+import { formatoMonto, sombra } from "../../tema/tokens";
+import { useColores } from "../../tema/useColores";
 
 // Foto de cada chip: la de la categoría o la de un plato típico.
 const IMAGEN_CATEGORIA: Record<string, string> = {
@@ -26,6 +27,7 @@ const IMAGEN_CATEGORIA: Record<string, string> = {
 };
 
 export default function ExplorarCompletoVista() {
+  const colores = useColores();
   const router = useRouter();
   // 2 columnas en celular, 3 en tablet y 4 en pantallas grandes.
   const { columnas } = useDisposicion();
@@ -53,10 +55,10 @@ export default function ExplorarCompletoVista() {
       }}
     >
       <Aparece>
-        <View className="flex-row items-center gap-[10px] h-[54px] px-[18px] rounded-pildora bg-white" style={sombra}>
+        <View className="flex-row items-center gap-[10px] h-[54px] px-[18px] rounded-pildora bg-superficie" style={sombra}>
           <Ionicons name="search" size={20} color={colores.gris} />
           <TextInput
-            className="flex-1 text-[15.5px] text-tinta py-0"
+            className="flex-1 text-15.5 text-tinta py-0"
             placeholder="Busca un plato"
             placeholderTextColor={colores.grisClaro}
             value={busqueda}
@@ -98,15 +100,15 @@ export default function ExplorarCompletoVista() {
               <Aparece key={p.id} indice={i} className="w-[48%]" style={{ width: celda }}>
                 <Hoja relleno={0} onPress={() => router.push(`/producto/${p.id}` as any)} etiqueta={`${p.nombre}, ${formatoMonto(p.precio)}`}>
                   <MarcadorImagen valor={p.imagen} tipo="producto" nombre={`${p.nombre} ${p.descripcion}`} style={estilos.foto} />
-                  <View className="absolute top-[10px] left-[10px] bg-white rounded-pildora px-[9px] py-[3px]">
-                    <Text className="text-[11.5px] font-extrabold text-carmesi-oscuro">{p.categoria}</Text>
+                  <View className="absolute top-[10px] left-[10px] bg-superficie rounded-pildora px-[9px] py-[3px]">
+                    <Text className="text-11.5 font-extrabold text-carmesi-oscuro">{p.categoria}</Text>
                   </View>
                   <View className="p-[12px]">
-                    <Text className="text-[14.5px] font-bold text-tinta min-h-[38px]" numberOfLines={2}>
+                    <Text className="text-14.5 font-bold text-tinta min-h-[38px]" numberOfLines={2}>
                       {p.nombre}
                     </Text>
                     <View className="flex-row items-center justify-between mt-[6px]">
-                      <Text className="text-[15.5px] font-extrabold text-carmesi-oscuro">{formatoMonto(p.precio)}</Text>
+                      <Text className="text-15.5 font-extrabold text-carmesi-oscuro">{formatoMonto(p.precio)}</Text>
                       <View className="w-[30px] h-[30px] rounded-[15px] bg-carmesi items-center justify-center">
                         <Ionicons name="add" size={18} color={colores.blanco} />
                       </View>

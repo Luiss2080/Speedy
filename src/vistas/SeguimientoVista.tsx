@@ -118,7 +118,7 @@ export default function SeguimientoVista() {
                 ) : null}
                 <View className="flex-row items-center justify-between">
                   <ChipEstado estado={pedido.estado} />
-                  {activo ? <Text className="text-[12px] text-gris-claro">Se actualiza solo</Text> : null}
+                  {activo ? <Text className="text-12 text-gris-claro">Se actualiza solo</Text> : null}
                 </View>
                 {info.paso < 0 ? (
                   <Aviso tipo="error" texto="Este pedido fue cancelado. Si ya pagaste, te devolvemos el dinero." />
@@ -135,7 +135,7 @@ export default function SeguimientoVista() {
                             </View>
                             {i < pasos.length - 1 ? <View className="w-[2px] flex-1 bg-linea my-[2px]" style={hecho && { backgroundColor: colores.exito }} /> : null}
                           </View>
-                          <Text className={`text-[15px] pt-[1px] ${(hecho || ahora) ? 'text-tinta font-extrabold' : 'text-gris-claro font-semibold'}`}>{p}</Text>
+                          <Text className={`text-15 pt-[1px] ${(hecho || ahora) ? 'text-tinta font-extrabold' : 'text-gris-claro font-semibold'}`}>{p}</Text>
                         </View>
                       );
                     })}
@@ -150,10 +150,10 @@ export default function SeguimientoVista() {
                 <Aparece indice={1}>
                   <Hoja relleno={14}>
                     <View className="flex-row items-center gap-[12px]">
-                      <Image source={imagenes.repartidor} style={estilos.repartidor} />
+                      <Image source={imagenes.repartidor} style={estilos.repartidor} className="bg-carmesi-suave" />
                       <View className="flex-1">
-                        <Text className="text-[16px] font-extrabold text-tinta">{pedido.repartidor_nombre}</Text>
-                        {pedido.repartidor_vehiculo ? <Text className="text-[13px] text-gris mt-[2px]">{pedido.repartidor_vehiculo}</Text> : null}
+                        <Text className="text-16 font-extrabold text-tinta">{pedido.repartidor_nombre}</Text>
+                        {pedido.repartidor_vehiculo ? <Text className="text-13 text-gris mt-[2px]">{pedido.repartidor_vehiculo}</Text> : null}
                       </View>
                       {pedido.repartidor_telefono ? (
                         <Pressable onPress={() => Linking.openURL(`tel:${pedido.repartidor_telefono}`)} accessibilityRole="button" accessibilityLabel={`Llamar a ${pedido.repartidor_nombre}`} hitSlop={6}>
@@ -183,14 +183,14 @@ export default function SeguimientoVista() {
               <Hoja relleno={16}>
                 {items.map((it) => (
                   <View key={it.id} className="flex-row items-start gap-[8px] py-[5px]">
-                    <Text className="w-[30px] text-[15px] font-extrabold text-carmesi-oscuro">{it.cantidad}×</Text>
+                    <Text className="w-[30px] text-15 font-extrabold text-carmesi-oscuro">{it.cantidad}×</Text>
                     <View className="flex-1">
-                      <Text className="text-[15px] text-tinta" numberOfLines={2}>
+                      <Text className="text-15 text-tinta" numberOfLines={2}>
                         {it.nombre_producto_snapshot || "Plato"}
                       </Text>
-                      {textoExtras(it.extras_json) ? <Text className="text-[12.5px] text-gris">Con {textoExtras(it.extras_json)}</Text> : null}
+                      {textoExtras(it.extras_json) ? <Text className="text-12.5 text-gris">Con {textoExtras(it.extras_json)}</Text> : null}
                     </View>
-                    <Text className="text-[15px] font-bold text-tinta">{formatoMonto((Number(it.precio_unitario) || 0) * (Number(it.cantidad) || 0))}</Text>
+                    <Text className="text-15 font-bold text-tinta">{formatoMonto((Number(it.precio_unitario) || 0) * (Number(it.cantidad) || 0))}</Text>
                   </View>
                 ))}
                 <View className="bg-linea my-[10px] h-hairline" />
@@ -198,7 +198,7 @@ export default function SeguimientoVista() {
                 <Fila texto="Pago" valor={pedido.metodo_pago || "Efectivo"} />
                 <Fila texto="Total" valor={formatoMonto(Number(pedido.total_final) || 0)} fuerte />
                 {fecha && Number.isFinite(fecha.getTime()) ? (
-                  <Text className="text-[12.5px] text-gris-claro mt-[10px]">
+                  <Text className="text-12.5 text-gris-claro mt-[10px]">
                     Pedido el {fecha.toLocaleDateString("es-BO", { day: "numeric", month: "long" })} a las {fecha.toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit" })}
                   </Text>
                 ) : null}
@@ -230,13 +230,13 @@ export default function SeguimientoVista() {
 function Fila({ texto, valor, fuerte }: { texto: string; valor: string; fuerte?: boolean }) {
   return (
     <View className="flex-row justify-between py-[4px]">
-      <Text className={`${fuerte ? 'text-[18px] font-extrabold text-tinta' : 'text-[15px] text-gris'}`}>{texto}</Text>
-      <Text className={`${fuerte ? 'text-[18px] font-extrabold text-tinta' : 'text-[15px] text-tinta font-semibold'}`}>{valor}</Text>
+      <Text className={`${fuerte ? 'text-18 font-extrabold text-tinta' : 'text-15 text-gris'}`}>{texto}</Text>
+      <Text className={`${fuerte ? 'text-18 font-extrabold text-tinta' : 'text-15 text-tinta font-semibold'}`}>{valor}</Text>
     </View>
   );
 }
 
 const estilos = StyleSheet.create({
   ilustracion: { width: "100%", height: 170, marginBottom: 8 },
-  repartidor: { width: 52, height: 52, borderRadius: 26, backgroundColor: colores.carmesiSuave },
+  repartidor: { width: 52, height: 52, borderRadius: 26 },
 });

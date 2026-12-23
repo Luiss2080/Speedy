@@ -66,9 +66,9 @@ export default function VentasVista() {
           <>
             <Aparece>
               <Hoja esquina>
-                <Text className="text-[14px] text-gris">Vendido en 7 días</Text>
-                <ContadorAnimado valor={total} formato={(n) => formatoMonto(n)} className="text-[32px] font-extrabold text-tinta mt-[2px]" />
-                <Text className="text-[13.5px] text-gris mt-[4px]">
+                <Text className="text-14 text-gris">Vendido en 7 días</Text>
+                <ContadorAnimado valor={total} formato={(n) => formatoMonto(n)} className="text-32 font-extrabold text-tinta mt-[2px]" />
+                <Text className="text-13.5 text-gris mt-[4px]">
                   {pedidos} {pedidos === 1 ? "pedido" : "pedidos"} · promedio {formatoMonto(pedidos ? total / pedidos : 0)}
                 </Text>
               </Hoja>
@@ -77,7 +77,7 @@ export default function VentasVista() {
             <Aparece indice={1}>
               <Hoja>
                 <GraficoBarras datos={barras} formato={(n) => n.toFixed(0)} />
-                {!total ? <Text className="text-[13.5px] text-gris mt-[4px]" style={{ marginTop: 12 }}>Sin ventas en estos días. Los pedidos nuevos aparecen aquí al instante.</Text> : null}
+                {!total ? <Text className="text-13.5 text-gris mt-[4px]" style={{ marginTop: 12 }}>Sin ventas en estos días. Los pedidos nuevos aparecen aquí al instante.</Text> : null}
               </Hoja>
             </Aparece>
             <TituloSeccion titulo="Platos más pedidos" />
@@ -91,7 +91,7 @@ export default function VentasVista() {
                     formato={(n) => `${n} u.`}
                   />
                 ) : (
-                  <Text className="text-[13.5px] text-gris mt-[4px]">Aún no hay platos vendidos.</Text>
+                  <Text className="text-13.5 text-gris mt-[4px]">Aún no hay platos vendidos.</Text>
                 )}
               </Hoja>
             </Aparece>

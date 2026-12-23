@@ -47,7 +47,7 @@ export default function PerfilCompletoVista() {
           <OpcionHoja icono="card-outline" titulo="Métodos de pago" detalle="Tarjetas guardadas" onPress={ir("/perfil/pagos")} />
           <OpcionHoja icono="key-outline" titulo="Cambiar contraseña" detalle="Protege tu cuenta" onPress={ir("/perfil/clave")} />
           <OpcionHoja icono="notifications-outline" titulo="Notificaciones" detalle="Pedidos y promos" onPress={ir("/notificaciones")} />
-          <OpcionHoja icono="options-outline" titulo="Preferencias" detalle="Avisos, vibración y animaciones" onPress={ir("/perfil/preferencias")} ultima />
+          <OpcionHoja icono="options-outline" titulo="Preferencias" detalle="Tema, tamaño del texto, avisos y animaciones" onPress={ir("/perfil/preferencias")} ultima />
         </Hoja>
       </Aparece>
 

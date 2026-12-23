@@ -29,7 +29,7 @@ export default function RestaurantePerfil() {
         <Hoja relleno={12}>
           <OpcionHoja icono="stats-chart-outline" titulo="Ventas del local" detalle="Últimos 7 días y platos más pedidos" onPress={() => router.push("/panel/ventas" as any)} />
           <OpcionHoja icono="key-outline" titulo="Cambiar contraseña" detalle="Protege tu cuenta" onPress={() => router.push("/perfil/clave" as any)} />
-          <OpcionHoja icono="options-outline" titulo="Preferencias" detalle="Vibración y animaciones" onPress={() => router.push("/perfil/preferencias" as any)} />
+          <OpcionHoja icono="options-outline" titulo="Preferencias" detalle="Tema, tamaño del texto y animaciones" onPress={() => router.push("/perfil/preferencias" as any)} />
           <OpcionHoja icono="help-circle-outline" titulo="Centro de ayuda" detalle="Preguntas frecuentes y contacto" onPress={() => router.push("/perfil/ayuda" as any)} />
           <OpcionHoja icono="information-circle-outline" titulo="Acerca de Speedy" detalle="Versión, términos y privacidad" onPress={() => router.push("/perfil/acerca" as any)} ultima />
         </Hoja>

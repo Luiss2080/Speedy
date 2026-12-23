@@ -5,9 +5,11 @@ import { Pressable, Text, TextInput, View } from "react-native";
 import { Aparece, Aviso, BotonDegradado, Cargando, EstadoVacio, Hoja, Pantalla, TituloSeccion } from "../componentes";
 import { useProductoControlador } from "../controladores/useProductoControlador";
 import { fuenteImagen } from "../tema/imagenes";
-import { colores, formatoMonto } from "../tema/tokens";
+import { formatoMonto } from "../tema/tokens";
+import { useColores } from "../tema/useColores";
 
 export default function ProductoVista() {
+  const colores = useColores();
   const router = useRouter();
   const c = useProductoControlador();
   const p = c.producto;
@@ -33,7 +35,7 @@ export default function ProductoVista() {
             <View className="flex-row items-center gap-[12px]">
               <View className="flex-row items-center gap-[6px] bg-carmesi-suave rounded-pildora p-[4px]" accessibilityLabel={`Cantidad: ${c.cantidad}`}>
                 <BotonCantidad icono="remove" etiqueta="Uno menos" onPress={c.decrementarCantidad} deshabilitado={c.cantidad <= 1} />
-                <Text className="min-w-[24px] text-center text-[17px] font-extrabold text-tinta">{c.cantidad}</Text>
+                <Text className="min-w-[24px] text-center text-17 font-extrabold text-tinta">{c.cantidad}</Text>
                 <BotonCantidad icono="add" etiqueta="Uno más" onPress={c.incrementarCantidad} />
               </View>
               <View className="flex-1">
@@ -53,7 +55,7 @@ export default function ProductoVista() {
           <>
             <Aparece>
               <Hoja relleno={16}>
-                {p.descripcion ? <Text className="text-[15px] text-tinta leading-[22px]">{p.descripcion}</Text> : null}
+                {p.descripcion ? <Text className="text-15 text-tinta leading-22">{p.descripcion}</Text> : null}
                 <View className="flex-row flex-wrap gap-[8px] mt-[12px]">
                   {p.tiempoPreparacion ? <Etiqueta icono="time-outline" texto={p.tiempoPreparacion} /> : null}
                   {p.calorias ? <Etiqueta icono="flame-outline" texto={`${p.calorias} kcal`} /> : null}
@@ -86,8 +88,8 @@ export default function ProductoVista() {
                           <View className={`w-[24px] h-[24px] rounded-[8px] border-[2px] items-center justify-center ${marcado ? 'bg-carmesi border-carmesi' : 'border-linea'}`}>
                             {marcado ? <Ionicons name="checkmark" size={16} color={colores.blanco} /> : null}
                           </View>
-                          <Text className="flex-1 text-[15px] text-tinta font-semibold">{e.nombre}</Text>
-                          <Text className="text-[14px] font-bold text-gris">{e.precio ? `+${formatoMonto(e.precio)}` : "Gratis"}</Text>
+                          <Text className="flex-1 text-15 text-tinta font-semibold">{e.nombre}</Text>
+                          <Text className="text-14 font-bold text-gris">{e.precio ? `+${formatoMonto(e.precio)}` : "Gratis"}</Text>
                         </Pressable>
                       );
                     })}
@@ -100,7 +102,7 @@ export default function ProductoVista() {
             <Aparece indice={2}>
               <Hoja relleno={14}>
                 <TextInput
-                  className="min-h-[80px] text-[15px] text-tinta bg-campo rounded-campo p-[12px] align-top"
+                  className="min-h-[80px] text-15 text-tinta bg-campo rounded-campo p-[12px] align-top"
                   placeholder="Por ejemplo: sin cebolla, salsa aparte…"
                   placeholderTextColor={colores.grisClaro}
                   multiline
@@ -109,7 +111,7 @@ export default function ProductoVista() {
                   onChangeText={c.setInstrucciones}
                   accessibilityLabel="Indicaciones para la cocina"
                 />
-                <Text className="self-end text-[12px] text-gris-claro mt-[6px]">{c.instrucciones.length}/200</Text>
+                <Text className="self-end text-12 text-gris-claro mt-[6px]">{c.instrucciones.length}/200</Text>
               </Hoja>
             </Aparece>
           </>
@@ -120,20 +122,22 @@ export default function ProductoVista() {
 }
 
 function Etiqueta({ icono, texto }: { icono: keyof typeof Ionicons.glyphMap; texto: string }) {
+  const colores = useColores();
   return (
     <View className="flex-row items-center gap-[4px] bg-carmesi-suave rounded-pildora px-[10px] py-[5px]">
       <Ionicons name={icono} size={14} color={colores.carmesiOscuro} />
-      <Text className="text-[13px] font-bold text-carmesi-oscuro">{texto}</Text>
+      <Text className="text-13 font-bold text-carmesi-oscuro">{texto}</Text>
     </View>
   );
 }
 
 function BotonCantidad({ icono, etiqueta, onPress, deshabilitado }: { icono: "add" | "remove"; etiqueta: string; onPress: () => void; deshabilitado?: boolean }) {
+  const colores = useColores();
   return (
     <Pressable
       onPress={onPress}
       disabled={deshabilitado}
-      className="w-[40px] h-[40px] rounded-[20px] bg-white items-center justify-center" style={deshabilitado && { opacity: 0.4 }}
+      className="w-[40px] h-[40px] rounded-[20px] bg-superficie items-center justify-center" style={deshabilitado && { opacity: 0.4 }}
       hitSlop={6}
       accessibilityRole="button"
       accessibilityLabel={etiqueta}

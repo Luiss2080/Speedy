@@ -50,11 +50,11 @@ export default function AcercaVista() {
                 <View className="flex-row items-center gap-[14px]">
                   <Image source={require("../../assets/images/marca/icon.png")} style={estilos.logo} accessibilityIgnoresInvertColors accessibilityElementsHidden />
                   <View className="flex-1">
-                    <Text className="text-[22px] font-extrabold text-tinta">Speedy</Text>
-                    <Text className="text-[14px] text-gris">Tu delivery, al instante</Text>
+                    <Text className="text-22 font-extrabold text-tinta">Speedy</Text>
+                    <Text className="text-14 text-gris">Tu delivery, al instante</Text>
                   </View>
                 </View>
-                <Text className="text-[14px] text-gris leading-[21px] mt-[10px]">
+                <Text className="text-14 text-gris leading-21 mt-[10px]">
                   Pide a los restaurantes de tu ciudad, sigue tu pedido en vivo y paga en efectivo o con tarjeta. Los repartidores y los locales trabajan
                   desde la misma app.
                 </Text>
@@ -75,8 +75,8 @@ export default function AcercaVista() {
             <Hoja>
               {textos.map(([t, p], i) => (
                 <View key={t} className={`py-[12px] ${i < textos.length - 1 ? 'border-b-hairline border-b-linea' : ''}`}>
-                  <Text className="text-[15.5px] font-extrabold text-tinta">{t}</Text>
-                  <Text className="text-[14px] text-gris leading-[21px] mt-[10px]">{p}</Text>
+                  <Text className="text-15.5 font-extrabold text-tinta">{t}</Text>
+                  <Text className="text-14 text-gris leading-21 mt-[10px]">{p}</Text>
                 </View>
               ))}
             </Hoja>

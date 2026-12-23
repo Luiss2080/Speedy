@@ -85,11 +85,11 @@ export default function MenuLocalVista() {
                   <View className="flex-row items-center gap-[12px]">
                     <Image source={fuenteImagen(p.imagen, "producto", p.nombre)} style={[estilos.foto, !p.disponible && { opacity: 0.45 }]} />
                     <View className="flex-1">
-                      <Text className="text-[15px] font-bold text-tinta" numberOfLines={2}>
+                      <Text className="text-15 font-bold text-tinta" numberOfLines={2}>
                         {p.nombre}
                       </Text>
-                      <Text className="text-[14px] font-extrabold text-carmesi-oscuro mt-[2px]">{formatoMonto(Number(p.precio) || 0)}</Text>
-                      <Text className="text-[12px] font-bold mt-[2px]" style={{ color: p.disponible ? colores.exito : colores.peligro }}>
+                      <Text className="text-14 font-extrabold text-carmesi-oscuro mt-[2px]">{formatoMonto(Number(p.precio) || 0)}</Text>
+                      <Text className="text-12 font-bold mt-[2px]" style={{ color: p.disponible ? colores.exito : colores.peligro }}>
                         {p.disponible ? "Disponible" : "Agotado"}
                       </Text>
                     </View>

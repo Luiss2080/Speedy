@@ -7,10 +7,11 @@ import { Aparece, Aviso, BotonDegradado, Campo, Hoja, Pantalla } from "../compon
 import { FilaCampos } from "../componentes/FilaCampos";
 import { registrarUsuario } from "../servicios/BaseDeDatos";
 import { useAuthStore } from "../stores/useAuthStore";
-import { colores } from "../tema/tokens";
 import { reglasClave, validarRegistro, type ErroresRegistro } from "../utils/reglasClave";
+import { useColores } from "../tema/useColores";
 
 export default function RegistroVista() {
+  const colores = useColores();
   const router = useRouter();
   const { login } = useAuthStore();
   const refEmail = useRef<TextInput>(null);
@@ -111,7 +112,7 @@ export default function RegistroVista() {
               {reglas.map((r) => (
                 <View key={r.texto} className="flex-row items-center gap-[8px]">
                   <Ionicons name={r.cumple ? "checkmark-circle" : "ellipse-outline"} size={16} color={r.cumple ? colores.exito : colores.grisClaro} />
-                  <Text className="text-[13.5px] text-gris" style={r.cumple && { color: colores.tinta }}>{r.texto}</Text>
+                  <Text className="text-13.5 text-gris" style={r.cumple && { color: colores.tinta }}>{r.texto}</Text>
                 </View>
               ))}
             </View>
@@ -139,7 +140,7 @@ export default function RegistroVista() {
             <Aviso tipo="error" texto={errorServidor} />
           </View>
         ) : null}
-        <Text className="text-center text-[12.5px] text-gris-claro mt-[16px]">Las cuentas de repartidor las crea el equipo de Speedy.</Text>
+        <Text className="text-center text-12.5 text-gris-claro mt-[16px]">Las cuentas de repartidor las crea el equipo de Speedy.</Text>
       </Pantalla>
     </KeyboardAvoidingView>
   );

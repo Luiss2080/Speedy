@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BotonDegradado, useReducirMovimiento } from "../componentes";
 import { usePreferencias } from "../stores/usePreferencias";
 import { imagenes } from "../tema/imagenes";
-import { colores } from "../tema/tokens";
+import { useColores } from "../tema/useColores";
 
 const PASOS: { imagen: ImageSourcePropType; titulo: string; texto: string }[] = [
   { imagen: imagenes.onboarding1, titulo: "Todo lo que te gusta", texto: "Hamburguesas, pizza, sopas, sushi y café de los locales de tu ciudad, en un solo lugar." },
@@ -16,6 +16,7 @@ const PASOS: { imagen: ImageSourcePropType; titulo: string; texto: string }[] = 
 
 /** Bienvenida de tres pasos la primera vez que se abre la app (con «Saltar» y puntos de paginación). */
 export default function OnboardingVista() {
+  const colores = useColores();
   const router = useRouter();
   const { repaso } = useLocalSearchParams<{ repaso?: string }>();
   const marcar = usePreferencias((s) => s.marcarOnboarding);
@@ -39,13 +40,13 @@ export default function OnboardingVista() {
   };
 
   return (
-    <View className="flex-1 bg-white" style={{ paddingTop: top + 8, paddingBottom: bottom + 20 }}>
+    <View className="flex-1 bg-superficie" style={{ paddingTop: top + 8, paddingBottom: bottom + 20 }}>
       <Stack.Screen options={{ headerShown: false }} />
       <View className="flex-row items-center justify-between px-[24px] h-[44px]">
-        <Text className="text-[20px] font-extrabold text-carmesi-oscuro">Speedy</Text>
+        <Text className="text-20 font-extrabold text-carmesi-oscuro">Speedy</Text>
         {paso < PASOS.length - 1 ? (
           <Pressable onPress={terminar} hitSlop={12} accessibilityRole="button" accessibilityLabel="Saltar la bienvenida">
-            <Text className="text-[15.5px] font-bold text-gris">Saltar</Text>
+            <Text className="text-15.5 font-bold text-gris">Saltar</Text>
           </Pressable>
         ) : null}
       </View>
@@ -66,15 +67,15 @@ export default function OnboardingVista() {
           const opacidad = reducir ? 1 : x.interpolate({ inputRange: rango, outputRange: [0.3, 1, 0.3], extrapolate: "clamp" });
           return (
             <View key={p.titulo} className="items-center justify-center px-[28px]" style={{ width }} accessibilityLabel={`Paso ${i + 1} de ${PASOS.length}: ${p.titulo}`}>
-              <View className="bg-[#FFF4EC]" style={{ width: tamImagen * 1.05, height: tamImagen * 1.05, borderRadius: tamImagen }} />
+              <View className="bg-naranja/10" style={{ width: tamImagen * 1.05, height: tamImagen * 1.05, borderRadius: tamImagen }} />
               <Animated.View style={{ transform: [{ scale: escala }], opacity: opacidad, marginTop: -tamImagen * 1.05 }}>
                 <Image source={p.imagen} style={{ width: tamImagen, height: tamImagen }} resizeMode="contain" accessibilityElementsHidden />
               </Animated.View>
               <View className="mt-[28px] max-w-[520px] items-center">
-                <Text className="text-[26px] font-extrabold text-tinta text-center" accessibilityRole="header">
+                <Text className="text-26 font-extrabold text-tinta text-center" accessibilityRole="header">
                   {p.titulo}
                 </Text>
-                <Text className="mt-[10px] text-[16px] text-gris text-center leading-[23px]">{p.texto}</Text>
+                <Text className="mt-[10px] text-16 text-gris text-center leading-23">{p.texto}</Text>
               </View>
             </View>
           );

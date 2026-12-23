@@ -49,7 +49,7 @@ export function CerrarSesion() {
 export function VersionApp() {
   return (
     <View className="items-center mt-[20px]">
-      <Text className="text-[12.5px] text-gris-claro">Speedy · versión 1.0.0</Text>
+      <Text className="text-12.5 text-gris-claro">Speedy · versión 1.0.0</Text>
     </View>
   );
 }

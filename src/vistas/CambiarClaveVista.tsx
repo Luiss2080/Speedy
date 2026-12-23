@@ -7,10 +7,11 @@ import { Aparece, Aviso, BotonDegradado, Campo, DialogoApp, Hoja, Pantalla } fro
 import { FilaCampos } from "../componentes/FilaCampos";
 import { cambiarClave } from "../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../stores/useAuthStore";
-import { colores } from "../tema/tokens";
 import { reglasClave, validarCambioClave, type ErroresClave } from "../utils/reglasClave";
+import { useColores } from "../tema/useColores";
 
 export default function CambiarClaveVista() {
+  const colores = useColores();
   const router = useRouter();
   const { user } = useAuthStore();
   const refNueva = useRef<TextInput>(null);
@@ -107,7 +108,7 @@ export default function CambiarClaveVista() {
 
         <Aparece indice={1} className="mt-[16px]">
           <Hoja relleno={18}>
-            <Text className="text-[15px] font-bold text-tinta mb-[10px]">La contraseña nueva debe tener</Text>
+            <Text className="text-15 font-bold text-tinta mb-[10px]">La contraseña nueva debe tener</Text>
             {reglas.map((r) => (
               <View key={r.texto} className="flex-row items-center gap-[10px] py-[4px]" accessibilityLabel={`${r.texto}: ${r.cumple ? "cumple" : "falta"}`}>
                 <Ionicons
@@ -115,7 +116,7 @@ export default function CambiarClaveVista() {
                   size={20}
                   color={r.cumple ? colores.exito : colores.grisClaro}
                 />
-                <Text className="text-[14px] text-gris" style={r.cumple && { color: colores.tinta }}>{r.texto}</Text>
+                <Text className="text-14 text-gris" style={r.cumple && { color: colores.tinta }}>{r.texto}</Text>
               </View>
             ))}
           </Hoja>

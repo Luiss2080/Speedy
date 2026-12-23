@@ -9,8 +9,9 @@ import { usePedidoRepartidor } from "../../controladores/usePedidoRepartidor";
 import { API_URL, avanzarPedido } from "../../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../../stores/useAuthStore";
 import { imagenes } from "../../tema/imagenes";
-import { colores, formatoMonto } from "../../tema/tokens";
+import { formatoMonto } from "../../tema/tokens";
 import { puedeRecoger } from "../../utils/estadosPedido";
+import { useColores } from "../../tema/useColores";
 
 const EN_CURSO = ["confirmado", "preparando", "listo_recojo", "en_camino"];
 
@@ -24,6 +25,7 @@ function abrirMapa(direccion?: string | null) {
 }
 
 export default function EntregaActivaVista() {
+  const colores = useColores();
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string }>();
   const { repartidorInfo } = useAuthStore();
@@ -131,7 +133,7 @@ export default function EntregaActivaVista() {
                 </View>
                 {!enCamino && p.estado !== "entregado" ? (
                   <View className="flex-row items-center justify-between gap-[8px] mt-[14px] pt-[12px] border-t-hairline border-t-linea">
-                    <Text className="flex-1 text-[13px] text-gris">
+                    <Text className="flex-1 text-13 text-gris">
                       {p.estado === "listo_recojo"
                         ? "La cocina ya lo tiene listo."
                         : p.estado === "preparando"
@@ -170,14 +172,14 @@ export default function EntregaActivaVista() {
               <Hoja relleno={16}>
                 {(p.items ?? []).map((it: any) => (
                   <View key={it.id} className="flex-row items-center gap-[8px] py-[4px]">
-                    <Text className="w-[30px] text-[15px] font-extrabold text-carmesi-oscuro">{it.cantidad}×</Text>
-                    <Text className="flex-1 text-[15px] text-tinta">{it.nombre_producto_snapshot || "Plato"}</Text>
+                    <Text className="w-[30px] text-15 font-extrabold text-carmesi-oscuro">{it.cantidad}×</Text>
+                    <Text className="flex-1 text-15 text-tinta">{it.nombre_producto_snapshot || "Plato"}</Text>
                   </View>
                 ))}
                 <View className="bg-linea my-[10px] h-hairline" />
                 <View className="flex-row items-center gap-[8px] py-[4px]">
-                  <Text className="flex-1 text-[15px] text-tinta" style={{ color: colores.gris }}>Tu ganancia</Text>
-                  <Text className="text-[17px] font-extrabold text-exito">{formatoMonto(Number(p.costo_envio) || 0)}</Text>
+                  <Text className="flex-1 text-15 text-tinta" style={{ color: colores.gris }}>Tu ganancia</Text>
+                  <Text className="text-17 font-extrabold text-exito">{formatoMonto(Number(p.costo_envio) || 0)}</Text>
                 </View>
               </Hoja>
             </Aparece>
@@ -216,12 +218,13 @@ export default function EntregaActivaVista() {
 }
 
 function Paso({ texto, hecho, ahora }: { texto: string; hecho?: boolean; ahora?: boolean }) {
+  const colores = useColores();
   return (
     <View className="items-center gap-[6px]" accessible accessibilityLabel={`${texto}${hecho ? ", listo" : ahora ? ", ahora" : ""}`}>
       <View className="w-[28px] h-[28px] rounded-[14px] bg-linea items-center justify-center" style={[hecho && { backgroundColor: colores.exito }, ahora && { backgroundColor: colores.carmesi }]}>
         <Ionicons name={hecho ? "checkmark" : ahora ? "ellipse" : "ellipse-outline"} size={14} color={colores.blanco} />
       </View>
-      <Text className="text-[13.5px] font-extrabold text-gris-claro" style={(hecho || ahora) && { color: colores.tinta }}>{texto}</Text>
+      <Text className="text-13.5 font-extrabold text-gris-claro" style={(hecho || ahora) && { color: colores.tinta }}>{texto}</Text>
     </View>
   );
 }

@@ -9,8 +9,8 @@ import { useCarrito } from "../context/ContextoCarrito";
 import { API_URL } from "../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../stores/useAuthStore";
 import { imagenes } from "../tema/imagenes";
-import { colores } from "../tema/tokens";
 import { validarDireccion } from "../utils/formularios";
+import { useColores } from "../tema/useColores";
 
 type Direccion = { id: number; titulo: string; direccion: string; referencia?: string | null };
 
@@ -20,6 +20,7 @@ const iconoDe = (titulo: string): keyof typeof Ionicons.glyphMap =>
   /casa|hogar/i.test(titulo) ? "home" : /trabajo|oficina/i.test(titulo) ? "briefcase" : "location";
 
 export default function DireccionesVista() {
+  const colores = useColores();
   const router = useRouter();
   const { modo } = useLocalSearchParams<{ modo?: string }>();
   const seleccion = modo === "seleccion";
@@ -144,9 +145,9 @@ export default function DireccionesVista() {
                   <View className="flex-row items-center gap-[12px]">
                     <IconoMarca icono={iconoDe(d.titulo)} tam={44} />
                     <View className="flex-1">
-                      <Text className="text-[15.5px] font-extrabold text-tinta">{d.titulo}</Text>
-                      <Text className="text-[14px] text-tinta mt-[2px]">{d.direccion}</Text>
-                      {d.referencia ? <Text className="text-[13px] text-gris mt-[2px]">{d.referencia}</Text> : null}
+                      <Text className="text-15.5 font-extrabold text-tinta">{d.titulo}</Text>
+                      <Text className="text-14 text-tinta mt-[2px]">{d.direccion}</Text>
+                      {d.referencia ? <Text className="text-13 text-gris mt-[2px]">{d.referencia}</Text> : null}
                     </View>
                     {seleccion ? (
                       <Ionicons name={activa ? "radio-button-on" : "radio-button-off"} size={22} color={activa ? colores.carmesi : colores.grisClaro} />
@@ -198,7 +199,7 @@ export default function DireccionesVista() {
                 accessibilityState={{ checked: activo }}
               >
                 <Ionicons name={iconoDe(t)} size={16} color={activo ? colores.blanco : colores.gris} />
-                <Text className="text-[14px] font-bold text-tinta" style={activo && { color: colores.blanco }}>{t}</Text>
+                <Text className="text-14 font-bold text-tinta" style={activo && { color: colores.blanco }}>{t}</Text>
               </Pressable>
             );
           })}

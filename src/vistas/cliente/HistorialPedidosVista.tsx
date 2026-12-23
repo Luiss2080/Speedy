@@ -13,6 +13,7 @@ import { colores, formatoMonto } from "../../tema/tokens";
 import { infoEstado, pedidoActivo } from "../../utils/estadosPedido";
 import { agruparPorFecha, normalizar, totalPedido } from "../../utils/listas";
 import { armarRepeticion } from "../../utils/repetir";
+import { useColores } from "../../tema/useColores";
 
 type Filtro = "todos" | "activos" | "entregados" | "cancelados";
 type Orden = "recientes" | "antiguos" | "mayor" | "menor";
@@ -310,6 +311,7 @@ function TarjetaPedido({
   onMenu: () => void;
   onRepetir: () => void;
 }) {
+  const colores = useColores();
   const fecha = new Date(p.fecha_creacion);
   const activo = pedidoActivo(p.estado);
   const cuando = Number.isFinite(fecha.getTime())
@@ -329,10 +331,10 @@ function TarjetaPedido({
           >
             <MarcadorImagen valor={p.restaurante_logo} tipo="portada" nombre={p.restaurante_nombre} style={estilos.logo} />
             <View className="flex-1">
-              <Text className="text-[16px] font-extrabold text-tinta" numberOfLines={1}>
+              <Text className="text-16 font-extrabold text-tinta" numberOfLines={1}>
                 {p.restaurante_nombre || "Restaurante"}
               </Text>
-              <Text className="text-[13px] text-gris mt-[2px]">{cuando}</Text>
+              <Text className="text-13 text-gris mt-[2px]">{cuando}</Text>
             </View>
           </Pulsa>
           <ChipEstado estado={p.estado} />
@@ -342,8 +344,8 @@ function TarjetaPedido({
         </View>
         <View className="bg-linea my-[12px] h-hairline" />
         <View className="flex-row items-center gap-[12px]">
-          <Text className="flex-1 text-[14px] text-gris font-semibold">Pedido #{p.codigo_seguimiento || p.id}</Text>
-          <Text className="text-[17px] font-extrabold text-tinta">{formatoMonto(totalPedido(p))}</Text>
+          <Text className="flex-1 text-14 text-gris font-semibold">Pedido #{p.codigo_seguimiento || p.id}</Text>
+          <Text className="text-17 font-extrabold text-tinta">{formatoMonto(totalPedido(p))}</Text>
         </View>
         <View className="mt-[12px]">
           {activo ? (

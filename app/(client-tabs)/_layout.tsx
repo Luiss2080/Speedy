@@ -5,11 +5,12 @@ import { Platform } from "react-native";
 
 import { HapticTab } from "@/components/haptic-tab";
 import { IconSymbol } from "@/components/ui/icon-symbol";
-import { colores } from "../../src/tema/tokens";
 import { useReducirMovimiento } from "../../src/componentes/useReducirMovimiento";
 import { useDisposicion } from "../../src/componentes/useDisposicion";
+import { useColores } from "../../src/tema/useColores";
 
 export default function TabLayout() {
+  const colores = useColores();
   // Al cambiar de pestaña la pantalla entra con un pequeño desplazamiento (sin él si se pidió reducir movimiento).
   const reducir = useReducirMovimiento();
   // En tablet las pestañas quedan agrupadas al centro (no repartidas en todo el ancho).

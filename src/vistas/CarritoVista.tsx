@@ -8,10 +8,12 @@ import { useCarritoControlador } from "../controladores/useCarritoControlador";
 import { API_URL } from "../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../stores/useAuthStore";
 import { imagenes } from "../tema/imagenes";
-import { colores, formatoMonto } from "../tema/tokens";
+import { formatoMonto } from "../tema/tokens";
 import { textoTarjeta } from "../utils/tarjetas";
+import { useColores } from "../tema/useColores";
 
 export default function CarritoVista() {
+  const colores = useColores();
   const c = useCarritoControlador();
   const { router } = c;
   const { user } = useAuthStore();
@@ -92,21 +94,21 @@ export default function CarritoVista() {
                   <View key={i.id} className={`flex-row gap-[12px] p-[8px] py-[12px] ${n < c.items.length - 1 ? 'border-b-hairline border-b-linea' : ''}`}>
                     <MarcadorImagen valor={i.imagen} tipo="producto" nombre={i.nombre} style={estilos.foto} />
                     <View className="flex-1">
-                      <Text className="text-[15.5px] font-extrabold text-tinta" numberOfLines={2}>
+                      <Text className="text-15.5 font-extrabold text-tinta" numberOfLines={2}>
                         {i.nombre}
                       </Text>
                       {i.extrasSeleccionados?.length ? (
-                        <Text className="text-[12.5px] text-gris mt-[2px]" numberOfLines={2}>
+                        <Text className="text-12.5 text-gris mt-[2px]" numberOfLines={2}>
                           {i.extrasSeleccionados.map((e) => e.nombre).join(", ")}
                         </Text>
                       ) : null}
                       {i.instrucciones ? (
-                        <Text className="text-[12.5px] text-gris mt-[2px]" numberOfLines={1}>
+                        <Text className="text-12.5 text-gris mt-[2px]" numberOfLines={1}>
                           «{i.instrucciones}»
                         </Text>
                       ) : null}
                       <View className="flex-row items-center justify-between mt-[8px]">
-                        <Text className="text-[15.5px] font-extrabold text-carmesi-oscuro">{formatoMonto(i.precio * i.cantidad)}</Text>
+                        <Text className="text-15.5 font-extrabold text-carmesi-oscuro">{formatoMonto(i.precio * i.cantidad)}</Text>
                         <View className="flex-row items-center gap-[6px] bg-carmesi-suave rounded-pildora p-[3px]">
                           <BotonMini
                             icono={i.cantidad === 1 ? "trash-outline" : "remove"}
@@ -133,12 +135,12 @@ export default function CarritoVista() {
                   <Pressable
                     key={t}
                     onPress={() => c.setTipoServicio(t)}
-                    className={`flex-1 items-center gap-[6px] py-[14px] border-[2px] rounded-boton ${activo ? 'border-carmesi bg-carmesi-suave' : 'bg-white border-linea'}`}
+                    className={`flex-1 items-center gap-[6px] py-[14px] border-[2px] rounded-boton ${activo ? 'border-carmesi bg-carmesi-suave' : 'bg-superficie border-linea'}`}
                     accessibilityRole="radio"
                     accessibilityState={{ checked: activo }}
                   >
                     <Ionicons name={t === "delivery" ? "bicycle" : "storefront"} size={22} color={activo ? colores.carmesi : colores.gris} />
-                    <Text className="text-[14px] font-bold text-gris" style={activo && { color: colores.carmesiOscuro }}>{t === "delivery" ? "Delivery" : "Retiro en local"}</Text>
+                    <Text className="text-14 font-bold text-gris" style={activo && { color: colores.carmesiOscuro }}>{t === "delivery" ? "Delivery" : "Retiro en local"}</Text>
                   </Pressable>
                 );
               })}
@@ -172,15 +174,15 @@ export default function CarritoVista() {
                 {c.cupon ? (
                   <View className="flex-row items-center gap-[10px]">
                     <Ionicons name="pricetag" size={18} color={colores.exito} />
-                    <Text className="flex-1 text-[15px] font-bold text-exito">Cupón {c.cupon.codigo || ""} aplicado</Text>
+                    <Text className="flex-1 text-15 font-bold text-exito">Cupón {c.cupon.codigo || ""} aplicado</Text>
                     <Pressable onPress={c.removerCupon} accessibilityRole="button" accessibilityLabel="Quitar cupón" hitSlop={8}>
-                      <Text className="text-[14px] font-bold text-peligro">Quitar</Text>
+                      <Text className="text-14 font-bold text-peligro">Quitar</Text>
                     </Pressable>
                   </View>
                 ) : (
                   <View className="flex-row items-center gap-[10px]">
                     <TextInput
-                      className="flex-1 h-[48px] rounded-campo bg-campo px-[14px] text-[15px] text-tinta"
+                      className="flex-1 h-[48px] rounded-campo bg-campo px-[14px] text-15 text-tinta"
                       placeholder="Código de cupón"
                       placeholderTextColor={colores.grisClaro}
                       autoCapitalize="characters"
@@ -194,9 +196,9 @@ export default function CarritoVista() {
                     </Pressable>
                   </View>
                 )}
-                {errorCupon ? <Text className="text-peligro text-[13px] mt-[6px]">{errorCupon}</Text> : null}
+                {errorCupon ? <Text className="text-peligro text-13 mt-[6px]">{errorCupon}</Text> : null}
                 <TextInput
-                  className="mt-[12px] min-h-[64px] text-[15px] text-tinta bg-campo rounded-campo p-[12px] align-top"
+                  className="mt-[12px] min-h-[64px] text-15 text-tinta bg-campo rounded-campo p-[12px] align-top"
                   placeholder="Notas para el repartidor (timbre, referencia…)"
                   placeholderTextColor={colores.grisClaro}
                   multiline
@@ -295,15 +297,16 @@ export default function CarritoVista() {
 function Fila({ texto, valor, fuerte, color }: { texto: string; valor: string; fuerte?: boolean; color?: string }) {
   return (
     <View className="flex-row justify-between py-[5px]">
-      <Text className={`${fuerte ? 'text-[18px] font-extrabold text-tinta' : 'text-[15px] text-gris'}`}>{texto}</Text>
-      <Text className={`${fuerte ? 'text-[18px] font-extrabold text-tinta' : 'text-[15px] text-tinta font-semibold'}`} style={color ? { color } : null}>{valor}</Text>
+      <Text className={`${fuerte ? 'text-18 font-extrabold text-tinta' : 'text-15 text-gris'}`}>{texto}</Text>
+      <Text className={`${fuerte ? 'text-18 font-extrabold text-tinta' : 'text-15 text-tinta font-semibold'}`} style={color ? { color } : null}>{valor}</Text>
     </View>
   );
 }
 
 function BotonMini({ icono, etiqueta, onPress }: { icono: keyof typeof Ionicons.glyphMap; etiqueta: string; onPress: () => void }) {
+  const colores = useColores();
   return (
-    <Pressable onPress={onPress} className="w-[32px] h-[32px] rounded-campo bg-white items-center justify-center" hitSlop={6} accessibilityRole="button" accessibilityLabel={etiqueta}>
+    <Pressable onPress={onPress} className="w-[32px] h-[32px] rounded-campo bg-superficie items-center justify-center" hitSlop={6} accessibilityRole="button" accessibilityLabel={etiqueta}>
       <Ionicons name={icono} size={16} color={colores.carmesiOscuro} />
     </Pressable>
   );

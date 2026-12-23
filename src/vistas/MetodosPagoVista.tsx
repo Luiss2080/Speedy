@@ -7,12 +7,14 @@ import { Pressable, Text, View } from "react-native";
 import { Aparece, Aviso, BotonDegradado, Campo, Cargando, DialogoApp, EstadoVacio, Grilla, Hoja, HojaApp, Pantalla } from "../componentes";
 import { API_URL } from "../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../stores/useAuthStore";
-import { colores, degradadoMarca, degradadoOscuro } from "../tema/tokens";
+import { degradadoMarca, degradadoOscuro } from "../tema/tokens";
 import { CLASES_TARJETA, type ClaseTarjeta, digitosValidos, nombreClase, type Tarjeta, textoTarjeta } from "../utils/tarjetas";
+import { useColores } from "../tema/useColores";
 
 /** Solo se guardan el tipo (crédito o débito) y los 4 últimos dígitos: nunca el número completo ni la red. */
 
 export default function MetodosPagoVista() {
+  const colores = useColores();
   const router = useRouter();
   const { user } = useAuthStore();
   const [tarjetas, setTarjetas] = useState<Tarjeta[]>([]);
@@ -100,12 +102,12 @@ export default function MetodosPagoVista() {
         <Aparece>
           <Hoja relleno={14}>
             <View className="flex-row items-center gap-[12px]">
-              <View className="w-[44px] h-[44px] rounded-[14px] bg-[#D1FAE5] items-center justify-center">
+              <View className="w-[44px] h-[44px] rounded-[14px] bg-exito/15 items-center justify-center">
                 <Ionicons name="cash-outline" size={22} color={colores.exito} />
               </View>
               <View className="flex-1">
-                <Text className="text-[15.5px] font-extrabold text-tinta">Efectivo</Text>
-                <Text className="text-[13px] text-gris mt-[2px]">Pagas al recibir tu pedido</Text>
+                <Text className="text-15.5 font-extrabold text-tinta">Efectivo</Text>
+                <Text className="text-13 text-gris mt-[2px]">Pagas al recibir tu pedido</Text>
               </View>
             </View>
           </Hoja>
@@ -125,17 +127,17 @@ export default function MetodosPagoVista() {
                   <View className="flex-row justify-between items-center">
                     <View className="flex-row items-center gap-[8px]">
                       <Ionicons name="card" size={22} color={colores.blanco} />
-                      <Text className="text-white text-[18px] font-extrabold">{nombreClase(t.clase)}</Text>
+                      <Text className="text-white text-18 font-extrabold">{nombreClase(t.clase)}</Text>
                     </View>
                     <Pressable onPress={() => setBorrar(t)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Quitar tarjeta de ${nombreClase(t.clase).toLowerCase()} terminada en ${t.ultimos_digitos}`}>
                       <Ionicons name="trash-outline" size={20} color={colores.blanco} />
                     </Pressable>
                   </View>
-                  <Text className="text-white text-[20px] tracking-[2px] font-bold mt-[24px]" accessibilityLabel={`Terminada en ${t.ultimos_digitos}`}>
+                  <Text className="text-white text-20 tracking-[2px] font-bold mt-[24px]" accessibilityLabel={`Terminada en ${t.ultimos_digitos}`}>
                     ••••  ••••  ••••  {t.ultimos_digitos}
                   </Text>
                   <View className="flex-row items-end justify-between mt-[10px]">
-                    <Text className="flex-1 text-[rgba(255,255,255,0.85)] text-[13px] tracking-[1px]">{user?.nombre?.toUpperCase()}</Text>
+                    <Text className="flex-1 text-[rgba(255,255,255,0.85)] text-13 tracking-[1px]">{user?.nombre?.toUpperCase()}</Text>
                     <View className="w-[38px] h-[28px] rounded-[6px] bg-[rgba(255,255,255,0.35)] border border-[rgba(255,255,255,0.55)]" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
                   </View>
                 </LinearGradient>
@@ -154,14 +156,14 @@ export default function MetodosPagoVista() {
         onCerrar={() => setFormulario(false)}
         pie={<BotonDegradado texto="Guardar tarjeta" icono="save-outline" onPress={guardar} cargando={guardando} />}
       >
-        <Text className="text-[13px] font-bold text-gris mb-[8px]">Tipo de tarjeta</Text>
+        <Text className="text-13 font-bold text-gris mb-[8px]">Tipo de tarjeta</Text>
         <View className="flex-row gap-[10px] mb-[14px]" accessibilityRole="radiogroup">
           {CLASES_TARJETA.map((c) => {
             const activo = clase === c.id;
             return (
               <Pressable key={c.id} onPress={() => setClase(c.id)} className={`flex-1 flex-row gap-[8px] h-[44px] rounded-pildora border items-center justify-center ${activo ? 'bg-carmesi border-carmesi' : 'border-linea'}`} accessibilityRole="radio" accessibilityState={{ checked: activo }} accessibilityLabel={c.texto}>
                 <Ionicons name={activo ? "card" : "card-outline"} size={18} color={activo ? colores.blanco : colores.carmesiOscuro} />
-                <Text className="text-[14px] font-bold text-tinta" style={activo && { color: colores.blanco }}>{c.texto}</Text>
+                <Text className="text-14 font-bold text-tinta" style={activo && { color: colores.blanco }}>{c.texto}</Text>
               </Pressable>
             );
           })}

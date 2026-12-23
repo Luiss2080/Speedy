@@ -9,8 +9,10 @@ import { aceptarPedido } from "../../servicios/BaseDeDatos";
 import { authHeaders } from "../../stores/useAuthStore";
 import { imagenes } from "../../tema/imagenes";
 import { colores, formatoMonto } from "../../tema/tokens";
+import { useColores } from "../../tema/useColores";
 
 export default function PedidoAceptacionVista() {
+  const colores = useColores();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { pedido: p, estado, reintentar } = usePedidoRepartidor(id);
@@ -80,19 +82,19 @@ export default function PedidoAceptacionVista() {
               <Hoja relleno={16}>
                 {items.map((it) => (
                   <View key={it.id} className="flex-row items-center gap-[8px] py-[4px]">
-                    <Text className="w-[30px] text-[15px] font-extrabold text-carmesi-oscuro">{it.cantidad}×</Text>
-                    <Text className="flex-1 text-[15px] text-tinta">{it.nombre_producto_snapshot || "Plato"}</Text>
+                    <Text className="w-[30px] text-15 font-extrabold text-carmesi-oscuro">{it.cantidad}×</Text>
+                    <Text className="flex-1 text-15 text-tinta">{it.nombre_producto_snapshot || "Plato"}</Text>
                   </View>
                 ))}
                 <View className="bg-linea my-[10px] h-hairline" />
                 <View className="flex-row items-center gap-[8px] py-[4px]">
                   <Ionicons name={/tarjeta/i.test(p.metodo_pago || "") ? "card-outline" : "cash-outline"} size={18} color={colores.gris} />
-                  <Text className="flex-1 text-[15px] text-tinta">{/tarjeta/i.test(p.metodo_pago || "") ? "Ya pagado con tarjeta" : `Cobrar ${formatoMonto(Number(p.total_final) || 0)} en efectivo`}</Text>
+                  <Text className="flex-1 text-15 text-tinta">{/tarjeta/i.test(p.metodo_pago || "") ? "Ya pagado con tarjeta" : `Cobrar ${formatoMonto(Number(p.total_final) || 0)} en efectivo`}</Text>
                 </View>
                 {p.notas ? (
                   <View className="flex-row items-center gap-[8px] py-[4px]">
                     <Ionicons name="chatbubble-ellipses-outline" size={18} color={colores.gris} />
-                    <Text className="flex-1 text-[15px] text-tinta">«{p.notas}»</Text>
+                    <Text className="flex-1 text-15 text-tinta">«{p.notas}»</Text>
                   </View>
                 ) : null}
               </Hoja>
@@ -126,9 +128,9 @@ function Parada({ icono, color, titulo, detalle, etiqueta }: { icono: keyof type
         <Ionicons name={icono} size={18} color={colores.blanco} />
       </View>
       <View className="flex-1">
-        <Text className="text-[12px] font-extrabold text-gris-claro uppercase tracking-[0.5px]">{etiqueta}</Text>
-        <Text className="text-[16px] font-extrabold text-tinta mt-[1px]">{titulo}</Text>
-        <Text className="text-[13.5px] text-gris mt-[2px]">{detalle}</Text>
+        <Text className="text-12 font-extrabold text-gris-claro uppercase tracking-[0.5px]">{etiqueta}</Text>
+        <Text className="text-16 font-extrabold text-tinta mt-[1px]">{titulo}</Text>
+        <Text className="text-13.5 text-gris mt-[2px]">{detalle}</Text>
       </View>
     </View>
   );

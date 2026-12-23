@@ -1,8 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 
-import { colores, degradadoMarca, radios, tipografia } from "../tema/tokens";
+import { colores, degradadoMarca, tipografia } from "../tema/tokens";
 import { Pulsa } from "./Pulsa";
 
 type Props = {
@@ -21,7 +21,7 @@ export function BotonDegradado({ texto, onPress, icono, cargando, deshabilitado,
   const contenido = cargando ? (
     <ActivityIndicator color={secundario ? colores.carmesi : colores.blanco} />
   ) : (
-    <View style={estilos.fila}>
+    <View className="flex-row items-center gap-[8px]">
       {icono ? <Ionicons name={icono} size={20} color={secundario ? colores.carmesiOscuro : colores.blanco} /> : null}
       <Text style={[tipografia.boton, secundario && { color: colores.carmesiOscuro }]}>{texto}</Text>
     </View>
@@ -35,18 +35,12 @@ export function BotonDegradado({ texto, onPress, icono, cargando, deshabilitado,
       style={{ opacity: deshabilitado ? 0.55 : 1 }}
     >
       {secundario ? (
-        <View style={[estilos.base, estilos.secundario]}>{contenido}</View>
+        <View className="h-[54px] rounded-pildora items-center justify-center px-[24px] border-[1.5px] border-carmesi bg-white">{contenido}</View>
       ) : (
-        <LinearGradient colors={degradadoMarca} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={estilos.base}>
+        <LinearGradient colors={degradadoMarca} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} className="h-[54px] rounded-pildora items-center justify-center px-[24px]">
           {contenido}
         </LinearGradient>
       )}
     </Pulsa>
   );
 }
-
-const estilos = StyleSheet.create({
-  base: { height: 54, borderRadius: radios.pildora, alignItems: "center", justifyContent: "center", paddingHorizontal: 24 },
-  secundario: { borderWidth: 1.5, borderColor: colores.carmesi, backgroundColor: colores.blanco },
-  fila: { flexDirection: "row", alignItems: "center", gap: 8 },
-});

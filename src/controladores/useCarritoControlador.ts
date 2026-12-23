@@ -5,6 +5,7 @@ import { useContext, useEffect, useState } from "react";
 import { ContextoCarrito } from "../context/ContextoCarrito";
 import { API_URL, crearPedido } from "../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../stores/useAuthStore";
+import { metodoPagoTarjeta } from "../utils/tarjetas";
 
 /** Qué falta para poder confirmar el pedido (null si está todo). */
 export function faltaParaPedir(o: { cantidad: number; tipoServicio: string; direccion: unknown; metodoPago: string; tarjeta: unknown }): string | null {
@@ -61,7 +62,7 @@ export const useCarritoControlador = () => {
       // Con cupón de envío gratis el servidor cobra la tarifa y se descuenta igual.
       descuento: ctx.descuento + (ctx.cupon?.tipo === "envio_gratis" && tipoServicio === "delivery" ? ctx.envioBase : 0),
       items: items.map((i) => ({ producto_id: Number(i.producto_id), cantidad: i.cantidad, precio: i.precio })),
-      metodo_pago: metodoPago === "Tarjeta" && tarjeta ? `Tarjeta ${tarjeta.marca} ${tarjeta.ultimos_digitos}` : metodoPago,
+      metodo_pago: metodoPago === "Tarjeta" && tarjeta ? metodoPagoTarjeta(tarjeta) : metodoPago,
       notas,
       direccion_entrega_id: tipoServicio === "delivery" ? direccionEntrega?.id : null,
       direccion_origen: items[0]?.restaurante,

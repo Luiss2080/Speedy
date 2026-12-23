@@ -9,6 +9,7 @@ import { API_URL } from "../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../stores/useAuthStore";
 import { imagenes } from "../tema/imagenes";
 import { colores, formatoMonto, radios } from "../tema/tokens";
+import { textoTarjeta } from "../utils/tarjetas";
 
 export default function CarritoVista() {
   const c = useCarritoControlador();
@@ -155,7 +156,7 @@ export default function CarritoVista() {
                 )}
                 <OpcionHoja
                   icono={c.metodoPago === "Tarjeta" ? "card-outline" : "cash-outline"}
-                  titulo={c.metodoPago === "Tarjeta" ? (c.tarjeta ? `${c.tarjeta.marca} •••• ${c.tarjeta.ultimos_digitos}` : "Tarjeta") : "Efectivo"}
+                  titulo={c.metodoPago === "Tarjeta" ? (c.tarjeta ? textoTarjeta(c.tarjeta) : "Tarjeta") : "Efectivo"}
                   detalle="Método de pago"
                   onPress={() => setVerTarjetas(true)}
                   ultima
@@ -240,7 +241,7 @@ export default function CarritoVista() {
           <OpcionHoja
             key={t.id}
             icono="card-outline"
-            titulo={`${t.marca} •••• ${t.ultimos_digitos}`}
+            titulo={textoTarjeta(t)}
             detalle={t.titular || "Tarjeta guardada"}
             derecha={c.metodoPago === "Tarjeta" && c.tarjeta?.id === t.id ? <Ionicons name="checkmark-circle" size={22} color={colores.carmesi} /> : undefined}
             onPress={() => {

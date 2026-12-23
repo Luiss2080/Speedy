@@ -8,12 +8,9 @@ import { Aparece, Aviso, BotonDegradado, Campo, Cargando, DialogoApp, EstadoVaci
 import { API_URL } from "../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../stores/useAuthStore";
 import { colores, degradadoMarca, degradadoOscuro, radios } from "../tema/tokens";
+import { CLASES_TARJETA, type ClaseTarjeta, digitosValidos, nombreClase, type Tarjeta, textoTarjeta } from "../utils/tarjetas";
 
-type Tarjeta = { id: number; marca: string; ultimos_digitos: string };
-const MARCAS = ["Visa", "Mastercard", "Amex"] as const;
-
-/** Solo se guardan la marca y los 4 últimos dígitos: nunca el número completo. */
-export const digitosValidos = (d: string) => /^\d{4}$/.test(d);
+/** Solo se guardan el tipo (crédito o débito) y los 4 últimos dígitos: nunca el número completo ni la red. */
 
 export default function MetodosPagoVista() {
   const router = useRouter();
@@ -21,7 +18,7 @@ export default function MetodosPagoVista() {
   const [tarjetas, setTarjetas] = useState<Tarjeta[]>([]);
   const [estado, setEstado] = useState<"cargando" | "listo" | "error">("cargando");
   const [formulario, setFormulario] = useState(false);
-  const [marca, setMarca] = useState<string>("Visa");
+  const [clase, setClase] = useState<ClaseTarjeta>("credito");
   const [digitos, setDigitos] = useState("");
   const [errorDigitos, setErrorDigitos] = useState<string | undefined>();
   const [guardando, setGuardando] = useState(false);
@@ -46,7 +43,7 @@ export default function MetodosPagoVista() {
   }, [cargar]);
 
   const abrir = () => {
-    setMarca("Visa");
+    setClase("credito");
     setDigitos("");
     setErrorDigitos(undefined);
     setErrorGuardar(null);
@@ -63,7 +60,7 @@ export default function MetodosPagoVista() {
       const res = await fetch(`${API_URL}/pagos`, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...authHeaders() },
-        body: JSON.stringify({ marca, ultimos_digitos: digitos }),
+        body: JSON.stringify({ clase, ultimos_digitos: digitos }),
       });
       if (!res.ok) throw new Error(String(res.status));
       setFormulario(false);
@@ -126,22 +123,28 @@ export default function MetodosPagoVista() {
               <Aparece key={t.id} indice={i + 1} style={{ marginBottom: 14 }}>
                 <LinearGradient colors={i % 2 ? degradadoOscuro : degradadoMarca} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={estilos.tarjeta}>
                   <View style={estilos.tarjetaArriba}>
-                    <Text style={estilos.marca}>{t.marca}</Text>
-                    <Pressable onPress={() => setBorrar(t)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Quitar tarjeta ${t.marca} terminada en ${t.ultimos_digitos}`}>
+                    <View style={estilos.tipo}>
+                      <Ionicons name="card" size={22} color={colores.blanco} />
+                      <Text style={estilos.tipoTexto}>{nombreClase(t.clase)}</Text>
+                    </View>
+                    <Pressable onPress={() => setBorrar(t)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Quitar tarjeta de ${nombreClase(t.clase).toLowerCase()} terminada en ${t.ultimos_digitos}`}>
                       <Ionicons name="trash-outline" size={20} color={colores.blanco} />
                     </Pressable>
                   </View>
                   <Text style={estilos.numero} accessibilityLabel={`Terminada en ${t.ultimos_digitos}`}>
                     ••••  ••••  ••••  {t.ultimos_digitos}
                   </Text>
-                  <Text style={estilos.titular}>{user?.nombre?.toUpperCase()}</Text>
+                  <View style={estilos.tarjetaAbajo}>
+                    <Text style={estilos.titular}>{user?.nombre?.toUpperCase()}</Text>
+                    <View style={estilos.chipTarjeta} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+                  </View>
                 </LinearGradient>
               </Aparece>
             ))
           )}
         </View>
         <View style={{ marginTop: 6 }}>
-          <Aviso tipo="info" texto="Por tu seguridad, Speedy solo guarda la marca y los 4 últimos números." />
+          <Aviso tipo="info" texto="Por tu seguridad, Speedy solo guarda si es de crédito o débito y los 4 últimos números." />
         </View>
       </Pantalla>
 
@@ -151,12 +154,14 @@ export default function MetodosPagoVista() {
         onCerrar={() => setFormulario(false)}
         pie={<BotonDegradado texto="Guardar tarjeta" icono="save-outline" onPress={guardar} cargando={guardando} />}
       >
-        <View style={estilos.marcas}>
-          {MARCAS.map((m) => {
-            const activo = marca === m;
+        <Text style={estilos.etiqueta}>Tipo de tarjeta</Text>
+        <View style={estilos.clases} accessibilityRole="radiogroup">
+          {CLASES_TARJETA.map((c) => {
+            const activo = clase === c.id;
             return (
-              <Pressable key={m} onPress={() => setMarca(m)} style={[estilos.chip, activo && estilos.chipActivo]} accessibilityRole="radio" accessibilityState={{ checked: activo }}>
-                <Text style={[estilos.chipTexto, activo && { color: colores.blanco }]}>{m}</Text>
+              <Pressable key={c.id} onPress={() => setClase(c.id)} style={[estilos.chip, activo && estilos.chipActivo]} accessibilityRole="radio" accessibilityState={{ checked: activo }} accessibilityLabel={c.texto}>
+                <Ionicons name={activo ? "card" : "card-outline"} size={18} color={activo ? colores.blanco : colores.carmesiOscuro} />
+                <Text style={[estilos.chipTexto, activo && { color: colores.blanco }]}>{c.texto}</Text>
               </Pressable>
             );
           })}
@@ -180,7 +185,7 @@ export default function MetodosPagoVista() {
         visible={!!borrar}
         icono="trash-outline"
         titulo="¿Quitar la tarjeta?"
-        mensaje={borrar ? `${borrar.marca} terminada en ${borrar.ultimos_digitos}.` : ""}
+        mensaje={borrar ? `${textoTarjeta(borrar)}.` : ""}
         textoAceptar="Quitar"
         textoCancelar="Cancelar"
         onCancelar={() => setBorrar(null)}
@@ -197,11 +202,15 @@ const estilos = StyleSheet.create({
   detalle: { fontSize: 13, color: colores.gris, marginTop: 2 },
   tarjeta: { borderRadius: radios.tarjeta, padding: 20, minHeight: 170, justifyContent: "space-between" },
   tarjetaArriba: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  marca: { color: colores.blanco, fontSize: 20, fontWeight: "900", fontStyle: "italic" },
+  tipo: { flexDirection: "row", alignItems: "center", gap: 8 },
+  tipoTexto: { color: colores.blanco, fontSize: 18, fontWeight: "800" },
+  tarjetaAbajo: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginTop: 10 },
+  chipTarjeta: { width: 38, height: 28, borderRadius: 6, backgroundColor: "rgba(255,255,255,0.35)", borderWidth: 1, borderColor: "rgba(255,255,255,0.55)" },
   numero: { color: colores.blanco, fontSize: 20, letterSpacing: 2, fontWeight: "700", marginTop: 24 },
-  titular: { color: "rgba(255,255,255,0.85)", fontSize: 13, letterSpacing: 1, marginTop: 10 },
-  marcas: { flexDirection: "row", gap: 8, marginBottom: 14 },
-  chip: { paddingHorizontal: 16, height: 38, borderRadius: radios.pildora, borderWidth: 1, borderColor: colores.linea, justifyContent: "center" },
+  titular: { flex: 1, color: "rgba(255,255,255,0.85)", fontSize: 13, letterSpacing: 1 },
+  etiqueta: { fontSize: 13, fontWeight: "700", color: colores.gris, marginBottom: 8 },
+  clases: { flexDirection: "row", gap: 10, marginBottom: 14 },
+  chip: { flex: 1, flexDirection: "row", gap: 8, height: 44, borderRadius: radios.pildora, borderWidth: 1, borderColor: colores.linea, alignItems: "center", justifyContent: "center" },
   chipActivo: { backgroundColor: colores.carmesi, borderColor: colores.carmesi },
   chipTexto: { fontSize: 14, fontWeight: "700", color: colores.tinta },
 });

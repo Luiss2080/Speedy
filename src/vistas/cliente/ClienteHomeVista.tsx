@@ -123,6 +123,10 @@ export default function ClienteHomeVista() {
           ))}
           <View style={{ width: 28 }} />
         </ScrollView>
+        <Pressable onPress={() => router.push("/promociones" as any)} style={estilos.verCupones} hitSlop={8} accessibilityRole="link" accessibilityLabel="Ver todos los cupones">
+          <Ionicons name="pricetags-outline" size={16} color={colores.carmesiOscuro} />
+          <Text style={estilos.verCuponesTexto}>Ver todos los cupones</Text>
+        </Pressable>
       </Aparece>
 
       <TituloSeccion titulo="Accesos rápidos" />
@@ -245,6 +249,8 @@ function TarjetaRestaurante({ r, onPress }: { r: any; onPress: () => void }) {
 }
 
 const estilos = StyleSheet.create({
+  verCupones: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-end", marginTop: 8 },
+  verCuponesTexto: { color: colores.carmesiOscuro, fontWeight: "700", fontSize: 14 },
   buscador: {
     flexDirection: "row",
     alignItems: "center",

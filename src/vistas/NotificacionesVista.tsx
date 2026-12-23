@@ -233,6 +233,16 @@ export default function NotificacionesVista() {
                 }}
               />
             ) : null}
+            {tipoNotificacion(menu) === "promo" ? (
+              <OpcionHoja
+                icono="pricetags-outline"
+                titulo="Ver promociones"
+                onPress={() => {
+                  setMenu(null);
+                  router.push("/promociones" as any);
+                }}
+              />
+            ) : null}
             {tipoNotificacion(menu) === "reclamo" ? (
               <OpcionHoja
                 icono="chatbubbles-outline"

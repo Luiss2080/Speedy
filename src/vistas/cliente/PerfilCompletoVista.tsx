@@ -34,6 +34,7 @@ export default function PerfilCompletoVista() {
         <Hoja relleno={12}>
           <OpcionHoja icono="receipt-outline" titulo="Mis pedidos" detalle="Sigue y repite tus pedidos" onPress={ir("/(client-tabs)/pedidos")} />
           <OpcionHoja icono="heart-outline" titulo="Favoritos" detalle={favoritos.length ? `${favoritos.length} ${favoritos.length === 1 ? "guardado" : "guardados"}` : "Aún no guardaste platos"} onPress={ir("/favoritos")} />
+          <OpcionHoja icono="pricetags-outline" titulo="Promociones" detalle="Cupones vigentes para tu carrito" onPress={ir("/promociones")} />
           <OpcionHoja icono="stats-chart-outline" titulo="Mis estadísticas" detalle="Cuánto gastas y dónde pides más" onPress={ir("/perfil/estadisticas")} />
           <OpcionHoja icono="bag-handle-outline" titulo="Carrito" detalle={cantidadItems ? `${cantidadItems} en el carrito` : "Vacío"} onPress={ir("/carrito")} ultima />
         </Hoja>

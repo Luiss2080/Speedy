@@ -90,10 +90,10 @@ export default function ClienteHomeVista() {
       onRecargar={recargar}
     >
       <Aparece>
-        <View style={estilos.buscador}>
+        <View className="flex-row items-center gap-[10px] h-[54px] px-[18px] rounded-pildora bg-white" style={sombra}>
           <Ionicons name="search" size={20} color={colores.gris} />
           <TextInput
-            style={estilos.buscadorTexto}
+            className="flex-1 text-[15.5px] text-tinta py-0"
             placeholder="Busca un restaurante o un plato"
             placeholderTextColor={colores.grisClaro}
             value={busqueda}
@@ -115,29 +115,29 @@ export default function ClienteHomeVista() {
           showsHorizontalScrollIndicator={false}
           snapToInterval={anchoBanner + 12}
           decelerationRate="fast"
-          contentContainerStyle={{ gap: 12, paddingVertical: 4 }}
-          style={{ marginHorizontal: -20, paddingHorizontal: 20, marginTop: 16 }}
+          contentContainerClassName="gap-[12px] py-[4px]"
+          className="-mx-[20px] px-[20px] mt-[16px]"
         >
           {PROMOS.map((p) => (
             <BannerPromo key={p.titulo} {...p} ancho={anchoBanner} onPress={() => router.push("/(client-tabs)/explorar" as any)} />
           ))}
-          <View style={{ width: 28 }} />
+          <View className="w-[28px]" />
         </ScrollView>
-        <Pressable onPress={() => router.push("/promociones" as any)} style={estilos.verCupones} hitSlop={8} accessibilityRole="link" accessibilityLabel="Ver todos los cupones">
+        <Pressable onPress={() => router.push("/promociones" as any)} className="flex-row items-center gap-[6px] self-end mt-[8px]" hitSlop={8} accessibilityRole="link" accessibilityLabel="Ver todos los cupones">
           <Ionicons name="pricetags-outline" size={16} color={colores.carmesiOscuro} />
-          <Text style={estilos.verCuponesTexto}>Ver todos los cupones</Text>
+          <Text className="text-carmesi-oscuro font-bold text-[14px]">Ver todos los cupones</Text>
         </Pressable>
       </Aparece>
 
       <TituloSeccion titulo="Accesos rápidos" />
-      <Aparece indice={2} style={estilos.accesos}>
-        <View style={estilos.acceso}>
+      <Aparece indice={2} className="flex-row gap-[10px]">
+        <View className="flex-1">
           <AccesoRapido icono="compass-outline" titulo="Explorar" detalle="Todos los locales" onPress={() => router.push("/(client-tabs)/explorar" as any)} />
         </View>
-        <View style={estilos.acceso}>
+        <View className="flex-1">
           <AccesoRapido icono="receipt-outline" titulo="Mis pedidos" detalle="Sigue tu pedido" onPress={() => router.push("/(client-tabs)/pedidos" as any)} />
         </View>
-        <View style={estilos.acceso}>
+        <View className="flex-1">
           <AccesoRapido icono="heart-outline" titulo="Favoritos" detalle="Lo que te gusta" onPress={() => router.push("/favoritos" as any)} />
         </View>
       </Aparece>
@@ -145,7 +145,7 @@ export default function ClienteHomeVista() {
       {estado === "cargando" ? (
         <Cargando texto="Buscando restaurantes cerca de ti…" />
       ) : estado === "error" ? (
-        <View style={{ marginTop: 20 }}>
+        <View className="mt-[20px]">
           <Aviso tipo="error" texto="No pudimos conectar con el servidor." accion="Reintentar" onAccion={() => cargar()} />
         </View>
       ) : (
@@ -156,8 +156,8 @@ export default function ClienteHomeVista() {
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{ gap: 10 }}
-                style={{ marginHorizontal: -20, paddingHorizontal: 20 }}
+                contentContainerClassName="gap-[10px]"
+                className="-mx-[20px] px-[20px]"
               >
                 {categorias.map((c, i) => {
                   const activa = categoria === c.id;
@@ -167,19 +167,19 @@ export default function ClienteHomeVista() {
                         onPress={() => setCategoria(activa ? null : c.id)}
                         accessibilityLabel={`Categoría ${c.nombre}`}
                         accessibilityState={{ selected: activa }}
-                        style={[estilos.categoria, activa && estilos.categoriaActiva]}
+                        className={`items-center w-[84px] py-[10px] rounded-boton ${activa ? 'bg-carmesi' : 'bg-white'}`} style={sombra}
                       >
-                        <View style={[estilos.categoriaIcono, { backgroundColor: activa ? colores.blanco : c.color || colores.carmesiSuave }]}>
+                        <View className="w-[52px] h-[52px] rounded-[26px] items-center justify-center mb-[6px] overflow-hidden" style={{ backgroundColor: activa ? colores.blanco : c.color || colores.carmesiSuave }}>
                           <Image source={fuenteImagen(c.imagen_cover ?? c.imagen, "categoria", `${c.nombre} ${c.slug ?? ""}`)} style={estilos.categoriaImagen} />
                         </View>
-                        <Text style={[estilos.categoriaTexto, activa && { color: colores.blanco }]} numberOfLines={1}>
+                        <Text className="text-[12.5px] font-bold text-tinta px-[4px]" style={activa && { color: colores.blanco }} numberOfLines={1}>
                           {c.nombre}
                         </Text>
                       </Pulsa>
                     </Aparece>
                   );
                 })}
-                <View style={{ width: 30 }} />
+                <View className="w-[30px]" />
               </ScrollView>
             </>
           ) : null}
@@ -198,7 +198,7 @@ export default function ClienteHomeVista() {
             />
           ) : (
             <Grilla>{visibles.map((r, i) => (
-              <Aparece key={r.id} indice={i} style={{ marginBottom: 14 }}>
+              <Aparece key={r.id} indice={i} className="mb-[14px]">
                 <TarjetaRestaurante r={r} onPress={() => router.push(`/restaurante/${r.id}` as any)} />
               </Aparece>
             ))}</Grilla>
@@ -217,30 +217,30 @@ function TarjetaRestaurante({ r, onPress }: { r: any; onPress: () => void }) {
       <View>
         <MarcadorImagen valor={r.imagen_portada || r.imagen} tipo="portada" nombre={`${r.nombre} ${r.descripcion ?? ""}`} style={estilos.portada} />
         {tiempo ? (
-          <View style={estilos.tiempo}>
+          <View className="absolute left-[12px] bottom-[12px] flex-row items-center gap-[4px] bg-white px-[10px] py-[4px] rounded-pildora">
             <Ionicons name="time-outline" size={13} color={colores.tinta} />
-            <Text style={estilos.tiempoTexto}>{tiempo}</Text>
+            <Text className="text-[12.5px] font-bold text-tinta">{tiempo}</Text>
           </View>
         ) : null}
       </View>
-      <View style={{ padding: 14 }}>
-        <View style={estilos.filaNombre}>
-          <Text style={estilos.nombre} numberOfLines={1}>
+      <View className="p-[14px]">
+        <View className="flex-row items-center gap-[8px]">
+          <Text className="flex-1 text-[17px] font-extrabold text-tinta" numberOfLines={1}>
             {r.nombre}
           </Text>
           {r.calificacion ? (
-            <View style={estilos.nota}>
+            <View className="flex-row items-center gap-[3px] bg-exito rounded-[8px] px-[7px] py-[2px]">
               <Ionicons name="star" size={11} color={colores.blanco} />
-              <Text style={estilos.notaTexto}>{Number(r.calificacion).toFixed(1)}</Text>
+              <Text className="text-white text-[12px] font-extrabold">{Number(r.calificacion).toFixed(1)}</Text>
             </View>
           ) : null}
         </View>
         {r.descripcion ? (
-          <Text style={estilos.descripcion} numberOfLines={1}>
+          <Text className="mt-[3px] text-[13.5px] text-gris" numberOfLines={1}>
             {r.descripcion}
           </Text>
         ) : null}
-        <Text style={[estilos.envio, envio === 0 && { color: colores.exito }]}>
+        <Text className="mt-[6px] text-[13px] font-bold text-carmesi-oscuro" style={envio === 0 && { color: colores.exito }}>
           {Number.isFinite(envio) ? (envio === 0 ? "Envío gratis" : `Envío ${formatoMonto(envio)}`) : ""}
         </Text>
       </View>
@@ -249,51 +249,6 @@ function TarjetaRestaurante({ r, onPress }: { r: any; onPress: () => void }) {
 }
 
 const estilos = StyleSheet.create({
-  verCupones: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-end", marginTop: 8 },
-  verCuponesTexto: { color: colores.carmesiOscuro, fontWeight: "700", fontSize: 14 },
-  buscador: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    height: 54,
-    paddingHorizontal: 18,
-    borderRadius: radios.pildora,
-    backgroundColor: colores.blanco,
-    ...sombra,
-  },
-  buscadorTexto: { flex: 1, fontSize: 15.5, color: colores.tinta, paddingVertical: 0 },
-  accesos: { flexDirection: "row", gap: 10 },
-  acceso: { flex: 1 },
-  categoria: {
-    alignItems: "center",
-    width: 84,
-    paddingVertical: 10,
-    borderRadius: radios.boton,
-    backgroundColor: colores.blanco,
-    ...sombra,
-  },
-  categoriaActiva: { backgroundColor: colores.carmesi },
-  categoriaIcono: { width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center", marginBottom: 6, overflow: "hidden" },
   categoriaImagen: { width: 46, height: 46 },
-  categoriaTexto: { fontSize: 12.5, fontWeight: "700", color: colores.tinta, paddingHorizontal: 4 },
   portada: { width: "100%", height: 150, borderTopLeftRadius: radios.tarjeta, borderTopRightRadius: radios.tarjeta },
-  tiempo: {
-    position: "absolute",
-    left: 12,
-    bottom: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: colores.blanco,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: radios.pildora,
-  },
-  tiempoTexto: { fontSize: 12.5, fontWeight: "700", color: colores.tinta },
-  filaNombre: { flexDirection: "row", alignItems: "center", gap: 8 },
-  nombre: { flex: 1, fontSize: 17, fontWeight: "800", color: colores.tinta },
-  nota: { flexDirection: "row", alignItems: "center", gap: 3, backgroundColor: colores.exito, borderRadius: 8, paddingHorizontal: 7, paddingVertical: 2 },
-  notaTexto: { color: colores.blanco, fontSize: 12, fontWeight: "800" },
-  descripcion: { marginTop: 3, fontSize: 13.5, color: colores.gris },
-  envio: { marginTop: 6, fontSize: 13, fontWeight: "700", color: colores.carmesiOscuro },
 });

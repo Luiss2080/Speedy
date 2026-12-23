@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { Aparece, Aviso, BotonDegradado, Cargando, DialogoApp, EstadoVacio, Hoja, Pantalla, TituloSeccion } from "../../componentes";
 import { usePedidoRepartidor } from "../../controladores/usePedidoRepartidor";
@@ -84,7 +84,7 @@ export default function PedidoAceptacionVista() {
                     <Text className="flex-1 text-[15px] text-tinta">{it.nombre_producto_snapshot || "Plato"}</Text>
                   </View>
                 ))}
-                <View className="bg-linea my-[10px]" style={estilos.separador} />
+                <View className="bg-linea my-[10px] h-hairline" />
                 <View className="flex-row items-center gap-[8px] py-[4px]">
                   <Ionicons name={/tarjeta/i.test(p.metodo_pago || "") ? "card-outline" : "cash-outline"} size={18} color={colores.gris} />
                   <Text className="flex-1 text-[15px] text-tinta">{/tarjeta/i.test(p.metodo_pago || "") ? "Ya pagado con tarjeta" : `Cobrar ${formatoMonto(Number(p.total_final) || 0)} en efectivo`}</Text>
@@ -133,7 +133,3 @@ function Parada({ icono, color, titulo, detalle, etiqueta }: { icono: keyof type
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  separador: { height: StyleSheet.hairlineWidth },
-});

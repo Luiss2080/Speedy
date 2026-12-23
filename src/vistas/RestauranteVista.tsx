@@ -59,13 +59,13 @@ export default function RestauranteVista() {
               <Hoja relleno={14}>
                 <View className="flex-row items-center">
                   <Dato icono="star" color={colores.aviso} valor={Number(r.calificacion || 0).toFixed(1)} texto="Calificación" />
-                  <View className="h-[32px] bg-linea" style={estilos.divisor} />
+                  <View className="h-[32px] bg-linea w-hairline" />
                   <Dato icono="time-outline" valor={tiempo} texto="Entrega" />
-                  <View className="h-[32px] bg-linea" style={estilos.divisor} />
+                  <View className="h-[32px] bg-linea w-hairline" />
                   <Dato icono="bicycle-outline" color={colores.exito} valor={envio ? formatoMonto(envio) : "Gratis"} texto="Envío" />
                 </View>
                 {r.direccion_texto ? (
-                  <View className="flex-row items-center gap-[6px] mt-[12px] pt-[12px]" style={estilos.direccion}>
+                  <View className="flex-row items-center gap-[6px] mt-[12px] pt-[12px] border-t-hairline border-t-linea">
                     <Ionicons name="location-outline" size={16} color={colores.gris} />
                     <Text className="flex-1 text-[13.5px] text-gris" numberOfLines={1}>
                       {r.direccion_texto}
@@ -144,7 +144,5 @@ function Dato({ icono, valor, texto, color = colores.carmesi }: { icono: keyof t
 }
 
 const estilos = StyleSheet.create({
-  divisor: { width: StyleSheet.hairlineWidth },
-  direccion: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colores.linea },
   platoFoto: { width: 96, height: 96, borderRadius: radios.campo },
 });

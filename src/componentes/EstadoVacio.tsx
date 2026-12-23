@@ -18,18 +18,18 @@ type Props = {
 /** Lista sin datos: ilustración o ícono, mensaje y botón opcional. */
 export function EstadoVacio({ icono, titulo, mensaje, imagen, accion, onAccion }: Props) {
   return (
-    <View style={estilos.caja}>
+    <View className="items-center py-[36px] px-[24px]">
       {imagen ? (
         <Image source={imagen} style={estilos.imagen} resizeMode="contain" accessibilityElementsHidden />
       ) : (
-        <View style={estilos.circulo}>
+        <View className="w-[88px] h-[88px] rounded-[44px] bg-carmesi-suave items-center justify-center">
           <Ionicons name={icono} size={40} color={colores.carmesi} />
         </View>
       )}
-      <Text style={estilos.titulo}>{titulo}</Text>
-      {mensaje ? <Text style={estilos.mensaje}>{mensaje}</Text> : null}
+      <Text className="mt-[14px] text-[17px] font-extrabold text-tinta text-center">{titulo}</Text>
+      {mensaje ? <Text className="mt-[6px] text-[14px] text-gris text-center leading-[20px]">{mensaje}</Text> : null}
       {accion && onAccion ? (
-        <View style={estilos.boton}>
+        <View className="mt-[18px] self-stretch">
           <BotonDegradado texto={accion} onPress={onAccion} secundario />
         </View>
       ) : null}
@@ -40,24 +40,12 @@ export function EstadoVacio({ icono, titulo, mensaje, imagen, accion, onAccion }
 /** Carga con esqueletos que brillan (en lugar de un spinner suelto), como CrucePass. */
 export function Cargando({ texto = "Cargando…", filas = 3 }: { texto?: string; filas?: number }) {
   return (
-    <View style={{ paddingTop: 4 }}>
+    <View className="pt-[4px]">
       <EsqueletoLista filas={filas} texto={texto} />
     </View>
   );
 }
 
 const estilos = StyleSheet.create({
-  caja: { alignItems: "center", paddingVertical: 36, paddingHorizontal: 24 },
-  circulo: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
-    backgroundColor: colores.carmesiSuave,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   imagen: { width: 160, height: 160 },
-  titulo: { marginTop: 14, fontSize: 17, fontWeight: "800", color: colores.tinta, textAlign: "center" },
-  mensaje: { marginTop: 6, fontSize: 14, color: colores.gris, textAlign: "center", lineHeight: 20 },
-  boton: { marginTop: 18, alignSelf: "stretch" },
 });

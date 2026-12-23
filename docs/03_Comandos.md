@@ -26,6 +26,22 @@ npx expo start -c
 
 _Útil si tienes problemas de estilos o dependencias "pegadas"._
 
+## Ver la app en el navegador
+
+```bash
+cd backend && PORT=3200 CORS_ORIGINS=http://localhost:8084 npm start
+EXPO_PUBLIC_API_PORT=3200 npx expo start --web --port 8084
+```
+
+_Si no aparecen clases nuevas de Tailwind, reinicia Expo con `--clear`._
+
+## Dependencias de Expo
+
+```bash
+npx expo install --check   # avisa si algún paquete no es la versión que pide el SDK
+npx expo install --fix     # las corrige
+```
+
 ## Verificación de Tipos
 
 ```bash
@@ -47,7 +63,7 @@ _Es idempotente: correrlo dos veces deja lo mismo. Se niega a correr con `NODE_E
 ## Pruebas
 
 ```bash
-npm test                 # pruebas de la app (lógica pura, node --test con tsx)
+npm test                 # pruebas de la app (lógica pura, node --test: Node 24 quita los tipos, sin Jest ni tsx)
 cd backend && npm test   # pruebas del backend (node --test y un pool MySQL falso)
 npx tsc --noEmit
 npx expo lint

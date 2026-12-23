@@ -1,8 +1,8 @@
 import { LinearGradient } from "expo-linear-gradient";
 import type { ReactNode } from "react";
-import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { View, type StyleProp, type ViewStyle } from "react-native";
 
-import { colores, degradadoMarca, radios, sombra } from "../tema/tokens";
+import { degradadoMarca, radios, sombra } from "../tema/tokens";
 import { Pulsa } from "./Pulsa";
 
 type Props = {
@@ -15,19 +15,21 @@ type Props = {
   onPress?: () => void;
   etiqueta?: string;
   style?: StyleProp<ViewStyle>;
+  /** Clases de NativeWind (Tailwind) para la tarjeta. */
+  className?: string;
 };
 
 /** Tarjeta blanca con esquinas de 24 y sombra suave (Hoja de CrucePass). */
-export function Hoja({ children, relleno = 16, radio = radios.tarjeta, esquina, onPress, etiqueta, style }: Props) {
+export function Hoja({ children, relleno = 16, radio = radios.tarjeta, esquina, onPress, etiqueta, style, className }: Props) {
   const contenido = (
-    <View style={[estilos.base, { borderRadius: radio }, style]}>
-      <View style={[estilos.recorte, { borderRadius: radio }]}>
+    <View className={"bg-white " + (className ?? "")} style={[sombra, { borderRadius: radio }, style]}>
+      <View className="overflow-hidden" style={{ borderRadius: radio }}>
         {esquina ? (
           <LinearGradient
             colors={[degradadoMarca[0], degradadoMarca[1]]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
-            style={estilos.esquina}
+            className="absolute -right-[34px] -bottom-[34px] w-[72px] h-[72px] rounded-tl-[72px] opacity-90"
             pointerEvents="none"
           />
         ) : null}
@@ -42,17 +44,3 @@ export function Hoja({ children, relleno = 16, radio = radios.tarjeta, esquina, 
     </Pulsa>
   );
 }
-
-const estilos = StyleSheet.create({
-  base: { backgroundColor: colores.blanco, ...sombra },
-  recorte: { overflow: "hidden" },
-  esquina: {
-    position: "absolute",
-    right: -34,
-    bottom: -34,
-    width: 72,
-    height: 72,
-    borderTopLeftRadius: 72,
-    opacity: 0.9,
-  },
-});

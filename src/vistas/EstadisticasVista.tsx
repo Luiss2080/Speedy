@@ -132,7 +132,7 @@ export default function EstadisticasVista() {
                 <GraficoBarras datos={barras} formato={(n) => (n >= 100 ? String(Math.round(n)) : n.toFixed(0))} />
                 {mejorMes.valor ? (
                   <Text style={estilos.nota}>
-                    Tu mes con más pedidos fue <Text style={estilos.notaFuerte}>{mejorMes.etiqueta}</Text>, con {formatoMonto(mejorMes.valor)}.
+                    El mes en que más gastaste fue <Text style={estilos.notaFuerte}>{mejorMes.etiqueta}</Text>, con {formatoMonto(mejorMes.valor)}.
                   </Text>
                 ) : null}
               </Hoja>

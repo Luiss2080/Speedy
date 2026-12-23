@@ -11,7 +11,8 @@ export default function DriverPerfil() {
   const { user, repartidorInfo } = useAuthStore();
   const [avisos, setAvisos] = useState(true);
   const info: any = repartidorInfo || {};
-  const vehiculo = [info.tipo_vehiculo, info.modelo_vehiculo].filter(Boolean).join(" · ");
+  const tipo = info.tipo_vehiculo ? String(info.tipo_vehiculo).charAt(0).toUpperCase() + String(info.tipo_vehiculo).slice(1) : "";
+  const vehiculo = [tipo, info.modelo_vehiculo].filter(Boolean).join(" · ");
 
   return (
     <Pantalla

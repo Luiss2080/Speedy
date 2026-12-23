@@ -2,13 +2,16 @@ import { Ionicons } from "@expo/vector-icons";
 import { Stack, useRouter } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { Aparece, EstadoVacio, Hoja, MarcadorImagen, Pantalla } from "../componentes";
+import { Aparece, EstadoVacio, Hoja, MarcadorImagen, Pantalla, useDisposicion } from "../componentes";
 import { useFavoritos } from "../context/ContextoFavoritos";
 import { imagenes } from "../tema/imagenes";
 import { colores, formatoMonto } from "../tema/tokens";
 
 export default function FavoritosVista() {
   const router = useRouter();
+  // 2 columnas en celular, 3 en tablet y 4 en pantallas grandes.
+  const { columnas } = useDisposicion();
+  const celda = columnas >= 3 ? "23.5%" : columnas === 2 ? "31.8%" : "48%";
   const { favoritos, toggleFavorito } = useFavoritos();
 
   return (
@@ -33,7 +36,7 @@ export default function FavoritosVista() {
         ) : (
           <View style={estilos.grilla}>
             {favoritos.map((f, i) => (
-              <Aparece key={f.id} indice={i} style={estilos.celda}>
+              <Aparece key={f.id} indice={i} style={[estilos.celda, { width: celda }]}>
                 <Hoja relleno={0} onPress={() => router.push(`/producto/${f.id}` as any)} etiqueta={`${f.nombre}, ${formatoMonto(Number(f.precio) || 0)}`}>
                   <MarcadorImagen valor={f.imagen} tipo="producto" nombre={f.nombre} style={estilos.foto} />
                   <View style={{ padding: 12 }}>

@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
-import { Aparece, Aviso, Cargando, Chips, EstadoVacio, Hoja, MarcadorImagen, Pantalla } from "../../componentes";
+import { Aparece, Aviso, Cargando, Chips, EstadoVacio, Hoja, MarcadorImagen, Pantalla, useDisposicion } from "../../componentes";
 import { useExplorarControlador } from "../../controladores/useExplorarControlador";
 import { comida, imagenes } from "../../tema/imagenes";
 import { colores, formatoMonto, radios, sombra } from "../../tema/tokens";
@@ -27,6 +27,9 @@ const IMAGEN_CATEGORIA: Record<string, string> = {
 
 export default function ExplorarCompletoVista() {
   const router = useRouter();
+  // 2 columnas en celular, 3 en tablet y 4 en pantallas grandes.
+  const { columnas } = useDisposicion();
+  const celda = columnas >= 3 ? "23.5%" : columnas === 2 ? "31.8%" : "48%";
   const { busqueda, setBusqueda, categoriaActiva, setCategoriaActiva, filtrados, categorias, total, estado, reintentar, recargar } = useExplorarControlador();
   const opciones = useMemo(
     () => categorias.map((c) => ({ id: c, texto: c, imagen: IMAGEN_CATEGORIA[c] ? comida[IMAGEN_CATEGORIA[c]] : undefined })),
@@ -92,7 +95,7 @@ export default function ExplorarCompletoVista() {
         ) : (
           <View style={estilos.grilla}>
             {filtrados.map((p, i) => (
-              <Aparece key={p.id} indice={i} style={estilos.celda}>
+              <Aparece key={p.id} indice={i} style={[estilos.celda, { width: celda }]}>
                 <Hoja relleno={0} onPress={() => router.push(`/producto/${p.id}` as any)} etiqueta={`${p.nombre}, ${formatoMonto(p.precio)}`}>
                   <MarcadorImagen valor={p.imagen} tipo="producto" nombre={`${p.nombre} ${p.descripcion}`} style={estilos.foto} />
                   <View style={estilos.chip}>

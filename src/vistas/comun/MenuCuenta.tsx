@@ -1,10 +1,9 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { DialogoApp, Hoja, OpcionHoja } from "../../componentes";
 import { useAuthStore } from "../../stores/useAuthStore";
-import { colores } from "../../tema/tokens";
 
 /** Tarjeta con los datos de la cuenta (nombre, correo y teléfono). */
 export function DatosCuenta() {
@@ -49,10 +48,8 @@ export function CerrarSesion() {
 /** Pie con la versión de la app. */
 export function VersionApp() {
   return (
-    <View style={{ alignItems: "center", marginTop: 20 }}>
-      <Text style={estilos.version}>Speedy · versión 1.0.0</Text>
+    <View className="items-center mt-[20px]">
+      <Text className="text-[12.5px] text-gris-claro">Speedy · versión 1.0.0</Text>
     </View>
   );
 }
-
-const estilos = StyleSheet.create({ version: { fontSize: 12.5, color: colores.grisClaro } });

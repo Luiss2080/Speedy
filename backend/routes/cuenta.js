@@ -53,6 +53,33 @@ function createCuentaRouter(pool) {
     res.json({ success: true });
   }));
 
+  router.put("/notificaciones/:id/leida", requireAuth, ok(async (req, res) => {
+    if (!idValido(req.params.id)) return res.status(400).json({ success: false, message: "Id no válido" });
+    const leido = req.body?.leido === false ? false : true;
+    await pool.query("UPDATE notificaciones SET leido = ? WHERE id = ? AND usuario_id = ?", [leido, req.params.id, req.userId]);
+    res.json({ success: true });
+  }));
+
+  router.delete("/notificaciones/:id", requireAuth, ok(async (req, res) => {
+    if (!idValido(req.params.id)) return res.status(400).json({ success: false, message: "Id no válido" });
+    await pool.query("DELETE FROM notificaciones WHERE id = ? AND usuario_id = ?", [req.params.id, req.userId]);
+    res.json({ success: true });
+  }));
+
+  // Deshacer un borrado: vuelve a crear la notificación con sus mismos datos.
+  router.post("/notificaciones/restaurar", requireAuth, ok(async (req, res) => {
+    const { titulo, mensaje, fecha, leido } = req.body || {};
+    if (typeof titulo !== "string" || !titulo.trim() || typeof mensaje !== "string") {
+      return res.status(400).json({ success: false, message: "Faltan el título o el mensaje." });
+    }
+    const cuando = Number.isFinite(new Date(fecha).getTime()) ? new Date(fecha) : new Date();
+    const [r] = await pool.query(
+      "INSERT INTO notificaciones (usuario_id, titulo, mensaje, leido, fecha) VALUES (?, ?, ?, ?, ?)",
+      [req.userId, titulo.trim().slice(0, 100), mensaje, !!leido, cuando],
+    );
+    res.status(201).json({ success: true, id: r.insertId });
+  }));
+
   // --- Direcciones ---
   router.get("/direcciones", requireAuth, ok(async (req, res) => {
     const [rows] = await pool.query("SELECT *, calle_numero AS direccion FROM direcciones WHERE usuario_id = ?", [req.userId]);

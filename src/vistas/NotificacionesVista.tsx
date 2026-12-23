@@ -3,21 +3,7 @@ import { Stack, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import {
-  Aparece,
-  Aviso,
-  Cargando,
-  Chips,
-  EstadoVacio,
-  FilaDeslizable,
-  Hoja,
-  HojaApp,
-  OpcionHoja,
-  Pantalla,
-  Pulsa,
-  TituloSeccion,
-  useToast,
-} from "../componentes";
+import { Aparece, Aviso, Cargando, Chips, EstadoVacio, FilaDeslizable, Grilla, Hoja, HojaApp, OpcionHoja, Pantalla, Pulsa, TituloSeccion, useToast } from "../componentes";
 import { API_URL } from "../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../stores/useAuthStore";
 import { usePreferencias } from "../stores/usePreferencias";
@@ -203,7 +189,7 @@ export default function NotificacionesVista() {
             grupos.map((g) => (
               <View key={g.titulo}>
                 <TituloSeccion titulo={g.titulo} />
-                {g.items.map((n) => (
+                {<Grilla>{g.items.map((n) => (
                   <Aparece key={n.id} indice={indice++} style={{ marginBottom: 12 }}>
                     <FilaDeslizable
                       acciones={[
@@ -219,7 +205,7 @@ export default function NotificacionesVista() {
                       <FilaNotificacion n={n} onPress={() => !n.leido && marcar(n, true)} onMenu={() => setMenu(n)} />
                     </FilaDeslizable>
                   </Aparece>
-                ))}
+                ))}</Grilla>}
               </View>
             ))
           )}

@@ -3,19 +3,7 @@ import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
 
-import {
-  AccesoRapido,
-  Aparece,
-  Aviso,
-  BannerPromo,
-  Cargando,
-  EstadoVacio,
-  Hoja,
-  MarcadorImagen,
-  Pantalla,
-  Pulsa,
-  TituloSeccion,
-} from "../../componentes";
+import { AccesoRapido, Aparece, Aviso, BannerPromo, Cargando, EstadoVacio, Grilla, Hoja, MarcadorImagen, Pantalla, Pulsa, TituloSeccion } from "../../componentes";
 import { useCarrito } from "../../context/ContextoCarrito";
 import { useSinLeer } from "../../controladores/useSinLeer";
 import { cargarInicio } from "../../servicios/BaseDeDatos";
@@ -205,11 +193,11 @@ export default function ClienteHomeVista() {
               }}
             />
           ) : (
-            visibles.map((r, i) => (
+            <Grilla>{visibles.map((r, i) => (
               <Aparece key={r.id} indice={i} style={{ marginBottom: 14 }}>
                 <TarjetaRestaurante r={r} onPress={() => router.push(`/restaurante/${r.id}` as any)} />
               </Aparece>
-            ))
+            ))}</Grilla>
           )}
         </>
       )}

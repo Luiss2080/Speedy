@@ -3,20 +3,7 @@ import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Animated, StyleSheet, Text, TextInput, View } from "react-native";
 
-import {
-  Aparece,
-  Aviso,
-  BotonDegradado,
-  Cargando,
-  Chips,
-  EstadoVacio,
-  Hoja,
-  HojaApp,
-  Pantalla,
-  TituloSeccion,
-  useReducirMovimiento,
-  useToast,
-} from "../componentes";
+import { Aparece, Aviso, BotonDegradado, Cargando, Chips, EstadoVacio, Grilla, Hoja, HojaApp, Pantalla, TituloSeccion, useReducirMovimiento, useToast } from "../componentes";
 import { API_URL } from "../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../stores/useAuthStore";
 import { imagenes } from "../tema/imagenes";
@@ -161,11 +148,11 @@ export default function ReclamosVista() {
               <BotonDegradado texto="Hacer un reclamo" icono="add-circle-outline" onPress={nuevo} />
             </Aparece>
             <TituloSeccion titulo="Seguimiento" />
-            {reclamos.map((r, i) => (
+            {<Grilla>{reclamos.map((r, i) => (
               <Aparece key={r.id} indice={i + 1} style={{ marginBottom: 12 }}>
                 <TarjetaReclamo r={r} />
               </Aparece>
-            ))}
+            ))}</Grilla>}
           </>
         )}
       </Pantalla>

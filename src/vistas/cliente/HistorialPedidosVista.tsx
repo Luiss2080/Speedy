@@ -3,25 +3,7 @@ import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, Share, StyleSheet, Text, View } from "react-native";
 
-import {
-  Aparece,
-  Aviso,
-  BotonDegradado,
-  Campo,
-  Cargando,
-  ChipEstado,
-  Chips,
-  DialogoApp,
-  EstadoVacio,
-  Hoja,
-  HojaApp,
-  MarcadorImagen,
-  OpcionHoja,
-  Pantalla,
-  Pulsa,
-  TituloSeccion,
-  useToast,
-} from "../../componentes";
+import { Aparece, Aviso, BotonDegradado, Campo, Cargando, ChipEstado, Chips, DialogoApp, EstadoVacio, Grilla, Hoja, HojaApp, MarcadorImagen, OpcionHoja, Pantalla, Pulsa, TituloSeccion, useToast } from "../../componentes";
 import { useCarrito } from "../../context/ContextoCarrito";
 import type { ItemCarrito } from "../../modelos/tipos";
 import { API_URL } from "../../servicios/BaseDeDatos";
@@ -221,7 +203,7 @@ export default function HistorialPedidosVista() {
           grupos.map((g) => (
             <View key={g.titulo || "lista"}>
               {g.titulo ? <TituloSeccion titulo={g.titulo} /> : <View style={{ height: 16 }} />}
-              {g.items.map((p) => (
+              {<Grilla>{g.items.map((p) => (
                 <TarjetaPedido
                   key={p.id}
                   p={p}
@@ -231,7 +213,7 @@ export default function HistorialPedidosVista() {
                   onMenu={() => setMenu(p)}
                   onRepetir={() => repetir(p)}
                 />
-              ))}
+              ))}</Grilla>}
             </View>
           ))
         )}

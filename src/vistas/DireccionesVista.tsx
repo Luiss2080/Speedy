@@ -4,7 +4,7 @@ import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { Aparece, Aviso, BotonDegradado, Campo, Cargando, EstadoVacio, Hoja, HojaApp, IconoMarca, Pantalla } from "../componentes";
+import { Aparece, Aviso, BotonDegradado, Campo, Cargando, EstadoVacio, Hoja, HojaApp, IconoMarca, Pantalla, Grilla } from "../componentes";
 import { useCarrito } from "../context/ContextoCarrito";
 import { API_URL } from "../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../stores/useAuthStore";
@@ -118,7 +118,7 @@ export default function DireccionesVista() {
             onAccion={abrir}
           />
         ) : (
-          lista.map((d, i) => {
+          <Grilla>{lista.map((d, i) => {
             const activa = seleccion && direccionEntrega?.id === d.id;
             return (
               <Aparece key={d.id} indice={i} style={{ marginBottom: 12 }}>
@@ -135,7 +135,7 @@ export default function DireccionesVista() {
                 </Hoja>
               </Aparece>
             );
-          })
+          })}</Grilla>
         )}
       </Pantalla>
 

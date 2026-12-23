@@ -4,7 +4,7 @@ import { Stack, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { Aparece, Aviso, BotonDegradado, Campo, Cargando, DialogoApp, EstadoVacio, Hoja, HojaApp, Pantalla } from "../componentes";
+import { Aparece, Aviso, BotonDegradado, Campo, Cargando, DialogoApp, EstadoVacio, Grilla, Hoja, HojaApp, Pantalla } from "../componentes";
 import { API_URL } from "../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../stores/useAuthStore";
 import { colores, degradadoMarca, degradadoOscuro, radios } from "../tema/tokens";
@@ -119,7 +119,7 @@ export default function MetodosPagoVista() {
           ) : tarjetas.length === 0 ? (
             <EstadoVacio icono="card-outline" titulo="Sin tarjetas guardadas" mensaje="Agrega una tarjeta para pagar sin efectivo." accion="Agregar tarjeta" onAccion={abrir} />
           ) : (
-            tarjetas.map((t, i) => (
+            <Grilla>{tarjetas.map((t, i) => (
               <Aparece key={t.id} indice={i + 1} style={{ marginBottom: 14 }}>
                 <LinearGradient colors={i % 2 ? degradadoOscuro : degradadoMarca} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={estilos.tarjeta}>
                   <View style={estilos.tarjetaArriba}>
@@ -140,7 +140,7 @@ export default function MetodosPagoVista() {
                   </View>
                 </LinearGradient>
               </Aparece>
-            ))
+            ))}</Grilla>
           )}
         </View>
         <View style={{ marginTop: 6 }}>

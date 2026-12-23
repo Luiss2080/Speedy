@@ -42,9 +42,9 @@ export function GraficoBarras({ datos, alto = 150, formato = (n: number) => Stri
 
   return (
     <View accessible accessibilityLabel={`Gráfico de barras. ${resumen}`} onLayout={(e) => setAncho(e.nativeEvent.layout.width)}>
-      <View style={{ flexDirection: "row", height: 18 }}>
+      <View className="flex-row h-[18px]">
         {datos.map((d, i) => (
-          <Text key={d.etiqueta} style={[estilos.valor, { width: anchoBarra, marginLeft: i ? hueco : 0, opacity: p }]} numberOfLines={1}>
+          <Text key={d.etiqueta} className="text-[10.5px] font-bold text-gris text-center" style={{ width: anchoBarra, marginLeft: i ? hueco : 0, opacity: p }} numberOfLines={1}>
             {d.valor ? formato(d.valor) : ""}
           </Text>
         ))}
@@ -75,9 +75,9 @@ export function GraficoBarras({ datos, alto = 150, formato = (n: number) => Stri
       ) : (
         <View style={{ height: alto }} />
       )}
-      <View style={{ flexDirection: "row", marginTop: 8 }}>
+      <View className="flex-row mt-[8px]">
         {datos.map((d, i) => (
-          <Text key={d.etiqueta} style={[estilos.eje, { width: anchoBarra, marginLeft: i ? hueco : 0 }]} numberOfLines={1}>
+          <Text key={d.etiqueta} className="text-[12px] text-gris text-center font-semibold" style={{ width: anchoBarra, marginLeft: i ? hueco : 0 }} numberOfLines={1}>
             {d.etiqueta}
           </Text>
         ))}
@@ -111,7 +111,7 @@ export function GraficoDona({
   let acumulado = 0;
 
   return (
-    <View style={estilos.donaFila}>
+    <View className="flex-row items-center gap-[18px]">
       <View accessible accessibilityLabel={`Gráfico de dona. ${datos.map((d) => `${d.etiqueta}: ${formato(d.valor)}`).join(", ")}`}>
         <Svg width={tam} height={tam}>
           <Circle cx={tam / 2} cy={tam / 2} r={r} stroke={colores.linea} strokeWidth={grosor} fill="none" />
@@ -139,38 +139,25 @@ export function GraficoDona({
           </G>
         </Svg>
         {centro ? (
-          <View style={[StyleSheet.absoluteFill, estilos.centro]} pointerEvents="none">
-            <Text style={estilos.centroTexto} numberOfLines={1}>
+          <View className="items-center justify-center px-[24px]" style={StyleSheet.absoluteFill} pointerEvents="none">
+            <Text className="text-[17px] font-extrabold text-tinta" numberOfLines={1}>
               {centro}
             </Text>
-            {subCentro ? <Text style={estilos.centroSub}>{subCentro}</Text> : null}
+            {subCentro ? <Text className="text-[11.5px] text-gris">{subCentro}</Text> : null}
           </View>
         ) : null}
       </View>
-      <View style={{ flex: 1, gap: 10 }}>
+      <View className="flex-1 gap-[10px]">
         {datos.map((d, i) => (
-          <View key={d.etiqueta} style={estilos.leyenda}>
-            <View style={[estilos.punto, { backgroundColor: PALETA_DONA[i % PALETA_DONA.length] }]} />
-            <Text style={estilos.leyendaTexto} numberOfLines={1}>
+          <View key={d.etiqueta} className="flex-row items-center gap-[8px]">
+            <View className="w-[10px] h-[10px] rounded-[5px]" style={{ backgroundColor: PALETA_DONA[i % PALETA_DONA.length] }} />
+            <Text className="flex-1 text-[13.5px] text-tinta font-semibold" numberOfLines={1}>
               {d.etiqueta}
             </Text>
-            <Text style={estilos.leyendaValor}>{Math.round((d.valor / total) * 100)}%</Text>
+            <Text className="text-[13.5px] text-gris font-bold">{Math.round((d.valor / total) * 100)}%</Text>
           </View>
         ))}
       </View>
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  valor: { fontSize: 10.5, fontWeight: "700", color: colores.gris, textAlign: "center" },
-  eje: { fontSize: 12, color: colores.gris, textAlign: "center", fontWeight: "600" },
-  donaFila: { flexDirection: "row", alignItems: "center", gap: 18 },
-  centro: { alignItems: "center", justifyContent: "center", paddingHorizontal: 24 },
-  centroTexto: { fontSize: 17, fontWeight: "800", color: colores.tinta },
-  centroSub: { fontSize: 11.5, color: colores.gris },
-  leyenda: { flexDirection: "row", alignItems: "center", gap: 8 },
-  punto: { width: 10, height: 10, borderRadius: 5 },
-  leyendaTexto: { flex: 1, fontSize: 13.5, color: colores.tinta, fontWeight: "600" },
-  leyendaValor: { fontSize: 13.5, color: colores.gris, fontWeight: "700" },
-});

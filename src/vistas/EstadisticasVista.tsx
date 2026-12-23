@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { Aparece, Aviso, Chips, ContadorAnimado, EstadoVacio, Esqueleto, GraficoBarras, GraficoDona, Hoja, Pantalla, TituloSeccion } from "../componentes";
 import { API_URL } from "../servicios/BaseDeDatos";
@@ -105,7 +105,7 @@ export default function EstadisticasVista() {
             <Aparece indice={1} className="mt-[16px]">
               <Hoja esquina>
                 <Text className="text-[14px] text-gris">Gastaste en {PERIODOS.find((p) => p.id === periodo)?.texto.replace("1 año", "el último año")}</Text>
-                <ContadorAnimado valor={resumen.gastado} formato={(n) => formatoMonto(n)} style={estilos.monto} />
+                <ContadorAnimado valor={resumen.gastado} formato={(n) => formatoMonto(n)} className="text-[32px] font-extrabold text-tinta mt-[2px]" />
                 <View className="flex-row gap-[10px] mt-[14px]">
                   <Dato icono="receipt-outline" valor={resumen.pedidos} texto={resumen.pedidos === 1 ? "pedido" : "pedidos"} />
                   <Dato icono="checkmark-done-outline" valor={resumen.entregados} texto="entregados" />
@@ -152,13 +152,8 @@ function Dato({ icono, valor, texto, monto }: { icono: keyof typeof Ionicons.gly
   return (
     <View className="flex-1 bg-fondo rounded-campo p-[10px] gap-[2px]">
       <Ionicons name={icono} size={18} color={colores.carmesi} />
-      <ContadorAnimado valor={valor} formato={(n) => (monto ? formatoMonto(n) : String(Math.round(n)))} style={estilos.datoValor} />
+      <ContadorAnimado valor={valor} formato={(n) => (monto ? formatoMonto(n) : String(Math.round(n)))} className="text-[16px] font-extrabold text-tinta" />
       <Text className="text-[12px] text-gris">{texto}</Text>
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  monto: { fontSize: 32, fontWeight: "800", color: colores.tinta, marginTop: 2 },
-  datoValor: { fontSize: 16, fontWeight: "800", color: colores.tinta },
-});

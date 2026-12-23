@@ -15,9 +15,10 @@ const PASOS_RETIRO = ["Pedido recibido", "En la cocina", "Listo para recoger", "
 const CADA_MS = 15000;
 
 /** Ilustración según el paso del pedido. */
-export function ilustracionDe(paso: number) {
+export function ilustracionDe(paso: number, estado?: string) {
   if (paso >= 3) return imagenes.pedidoEntregado;
-  if (paso === 2) return imagenes.pedidoEnCamino;
+  // «Listo para recoger» todavía no salió del local: la moto solo aparece cuando va en camino.
+  if (paso === 2 && estado !== "listo_recojo") return imagenes.pedidoEnCamino;
   return imagenes.pedidoConfirmado;
 }
 
@@ -91,7 +92,7 @@ export default function SeguimientoVista() {
             <Aparece>
               <Hoja relleno={16}>
                 {info.paso >= 0 ? (
-                  <Image source={ilustracionDe(info.paso)} style={estilos.ilustracion} resizeMode="contain" accessibilityElementsHidden />
+                  <Image source={ilustracionDe(info.paso, pedido.estado)} style={estilos.ilustracion} resizeMode="contain" accessibilityElementsHidden />
                 ) : null}
                 <View style={estilos.cabeceraEstado}>
                   <ChipEstado estado={pedido.estado} />

@@ -268,7 +268,7 @@ export type PedidoCocina = {
   fecha_creacion: string;
   cliente_nombre: string;
   repartidor_nombre?: string | null;
-  items?: { cantidad: number; nombre: string }[];
+  items?: { cantidad: number; nombre: string; extras_json?: unknown; notas_item?: string | null }[];
 };
 
 export type EstadoCocina = "preparando" | "listo_recojo" | "entregado" | "cancelado";

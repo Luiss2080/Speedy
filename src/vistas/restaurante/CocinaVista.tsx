@@ -8,6 +8,7 @@ import { panelAvanzar, panelEstadoLocal, panelPedidos, panelResumen, type Estado
 import { authHeaders, useAuthStore } from "../../stores/useAuthStore";
 import { fuenteImagen, imagenes } from "../../tema/imagenes";
 import { colores, formatoMonto } from "../../tema/tokens";
+import { textoExtras } from "../../utils/extras";
 
 type Filtro = "nuevos" | "cocina" | "listos" | "historial";
 
@@ -271,9 +272,13 @@ function TarjetaPedido({
             <View className="min-w-[34px] h-[26px] rounded-pildora bg-carmesi-suave items-center justify-center px-[6px]">
               <Text className="text-[13px] font-extrabold text-carmesi-oscuro">{it.cantidad}×</Text>
             </View>
-            <Text className="flex-1 text-[14.5px] text-tinta font-semibold" numberOfLines={1}>
-              {it.nombre}
-            </Text>
+            <View className="flex-1">
+              <Text className="text-[14.5px] text-tinta font-semibold" numberOfLines={1}>
+                {it.nombre}
+              </Text>
+              {textoExtras(it.extras_json) ? <Text className="text-[12.5px] text-gris">Con {textoExtras(it.extras_json)}</Text> : null}
+              {it.notas_item ? <Text className="text-[12.5px] text-gris italic">«{it.notas_item}»</Text> : null}
+            </View>
           </View>
         ))}
       </View>

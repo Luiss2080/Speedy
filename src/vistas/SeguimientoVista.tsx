@@ -9,6 +9,7 @@ import { authHeaders } from "../stores/useAuthStore";
 import { imagenes } from "../tema/imagenes";
 import { colores, formatoMonto } from "../tema/tokens";
 import { infoEstado, pedidoActivo } from "../utils/estadosPedido";
+import { textoExtras } from "../utils/extras";
 
 const PASOS_DELIVERY = ["Pedido recibido", "En la cocina", "En camino", "Entregado"];
 const PASOS_RETIRO = ["Pedido recibido", "En la cocina", "Listo para recoger", "Entregado"];
@@ -162,9 +163,12 @@ export default function SeguimientoVista() {
                 {items.map((it) => (
                   <View key={it.id} className="flex-row items-start gap-[8px] py-[5px]">
                     <Text className="w-[30px] text-[15px] font-extrabold text-carmesi-oscuro">{it.cantidad}×</Text>
-                    <Text className="flex-1 text-[15px] text-tinta" numberOfLines={2}>
-                      {it.nombre_producto_snapshot || "Plato"}
-                    </Text>
+                    <View className="flex-1">
+                      <Text className="text-[15px] text-tinta" numberOfLines={2}>
+                        {it.nombre_producto_snapshot || "Plato"}
+                      </Text>
+                      {textoExtras(it.extras_json) ? <Text className="text-[12.5px] text-gris">Con {textoExtras(it.extras_json)}</Text> : null}
+                    </View>
                     <Text className="text-[15px] font-bold text-tinta">{formatoMonto((Number(it.precio_unitario) || 0) * (Number(it.cantidad) || 0))}</Text>
                   </View>
                 ))}

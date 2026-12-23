@@ -72,7 +72,7 @@ function createPanelRestauranteRouter(pool) {
       );
       if (pedidos.length) {
         const [items] = await pool.query(
-          "SELECT pedido_id, cantidad, nombre_producto_snapshot AS nombre FROM detalle_pedido WHERE pedido_id IN (?)",
+          "SELECT pedido_id, cantidad, nombre_producto_snapshot AS nombre, extras_json, notas_item FROM detalle_pedido WHERE pedido_id IN (?)",
           [pedidos.map((p) => p.id)],
         );
         for (const p of pedidos) p.items = items.filter((i) => i.pedido_id === p.id);

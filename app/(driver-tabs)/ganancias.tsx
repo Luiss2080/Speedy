@@ -5,7 +5,7 @@ import { Aparece, Aviso, Cargando, ContadorAnimado, EstadoVacio, GraficoBarras, 
 import { API_URL } from "../../src/servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../../src/stores/useAuthStore";
 import { imagenes } from "../../src/tema/imagenes";
-import { colores, formatoMonto, radios } from "../../src/tema/tokens";
+import { colores, formatoMonto } from "../../src/tema/tokens";
 import { gananciasPorDia, resumenGanancias, type PedidoRepartidor, type Periodo } from "../../src/utils/ganancias";
 
 const PERIODOS: { id: Periodo; texto: string }[] = [
@@ -61,33 +61,33 @@ export default function DriverGanancias() {
         setRecargando(false);
       }}
     >
-      <Aparece style={estilos.chips}>
+      <Aparece className="flex-row gap-[8px]">
         {PERIODOS.map((p) => {
           const activo = p.id === periodo;
           return (
             <Pressable
               key={p.id}
               onPress={() => setPeriodo(p.id)}
-              style={[estilos.chip, activo && estilos.chipActivo]}
+              className={`px-[16px] h-[38px] rounded-pildora justify-center border ${activo ? 'bg-carmesi border-carmesi' : 'bg-white border-linea'}`}
               accessibilityRole="button"
               accessibilityState={{ selected: activo }}
             >
-              <Text style={[estilos.chipTexto, activo && { color: colores.blanco }]}>{p.texto}</Text>
+              <Text className="text-[14px] font-bold text-tinta" style={activo && { color: colores.blanco }}>{p.texto}</Text>
             </Pressable>
           );
         })}
       </Aparece>
 
-      <Aparece indice={1} style={estilos.datos}>
-        <Hoja relleno={14} style={{ flex: 1 }}>
+      <Aparece indice={1} className="flex-row gap-[12px] mt-[16px]">
+        <Hoja relleno={14} className="flex-1">
           <IconoMarca icono="checkmark-done" tam={40} />
           <ContadorAnimado valor={r.entregas.length} style={estilos.valor} />
-          <Text style={estilos.texto}>Entregas</Text>
+          <Text className="text-[13px] text-gris">Entregas</Text>
         </Hoja>
-        <Hoja relleno={14} style={{ flex: 1 }}>
+        <Hoja relleno={14} className="flex-1">
           <IconoMarca icono="trending-up" tam={40} oscuro />
           <ContadorAnimado valor={r.promedio} formato={(n) => formatoMonto(n)} style={estilos.valor} />
-          <Text style={estilos.texto}>Promedio por entrega</Text>
+          <Text className="text-[13px] text-gris">Promedio por entrega</Text>
         </Hoja>
       </Aparece>
 
@@ -114,18 +114,18 @@ export default function DriverGanancias() {
         r.entregas.map((p, i) => {
           const f = new Date(p.fecha_entrega_real || p.fecha_creacion || "");
           return (
-            <Aparece key={p.id} indice={i} style={{ marginBottom: 10 }}>
+            <Aparece key={p.id} indice={i} className="mb-[10px]">
               <Hoja relleno={14}>
-                <View style={estilos.fila}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={estilos.pedido}>Pedido #{p.id}</Text>
-                    <Text style={estilos.detalle} numberOfLines={1}>
+                <View className="flex-row items-center gap-[10px]">
+                  <View className="flex-1">
+                    <Text className="text-[15.5px] font-extrabold text-tinta">Pedido #{p.id}</Text>
+                    <Text className="text-[13px] text-gris mt-[2px]" numberOfLines={1}>
                       {[p.restaurante_nombre, Number.isFinite(f.getTime()) ? f.toLocaleDateString("es-BO", { day: "numeric", month: "short" }) : null]
                         .filter(Boolean)
                         .join(" · ")}
                     </Text>
                   </View>
-                  <Text style={estilos.monto}>+{formatoMonto(Number(p.costo_envio) || 0)}</Text>
+                  <Text className="text-[16px] font-extrabold text-exito">+{formatoMonto(Number(p.costo_envio) || 0)}</Text>
                 </View>
               </Hoja>
             </Aparece>
@@ -137,15 +137,5 @@ export default function DriverGanancias() {
 }
 
 const estilos = StyleSheet.create({
-  chips: { flexDirection: "row", gap: 8 },
-  chip: { paddingHorizontal: 16, height: 38, borderRadius: radios.pildora, backgroundColor: colores.blanco, justifyContent: "center", borderWidth: 1, borderColor: colores.linea },
-  chipActivo: { backgroundColor: colores.carmesi, borderColor: colores.carmesi },
-  chipTexto: { fontSize: 14, fontWeight: "700", color: colores.tinta },
-  datos: { flexDirection: "row", gap: 12, marginTop: 16 },
   valor: { marginTop: 10, fontSize: 20, fontWeight: "800", color: colores.tinta },
-  texto: { fontSize: 13, color: colores.gris },
-  fila: { flexDirection: "row", alignItems: "center", gap: 10 },
-  pedido: { fontSize: 15.5, fontWeight: "800", color: colores.tinta },
-  detalle: { fontSize: 13, color: colores.gris, marginTop: 2 },
-  monto: { fontSize: 16, fontWeight: "800", color: colores.exito },
 });

@@ -9,10 +9,12 @@ type Props = Omit<PressableProps, "style" | "children"> & {
   style?: StyleProp<ViewStyle>;
   /** Escala al mantener presionado (por defecto 0,97). */
   escala?: number;
+  /** Estilo del área tocable (por ejemplo flex: 1 dentro de una fila). */
+  estiloBoton?: StyleProp<ViewStyle>;
 };
 
 /** Botón que se achica un poco al presionarlo (como Pulsa en CrucePass). */
-export function Pulsa({ children, style, escala = animacion.escalaPulsada, onPressIn, onPressOut, disabled, ...resto }: Props) {
+export function Pulsa({ children, style, escala = animacion.escalaPulsada, onPressIn, onPressOut, disabled, estiloBoton, ...resto }: Props) {
   const reducir = useReducirMovimiento();
   const valor = useRef(new Animated.Value(1)).current;
   const ir = (a: number) =>
@@ -22,6 +24,7 @@ export function Pulsa({ children, style, escala = animacion.escalaPulsada, onPre
     <Pressable
       accessibilityRole="button"
       disabled={disabled}
+      style={estiloBoton}
       accessibilityState={{ disabled: !!disabled }}
       onPressIn={(e) => {
         if (!reducir) ir(escala);

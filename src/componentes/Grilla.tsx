@@ -12,7 +12,7 @@ export function Grilla({ children, maxColumnas = 3, espacio = 12 }: Props) {
   const hijos = Children.toArray(children).filter(Boolean);
   if (n === 1) return <>{hijos}</>;
   return (
-    <View style={{ flexDirection: "row", flexWrap: "wrap", marginHorizontal: -espacio / 2 }}>
+    <View className="flex-row flex-wrap" style={{ marginHorizontal: -espacio / 2 }}>
       {hijos.map((h, i) => (
         <View key={i} style={{ width: `${100 / n}%`, paddingHorizontal: espacio / 2 }}>
           {h}

@@ -61,18 +61,22 @@ export default function PreferenciasVista() {
           <Hoja relleno={16}>
             <Text className="text-15.5 font-bold text-tinta">Tema</Text>
             <Text className="text-13 text-gris mt-[2px] mb-[10px]">«Sistema» sigue el modo claro u oscuro del teléfono.</Text>
-            <Chips<ModoTema>
-              opciones={MODOS_TEMA}
-              valor={prefs.tema}
-              onCambio={(t) => {
-                prefs.setTema(t);
-                toast({ tipo: "exito", texto: `Tema: ${MODOS_TEMA.find((m) => m.id === t)?.texto}.` });
-              }}
-            />
+            <View className="flex-row flex-wrap gap-[8px]">
+              <Chips<ModoTema>
+                opciones={MODOS_TEMA}
+                valor={prefs.tema}
+                onCambio={(t) => {
+                  prefs.setTema(t);
+                  toast({ tipo: "exito", texto: `Tema: ${MODOS_TEMA.find((m) => m.id === t)?.texto}.` });
+                }}
+              />
+            </View>
             <View className="h-hairline bg-linea my-[14px]" />
             <Text className="text-15.5 font-bold text-tinta">Tamaño del texto</Text>
             <Text className="text-13 text-gris mt-[2px] mb-[10px]">Se aplica a toda la app.</Text>
-            <Chips<TamanoTexto> opciones={TAMANOS_TEXTO} valor={prefs.tamanoTexto} onCambio={prefs.setTamanoTexto} desplazable />
+            <View className="flex-row flex-wrap gap-[8px]">
+              <Chips<TamanoTexto> opciones={TAMANOS_TEXTO} valor={prefs.tamanoTexto} onCambio={prefs.setTamanoTexto} />
+            </View>
             <View className="mt-[12px] p-[12px] rounded-campo bg-campo" accessibilityLabel="Vista previa del texto">
               <Text className="text-15 text-tinta">Tu pedido de Parrilla Brava va en camino.</Text>
               <Text className="text-13 text-gris mt-[2px]">Así se ve el texto con el tamaño elegido.</Text>

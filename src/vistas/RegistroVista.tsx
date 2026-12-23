@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useRouter } from "expo-router";
 import { useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, StyleSheet, Text, View, type TextInput } from "react-native";
+import { KeyboardAvoidingView, Platform, Text, View, type TextInput } from "react-native";
 
 import { Aparece, Aviso, BotonDegradado, Campo, Hoja, Pantalla } from "../componentes";
 import { registrarUsuario } from "../servicios/BaseDeDatos";
@@ -45,7 +45,7 @@ export default function RegistroVista() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <Stack.Screen options={{ headerShown: false }} />
       <Pantalla
         etiqueta="Bienvenido"
@@ -102,11 +102,11 @@ export default function RegistroVista() {
               onSubmitEditing={() => refConfirmar.current?.focus()}
               error={errores.clave}
             />
-            <View style={estilos.reglas} accessible accessibilityLabel={reglas.map((r) => `${r.texto}: ${r.cumple ? "cumple" : "falta"}`).join(". ")}>
+            <View className="gap-[6px] -mt-[4px] mb-[14px] px-[4px]" accessible accessibilityLabel={reglas.map((r) => `${r.texto}: ${r.cumple ? "cumple" : "falta"}`).join(". ")}>
               {reglas.map((r) => (
-                <View key={r.texto} style={estilos.regla}>
+                <View key={r.texto} className="flex-row items-center gap-[8px]">
                   <Ionicons name={r.cumple ? "checkmark-circle" : "ellipse-outline"} size={16} color={r.cumple ? colores.exito : colores.grisClaro} />
-                  <Text style={[estilos.reglaTexto, r.cumple && { color: colores.tinta }]}>{r.texto}</Text>
+                  <Text className="text-[13.5px] text-gris" style={r.cumple && { color: colores.tinta }}>{r.texto}</Text>
                 </View>
               ))}
             </View>
@@ -128,19 +128,12 @@ export default function RegistroVista() {
           </Hoja>
         </Aparece>
         {errorServidor ? (
-          <View style={{ marginTop: 14 }}>
+          <View className="mt-[14px]">
             <Aviso tipo="error" texto={errorServidor} />
           </View>
         ) : null}
-        <Text style={estilos.legal}>Las cuentas de repartidor las crea el equipo de Speedy.</Text>
+        <Text className="text-center text-[12.5px] text-gris-claro mt-[16px]">Las cuentas de repartidor las crea el equipo de Speedy.</Text>
       </Pantalla>
     </KeyboardAvoidingView>
   );
 }
-
-const estilos = StyleSheet.create({
-  reglas: { gap: 6, marginTop: -4, marginBottom: 14, paddingHorizontal: 4 },
-  regla: { flexDirection: "row", alignItems: "center", gap: 8 },
-  reglaTexto: { fontSize: 13.5, color: colores.gris },
-  legal: { textAlign: "center", fontSize: 12.5, color: colores.grisClaro, marginTop: 16 },
-});

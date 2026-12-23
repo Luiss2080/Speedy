@@ -5,7 +5,8 @@
 // - Borra las cuentas que no son de la demo (las que se crean al probar el registro) con sus datos.
 // - Borra todos los pedidos, reseñas, tarjetas, direcciones, favoritos y notificaciones, y vuelve
 //   a crear los de la demo: Ana con su dirección «Casa», una tarjeta de crédito 4242, 2 favoritos,
-//   2 notificaciones y 2 pedidos entregados (uno ya calificado); Carla sin nada.
+//   2 notificaciones, 2 pedidos entregados (uno ya calificado) y un reclamo en revisión; Carla sin nada.
+// - Borra los reclamos y las preferencias guardadas (todas vuelven a sus valores por defecto).
 // - Devuelve las contraseñas de las cuentas demo a «Speedy2026», abre los locales y repone los platos.
 //
 // Es idempotente: correrlo dos veces deja la base igual. Solo para desarrollo: no lo corras en producción.
@@ -43,6 +44,12 @@ const NOTIFICACIONES_ANA = [
   ["Oferta Especial", "Tienes un 20% de descuento en tu primera compra con el cupón WELCOME20."],
 ];
 
+const RECLAMO_ANA = {
+  pedido: "SPD-DEMO0001",
+  detalle: "Faltó la salsa de la casa que pedí con las Papas Supremas.",
+  respuesta: "Ya hablamos con Parrilla Brava. Te devolvemos Bs 5 en tu próximo pedido.",
+};
+
 // Pedidos entregados de Ana, repartidos por Juan. «hace» son los días desde que se pidió.
 const PEDIDOS = [
   {
@@ -59,7 +66,7 @@ const PEDIDOS = [
 
 // Tablas que se vacían y vuelven a numerar desde 1, en orden (primero las que dependen de otras).
 const TABLAS_VACIAR = [
-  "resenas", "tickets_soporte", "mensajes_chat", "detalle_pedido", "pedidos",
+  "resenas", "reclamos", "preferencias_usuario", "tickets_soporte", "mensajes_chat", "detalle_pedido", "pedidos",
   "cupones_usuario", "historial_puntos", "favoritos", "notificaciones", "metodos_pago", "tarjetas", "direcciones",
 ];
 
@@ -176,6 +183,13 @@ async function reiniciar() {
       }
     }
 
+    // 8.1 Un reclamo de Ana en revisión, sobre el primer pedido, para ver el seguimiento en Ayuda.
+    await cx.query(
+      `INSERT INTO reclamos (usuario_id, pedido_id, motivo, detalle, estado, respuesta)
+       SELECT ?, id, 'faltante', ?, 'en_revision', ? FROM pedidos WHERE codigo_seguimiento = ? LIMIT 1`,
+      [ana.id, RECLAMO_ANA.detalle, RECLAMO_ANA.respuesta, RECLAMO_ANA.pedido],
+    );
+
     // 9. Calificaciones: el promedio de las reseñas, o 5,0 si no tiene ninguna (el valor inicial).
     await cx.query(
       "UPDATE restaurantes r SET calificacion = COALESCE((SELECT ROUND(AVG(calificacion_restaurante), 1) FROM resenas WHERE restaurante_id = r.id), 5.0)",
@@ -190,7 +204,7 @@ async function reiniciar() {
     console.log("Base de demostración lista:");
     console.log(`  cuentas: ${await contar("SELECT COUNT(*) AS n FROM usuarios")} (cuentas borradas que no eran de la demo: ${sobrantes.length})`);
     console.log(`  pedidos: ${await contar("SELECT COUNT(*) AS n FROM pedidos")} · direcciones: ${await contar("SELECT COUNT(*) AS n FROM direcciones")} · tarjetas: ${await contar("SELECT COUNT(*) AS n FROM metodos_pago")}`);
-    console.log(`  favoritos: ${await contar("SELECT COUNT(*) AS n FROM favoritos")} · notificaciones: ${await contar("SELECT COUNT(*) AS n FROM notificaciones")} · reseñas: ${await contar("SELECT COUNT(*) AS n FROM resenas")}`);
+    console.log(`  favoritos: ${await contar("SELECT COUNT(*) AS n FROM favoritos")} · notificaciones: ${await contar("SELECT COUNT(*) AS n FROM notificaciones")} · reseñas: ${await contar("SELECT COUNT(*) AS n FROM resenas")} · reclamos: ${await contar("SELECT COUNT(*) AS n FROM reclamos")}`);
     console.log("  contraseña de todas las cuentas: Speedy2026 (docs/05_Credenciales.md)");
   } finally {
     await cx.end();

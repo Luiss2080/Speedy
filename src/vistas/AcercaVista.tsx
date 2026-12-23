@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
 
 import { Aparece, Chips, Hoja, OpcionHoja, Pantalla, TituloSeccion } from "../componentes";
-import { colores } from "../tema/tokens";
 
 type Seccion = "acerca" | "terminos" | "privacidad";
 
@@ -75,7 +74,7 @@ export default function AcercaVista() {
           <Aparece indice={1} className="mt-[16px]">
             <Hoja>
               {textos.map(([t, p], i) => (
-                <View key={t} style={[estilos.bloque, i < textos.length - 1 && estilos.linea]}>
+                <View key={t} className={`py-[12px] ${i < textos.length - 1 ? 'border-b-hairline border-b-linea' : ''}`}>
                   <Text className="text-[15.5px] font-extrabold text-tinta">{t}</Text>
                   <Text className="text-[14px] text-gris leading-[21px] mt-[10px]">{p}</Text>
                 </View>
@@ -90,6 +89,4 @@ export default function AcercaVista() {
 
 const estilos = StyleSheet.create({
   logo: { width: 64, height: 64, borderRadius: 18 },
-  bloque: { paddingVertical: 12 },
-  linea: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colores.linea },
 });

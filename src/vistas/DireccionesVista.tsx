@@ -4,7 +4,7 @@ import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
-import { Aparece, Aviso, BotonDegradado, Campo, Cargando, EstadoVacio, Hoja, HojaApp, IconoMarca, Pantalla, Grilla } from "../componentes";
+import { Aparece, Aviso, BotonDegradado, Campo, Cargando, DialogoApp, EstadoVacio, Hoja, HojaApp, IconoMarca, Pantalla, Grilla, useToast } from "../componentes";
 import { useCarrito } from "../context/ContextoCarrito";
 import { API_URL } from "../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../stores/useAuthStore";
@@ -34,6 +34,8 @@ export default function DireccionesVista() {
   const [errores, setErrores] = useState<{ titulo?: string; direccion?: string }>({});
   const [guardando, setGuardando] = useState(false);
   const [errorGuardar, setErrorGuardar] = useState<string | null>(null);
+  const [borrar, setBorrar] = useState<Direccion | null>(null);
+  const toast = useToast((t) => t.mostrar);
 
   const cargar = useCallback(async () => {
     if (!user) return;
@@ -92,6 +94,22 @@ export default function DireccionesVista() {
     }
   };
 
+  const confirmarBorrar = async () => {
+    const d = borrar;
+    setBorrar(null);
+    if (!d) return;
+    try {
+      const res = await fetch(`${API_URL}/direcciones/${d.id}`, { method: "DELETE", headers: authHeaders() });
+      if (!res.ok) throw new Error(String(res.status));
+      setLista((l) => l.filter((x) => x.id !== d.id));
+      // Si era la dirección elegida para el carrito, hay que elegir otra.
+      if (direccionEntrega?.id === d.id) setDireccionEntrega(null);
+      toast({ tipo: "exito", texto: `Borraste «${d.titulo}».` });
+    } catch {
+      toast({ tipo: "error", texto: "No se pudo borrar la dirección. Inténtalo de nuevo." });
+    }
+  };
+
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
@@ -130,7 +148,18 @@ export default function DireccionesVista() {
                       <Text className="text-[14px] text-tinta mt-[2px]">{d.direccion}</Text>
                       {d.referencia ? <Text className="text-[13px] text-gris mt-[2px]">{d.referencia}</Text> : null}
                     </View>
-                    {seleccion ? <Ionicons name={activa ? "radio-button-on" : "radio-button-off"} size={22} color={activa ? colores.carmesi : colores.grisClaro} /> : null}
+                    {seleccion ? (
+                      <Ionicons name={activa ? "radio-button-on" : "radio-button-off"} size={22} color={activa ? colores.carmesi : colores.grisClaro} />
+                    ) : (
+                      <Pressable
+                        onPress={() => setBorrar(d)}
+                        className="w-[44px] h-[44px] rounded-pildora items-center justify-center bg-fondo"
+                        accessibilityRole="button"
+                        accessibilityLabel={`Borrar la dirección ${d.titulo}`}
+                      >
+                        <Ionicons name="trash-outline" size={19} color={colores.peligro} />
+                      </Pressable>
+                    )}
                   </View>
                 </Hoja>
               </Aparece>
@@ -138,6 +167,17 @@ export default function DireccionesVista() {
           })}</Grilla>
         )}
       </Pantalla>
+
+      <DialogoApp
+        visible={!!borrar}
+        icono="trash-outline"
+        titulo="¿Borrar esta dirección?"
+        mensaje={borrar ? `«${borrar.titulo}» ya no aparecerá al pedir. Tus pedidos anteriores no cambian.` : ""}
+        textoAceptar="Borrar"
+        textoCancelar="Cancelar"
+        onCancelar={() => setBorrar(null)}
+        onAceptar={confirmarBorrar}
+      />
 
       <HojaApp
         visible={formulario}

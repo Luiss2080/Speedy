@@ -11,8 +11,8 @@ import { loginUsuario } from "../servicios/BaseDeDatos";
 import { guardarUsuarioRecordado, leerUsuarioRecordado } from "../servicios/usuarioRecordado";
 import { useAuthStore } from "../stores/useAuthStore";
 import { colores, radios } from "../tema/tokens";
+import { type ErroresLogin as Errores, validarLogin } from "../utils/formularios";
 
-type Errores = { usuario?: string; clave?: string };
 
 /** Cuentas de la migración de demostración (ver docs/05_Credenciales.md), para entrar rápido al probar. */
 const CUENTAS_DEMO: CuentaDemo[] = [
@@ -21,15 +21,6 @@ const CUENTAS_DEMO: CuentaDemo[] = [
   { etiqueta: "Juan", detalle: "Repartidor", icono: "bicycle", email: "moto@gmail.com", clave: "Speedy2026" },
   { etiqueta: "Horno", detalle: "Restaurante", icono: "restaurant", email: "horno@gmail.com", clave: "Speedy2026" },
 ];
-
-/** Valida el formulario de login. Devuelve los errores por campo (vacío si está bien). */
-export function validarLogin(usuario: string, clave: string): Errores {
-  const e: Errores = {};
-  if (!usuario.trim()) e.usuario = "Escribe tu usuario o correo.";
-  if (!clave) e.clave = "Escribe tu contraseña.";
-  else if (clave.length < 4) e.clave = "La contraseña tiene al menos 4 caracteres.";
-  return e;
-}
 
 const vibrar = (tipo: "ok" | "error") => {
   if (Platform.OS === "web") return;

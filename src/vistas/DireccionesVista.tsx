@@ -10,6 +10,7 @@ import { API_URL } from "../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../stores/useAuthStore";
 import { imagenes } from "../tema/imagenes";
 import { colores, radios } from "../tema/tokens";
+import { validarDireccion } from "../utils/formularios";
 
 type Direccion = { id: number; titulo: string; direccion: string; referencia?: string | null };
 
@@ -17,14 +18,6 @@ const ETIQUETAS = ["Casa", "Trabajo", "Otra"] as const;
 
 const iconoDe = (titulo: string): keyof typeof Ionicons.glyphMap =>
   /casa|hogar/i.test(titulo) ? "home" : /trabajo|oficina/i.test(titulo) ? "briefcase" : "location";
-
-/** Errores del formulario de dirección. */
-export function validarDireccion(titulo: string, direccion: string): { titulo?: string; direccion?: string } {
-  const e: { titulo?: string; direccion?: string } = {};
-  if (!titulo.trim()) e.titulo = "Ponle un nombre, por ejemplo Casa.";
-  if (direccion.trim().length < 6) e.direccion = "Escribe la calle y el número.";
-  return e;
-}
 
 export default function DireccionesVista() {
   const router = useRouter();

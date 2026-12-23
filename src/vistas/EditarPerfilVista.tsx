@@ -5,21 +5,8 @@ import { KeyboardAvoidingView, Platform, View } from "react-native";
 import { Aparece, Aviso, BotonDegradado, Campo, DialogoApp, Hoja, OpcionHoja, Pantalla } from "../componentes";
 import { actualizarPerfil } from "../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../stores/useAuthStore";
+import { type ErroresPerfil, validarPerfil } from "../utils/formularios";
 
-const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-type ErroresPerfil = { nombre?: string; email?: string; telefono?: string };
-
-/** Errores del formulario de perfil (vacío si está bien). El teléfono es opcional. */
-export function validarPerfil(nombre: string, email: string, telefono = ""): ErroresPerfil {
-  const e: ErroresPerfil = {};
-  if (nombre.trim().length < 2) e.nombre = "Escribe tu nombre (al menos 2 letras).";
-  if (!CORREO.test(email.trim())) e.email = "Escribe un correo válido, por ejemplo ana@correo.com.";
-  const digitos = telefono.replace(/\D/g, "");
-  if (telefono.trim() && (digitos.length < 7 || digitos.length > 15 || !/^\+?[\d\s-]+$/.test(telefono.trim())))
-    e.telefono = "Escribe un teléfono válido, por ejemplo 70012345.";
-  return e;
-}
 
 export default function EditarPerfilVista() {
   const router = useRouter();

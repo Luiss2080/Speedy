@@ -130,7 +130,7 @@ export default function EntregaActivaVista() {
                   <Paso texto="Entregar" hecho={p.estado === "entregado"} ahora={enCamino} />
                 </View>
                 {!enCamino && p.estado !== "entregado" ? (
-                  <View className="flex-row items-center justify-between gap-[8px] mt-[14px] pt-[12px]" style={estilos.cocina}>
+                  <View className="flex-row items-center justify-between gap-[8px] mt-[14px] pt-[12px] border-t-hairline border-t-linea">
                     <Text className="flex-1 text-[13px] text-gris">
                       {p.estado === "listo_recojo"
                         ? "La cocina ya lo tiene listo."
@@ -174,7 +174,7 @@ export default function EntregaActivaVista() {
                     <Text className="flex-1 text-[15px] text-tinta">{it.nombre_producto_snapshot || "Plato"}</Text>
                   </View>
                 ))}
-                <View className="bg-linea my-[10px]" style={estilos.separador} />
+                <View className="bg-linea my-[10px] h-hairline" />
                 <View className="flex-row items-center gap-[8px] py-[4px]">
                   <Text className="flex-1 text-[15px] text-tinta" style={{ color: colores.gris }}>Tu ganancia</Text>
                   <Text className="text-[17px] font-extrabold text-exito">{formatoMonto(Number(p.costo_envio) || 0)}</Text>
@@ -227,7 +227,5 @@ function Paso({ texto, hecho, ahora }: { texto: string; hecho?: boolean; ahora?:
 }
 
 const estilos = StyleSheet.create({
-  cocina: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colores.linea },
   ilustracion: { width: "100%", height: 160 },
-  separador: { height: StyleSheet.hairlineWidth },
 });

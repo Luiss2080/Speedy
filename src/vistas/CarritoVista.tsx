@@ -8,7 +8,7 @@ import { useCarritoControlador } from "../controladores/useCarritoControlador";
 import { API_URL } from "../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../stores/useAuthStore";
 import { imagenes } from "../tema/imagenes";
-import { colores, formatoMonto, radios } from "../tema/tokens";
+import { colores, formatoMonto } from "../tema/tokens";
 import { textoTarjeta } from "../utils/tarjetas";
 
 export default function CarritoVista() {
@@ -89,7 +89,7 @@ export default function CarritoVista() {
             <Aparece>
               <Hoja relleno={8}>
                 {c.items.map((i, n) => (
-                  <View key={i.id} style={[estilos.item, n < c.items.length - 1 && estilos.linea]}>
+                  <View key={i.id} className={`flex-row gap-[12px] p-[8px] py-[12px] ${n < c.items.length - 1 ? 'border-b-hairline border-b-linea' : ''}`}>
                     <MarcadorImagen valor={i.imagen} tipo="producto" nombre={i.nombre} style={estilos.foto} />
                     <View className="flex-1">
                       <Text className="text-[15.5px] font-extrabold text-tinta" numberOfLines={2}>
@@ -133,7 +133,7 @@ export default function CarritoVista() {
                   <Pressable
                     key={t}
                     onPress={() => c.setTipoServicio(t)}
-                    className={`flex-1 items-center gap-[6px] py-[14px] border-[2px] ${activo ? 'border-carmesi bg-carmesi-suave' : 'bg-white border-linea'}`} style={estilos.opcion}
+                    className={`flex-1 items-center gap-[6px] py-[14px] border-[2px] rounded-boton ${activo ? 'border-carmesi bg-carmesi-suave' : 'bg-white border-linea'}`}
                     accessibilityRole="radio"
                     accessibilityState={{ checked: activo }}
                   >
@@ -196,7 +196,7 @@ export default function CarritoVista() {
                 )}
                 {errorCupon ? <Text className="text-peligro text-[13px] mt-[6px]">{errorCupon}</Text> : null}
                 <TextInput
-                  className="mt-[12px] min-h-[64px] text-[15px] text-tinta bg-campo rounded-campo p-[12px]" style={estilos.notas}
+                  className="mt-[12px] min-h-[64px] text-[15px] text-tinta bg-campo rounded-campo p-[12px] align-top"
                   placeholder="Notas para el repartidor (timbre, referencia…)"
                   placeholderTextColor={colores.grisClaro}
                   multiline
@@ -214,7 +214,7 @@ export default function CarritoVista() {
                 <Fila texto="Subtotal" valor={formatoMonto(c.subTotal)} />
                 {c.descuento > 0 ? <Fila texto="Descuento" valor={formatoMonto(-c.descuento)} color={colores.exito} /> : null}
                 <Fila texto="Envío" valor={c.envio ? formatoMonto(c.envio) : "Gratis"} />
-                <View className="bg-linea my-[8px]" style={estilos.separador} />
+                <View className="bg-linea my-[8px] h-hairline" />
                 <Fila texto="Total" valor={formatoMonto(c.totalPagar)} fuerte />
               </Hoja>
             </Aparece>
@@ -310,10 +310,5 @@ function BotonMini({ icono, etiqueta, onPress }: { icono: keyof typeof Ionicons.
 }
 
 const estilos = StyleSheet.create({
-  item: { flexDirection: "row", gap: 12, padding: 8, paddingVertical: 12 },
-  linea: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colores.linea },
   foto: { width: 72, height: 72, borderRadius: 16 },
-  opcion: { borderRadius: radios.tarjeta - 6 },
-  notas: { textAlignVertical: "top" },
-  separador: { height: StyleSheet.hairlineWidth },
 });

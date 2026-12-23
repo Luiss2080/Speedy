@@ -59,12 +59,12 @@ Cada tarea se hace en uno o más commits pequeños. Antes de cada commit se corr
 8. [x] **Llevar las pantallas a los componentes.** Primero las de cliente (Inicio, Explorar, Pedidos, Perfil), después las del repartidor (Inicio, Ganancias, Perfil, Pedido, Entrega).
    *Aceptación:* menos de 100 hex sueltos en `src/` y `app/`.
 9. [x] **Diálogos propios** en lugar de `Alert.alert`.
-10. [~] **Accesibilidad:** etiquetas en todos los botones con solo ícono, pestañas y campos; objetivos táctiles de 44 px o más.
+10. [x] **Accesibilidad:** etiquetas en todos los botones con solo ícono, pestañas y campos; objetivos táctiles de 44 px o más.
 11. [x] **Animaciones** `Aparece` y `Pulsa` en listas y tarjetas.
-12. [ ] **Pruebas de la app:** agregar Jest (`jest-expo`) y probar el formato de dinero, el carrito (`ContextoCarrito`) y el store de sesión.
+12. [x] **Pruebas de la app:** (hecho con `node --test`, sin Jest) probar el formato de dinero, el carrito (`ContextoCarrito`) y el store de sesión.
 13. [x] **Imágenes nuevas:** usar las de IMAGENES-CODEX.md cuando estén generadas (ícono, splash, cabecera y pie del login, cabecera del inicio, vacíos y comida).
-14. [~] **Limpieza:** quitar `console.log`, reducir los `any` y sacar los scripts `check_*.js` del backend a `backend/scripts/` (los `run_0*.js` ya se borraron).
-15. [ ] **Documentación:** README con capturas nuevas, como `docs/capturas/` en CrucePass.
+14. [x] **Limpieza:** quitar `console.log`, reducir los `any` y sacar los scripts `check_*.js` del backend a `backend/scripts/` (los `run_0*.js` ya se borraron).
+15. [x] **Documentación:** README con capturas nuevas, como `docs/capturas/` en CrucePass.
 
 ## Estado al 22/12/2026 (después del trabajo)
 
@@ -124,10 +124,10 @@ Cada tarea se hace en uno o más commits pequeños. Antes de cada commit se corr
 - Probar la app en un teléfono o emulador contra esta base. En el navegador (React Native Web) ya se recorrieron todas las pantallas de los cuatro perfiles (tercera vuelta).
 - ~~Panel del restaurante~~: hecho en la tercera vuelta (ver abajo).
 - ~~Pruebas de la app~~: hechas en la cuarta vuelta con `node --test` (sin Jest).
-- Accesibilidad: revisar las pestañas y medir los objetivos táctiles (tarea 10).
-- Quedan 70 `any`, algunos `console.log` en los contextos y los 22 scripts `check_*.js` y `seed_*.js` del backend, que son de diagnóstico y no se usan en la instalación.
-- `npx eslint .` marca errores en el backend porque faltan los globals de Node en la configuración; `expo lint` de la app está limpio.
-- Capturas nuevas en el README (tarea 15).
+- ~~Accesibilidad~~: hecha en la sexta vuelta.
+- ~~`any`, `console.log` y scripts sueltos~~: resueltos en la sexta vuelta.
+- ~~`npx eslint .` en el backend~~: hoy `npx eslint backend` no marca errores.
+- ~~Capturas nuevas en el README~~: hechas en la sexta vuelta (`docs/capturas/`).
 
 ### Cuarta vuelta: pendientes cerrados
 
@@ -165,6 +165,18 @@ Cada tarea se hace en uno o más commits pequeños. Antes de cada commit se corr
 - **Tablet:** contenido centrado con 960 px de ancho máximo y listas en 2 o 3 columnas desde 768 px; revisado con capturas a 412×915 y 820×1180.
 - **Sin emojis** en el código, los scripts y los documentos (se quitaron de los `console.log` del backend, del README y de ARCHITECTURE).
 - Tarea 15 (capturas en el README) sigue pendiente. Tarea 12: hecha con `node --test` (sin Jest).
+
+### Sexta vuelta (23/12/2026): auditoría, seguridad, soporte, tema oscuro y tamaño de texto
+
+Detalle y tabla de cumplimiento en [AUDITORIA.md](AUDITORIA.md).
+
+- **Seguridad:** el servidor calcula el precio con los extras del plato (409 si no coincide) y limita la cantidad a 1–50; aceptar un pedido y los cambios de la cocina son `UPDATE` condicionados (409 en carrera) y rechazar libera al repartidor; límite de intentos en el login (429); errores de MySQL ya no llegan al cliente; cuerpo JSON de hasta 100 kB.
+- **Soporte:** rol `soporte` (migración 026), cuenta `soporte@gmail.com`, `/api/soporte/reclamos` y bandeja con respuesta sugerida; chip «Sara · Soporte» en el acceso rápido.
+- **Cliente:** cancelar un pedido que nadie tomó; borrar direcciones (migración 027, se ocultan); la cocina y el seguimiento ven extras e instrucciones; Reclamos dice «respuesta en menos de 24 h».
+- **Tema oscuro real** (Claro / Oscuro / Sistema) y **tamaño del texto** (4 escalas en `rem`) en Preferencias, guardados en el dispositivo y aplicados a toda la app sin volver al Inicio.
+- **Accesibilidad:** etiquetas en las 12 pestañas, objetivos de 44 px, `KeyboardAvoidingView` en `Pantalla`.
+- **Limpieza:** 0 `any`, 0 `console.log`, 27 scripts sueltos borrados, dependencias de Expo 54 al día.
+- **Docs:** 01, 02, 03, 04, 05, 06, Guía maestra y ARCHITECTURE al día; README con capturas.
 
 ## Notas
 

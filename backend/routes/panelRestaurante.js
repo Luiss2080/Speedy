@@ -83,6 +83,33 @@ function createPanelRestauranteRouter(pool) {
     }
   });
 
+  // Ventas del local: por día de los últimos 7 días y los platos más pedidos (sin pedidos cancelados).
+  router.get("/restaurante/estadisticas", requireAuth, conRestaurante, async (req, res) => {
+    try {
+      const [dias] = await pool.query(
+        `SELECT DATE_FORMAT(fecha_creacion, '%Y-%m-%d') AS dia, COUNT(*) AS pedidos, COALESCE(SUM(total_final), 0) AS monto
+           FROM pedidos
+          WHERE restaurante_id = ? AND estado <> 'cancelado' AND fecha_creacion >= CURDATE() - INTERVAL 6 DAY
+          GROUP BY dia ORDER BY dia`,
+        [req.restaurante.id],
+      );
+      const [platos] = await pool.query(
+        `SELECT d.nombre_producto_snapshot AS nombre, SUM(d.cantidad) AS cantidad, SUM(d.cantidad * d.precio_unitario) AS monto
+           FROM detalle_pedido d JOIN pedidos p ON p.id = d.pedido_id
+          WHERE p.restaurante_id = ? AND p.estado <> 'cancelado'
+          GROUP BY d.nombre_producto_snapshot ORDER BY cantidad DESC, monto DESC LIMIT 5`,
+        [req.restaurante.id],
+      );
+      res.json({
+        success: true,
+        dias: dias.map((d) => ({ dia: d.dia, pedidos: Number(d.pedidos), monto: Number(d.monto) })),
+        platos: platos.map((x) => ({ nombre: x.nombre, cantidad: Number(x.cantidad), monto: Number(x.monto) })),
+      });
+    } catch (e) {
+      res.status(500).json({ success: false, message: "Error al cargar las estadísticas." });
+    }
+  });
+
   // Avanza un pedido del propio local: preparando → listo para recoger (o rechazarlo si sigue pendiente).
   router.put("/restaurante/pedidos/:id/estado", requireAuth, conRestaurante, async (req, res) => {
     try {

@@ -69,6 +69,21 @@ describe("panel del restaurante", () => {
     s.close();
   });
 
+  test("estadísticas: ventas por día y platos más pedidos de su propio local", async () => {
+    const pool = fakePool({
+      "FROM restaurantes WHERE propietario_id": () => [MI_LOCAL],
+      "DATE_FORMAT": () => [{ dia: "2026-12-23", pedidos: 2, monto: "77.00" }],
+      "FROM detalle_pedido": () => [{ nombre: "Pizza Margarita", cantidad: "3", monto: "120.00" }],
+    });
+    const s = await start(pool);
+    const r = await s.call("GET", "/api/restaurante/estadisticas", null, token);
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.body.dias, [{ dia: "2026-12-23", pedidos: 2, monto: 77 }]);
+    assert.deepEqual(r.body.platos, [{ nombre: "Pizza Margarita", cantidad: 3, monto: 120 }]);
+    assert.ok(pool.calls.filter((c) => c.sql.includes("restaurante_id = ?")).every((c) => c.params[0] === 2));
+    s.close();
+  });
+
   test("pendiente → preparando → listo_recojo", async () => {
     let pool = conPedido({ id: 10, estado: "pendiente", restaurante_id: 2, tipo_servicio: "delivery" });
     let s = await start(pool);

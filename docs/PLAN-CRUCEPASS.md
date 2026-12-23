@@ -123,11 +123,21 @@ Cada tarea se hace en uno o más commits pequeños. Antes de cada commit se corr
 
 - Probar la app en un teléfono o emulador contra esta base. En el navegador (React Native Web) ya se recorrieron todas las pantallas de los cuatro perfiles (tercera vuelta).
 - ~~Panel del restaurante~~: hecho en la tercera vuelta (ver abajo).
-- Pruebas de la app (Jest es una dependencia nueva), tarea 12.
+- ~~Pruebas de la app~~: hechas en la cuarta vuelta con `node --test` (sin Jest).
 - Accesibilidad: revisar las pestañas y medir los objetivos táctiles (tarea 10).
 - Quedan 70 `any`, algunos `console.log` en los contextos y los 22 scripts `check_*.js` y `seed_*.js` del backend, que son de diagnóstico y no se usan en la instalación.
 - `npx eslint .` marca errores en el backend porque faltan los globals de Node en la configuración; `expo lint` de la app está limpio.
 - Capturas nuevas en el README (tarea 15).
+
+### Cuarta vuelta: pendientes cerrados
+
+- **Tarjetas sin marcas** (migración 020): `metodos_pago.clase` es `credito` o `debito` y se borró la columna `marca`. La app muestra «Crédito» o «Débito» con un ícono propio de tarjeta y los 4 últimos números. La prueba de marcas también busca redes y pasarelas de pago.
+- **Categoría explícita de cada plato** (migración 021): `productos.categoria` con el valor correcto de los 27 platos (las Fajitas eran «Pollo»). La categoría 4 pasó de «Chifa» a «Sopas» (Sopas de la Casa). La lista sale de `routes/catalogo.js` (`?categoria=` y `/api/productos/categorias`) y Explorar arma los chips con las categorías que tienen platos.
+- **Encargado para cada restaurante** (migración 022): once cuentas nuevas, todas con `Speedy2026` (ver [05_Credenciales.md](05_Credenciales.md)). El repartidor solo pasa a `en_camino` cuando la cocina marcó `listo_recojo` en los locales con encargado; la app muestra «Esperando a la cocina» y vuelve a consultar cada 10 s.
+- **`npm run demo:reiniciar`** (backend): deja la base con solo los datos de demostración, idempotente. Se usó para borrar las 3 tarjetas 4242 repetidas, las dos direcciones «Trabajo», el usuario «Prueba Nueva» y los pedidos sueltos.
+- **Pruebas de la app**: `npm test` en la raíz (`node --test "tests/*.test.ts"`), 22 pruebas de la lógica pura: carrito con extras y cupón, formularios, dinero, tarjetas, estados del pedido y categorías. La lógica salió de las pantallas a `src/utils/` (`carrito.ts`, `formularios.ts`, `catalogo.ts`, `tarjetas.ts`).
+- `expo lint` sin advertencias (sobraba `colorScheme` en las pestañas del cliente).
+- **Pruebas**: 71 en el backend y 22 en la app.
 
 ### Tercera vuelta: navegador, acceso rápido, panel del restaurante y catálogo completo
 

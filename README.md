@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript 5.9" />
   <img src="https://img.shields.io/badge/Express-4-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Express 4" />
   <img src="https://img.shields.io/badge/MySQL-mysql2-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL" />
-  <img src="https://img.shields.io/badge/tests%20backend-46-brightgreen?style=for-the-badge" alt="46 pruebas del backend" />
+  <img src="https://img.shields.io/badge/tests%20backend-71-brightgreen?style=for-the-badge" alt="71 pruebas del backend" />
   <img src="https://img.shields.io/badge/licencia-MIT-green?style=for-the-badge" alt="Licencia MIT" />
   <p>
     <a href="#-inicio-rápido">Inicio rápido</a> ·
@@ -42,12 +42,12 @@ Repartidor: Pedidos disponibles ─► Aceptar ─► Ya lo recogí (en camino) 
 | Tres roles | Tras el login se abre `app/(client-tabs)`, `app/(driver-tabs)` o `app/(restaurante-tabs)` según `usuarios.rol` (`cliente` / `repartidor` / `restaurante`). |
 | Panel del restaurante | `/api/restaurante/*` (cuenta con `restaurantes.propietario_id`): pedidos del local por etapa, pasar a `preparando` y `listo_recojo`, rechazar, entregar los de retiro, abrir/cerrar el local y marcar platos agotados. |
 | Registro | `POST /api/registro`: cliente nuevo con contraseña de 8 o más caracteres con letras y números (bcrypt). |
-| Catálogo | Categorías, restaurantes y productos con extras (`/api/categorias`, `/api/restaurantes`, `/api/productos`). Las imágenes son locales (`assets/images/…`). |
+| Catálogo | Categorías, restaurantes y productos con extras (`/api/categorias`, `/api/restaurantes`, `/api/productos?categoria=`, `/api/productos/categorias`). Cada plato guarda su categoría en `productos.categoria` (migración 021) y Explorar la usa tal cual. Las imágenes son locales (`assets/images/…`). |
 | Pedidos | `POST /api/pedidos` con token. El servidor comprueba restaurante, platos (disponibles y con un precio no menor al de la base) y dirección, y calcula subtotal, envío, descuento y total. El carrito se guarda en el dispositivo. |
 | Seguimiento | Estado real del pedido, actualizado cada 15 s, con línea de tiempo, repartidor y detalle. |
-| Repartidor | Ve los pedidos disponibles con el estado de la cocina, los acepta y los avanza a `en_camino` y `entregado` (`PUT /api/pedidos/:id/aceptar` y `/estado`). Las ganancias salen de los envíos entregados. |
+| Repartidor | Ve los pedidos disponibles con el estado de la cocina, los acepta y los avanza a `en_camino` y `entregado` (`PUT /api/pedidos/:id/aceptar` y `/estado`). En los locales con encargado (hoy todos) solo puede salir cuando la cocina marcó «listo para recoger»; mientras tanto ve «Esperando a la cocina». Las ganancias salen de los envíos entregados. |
 | Calificar | `POST /api/pedidos/:id/resena`: de 1 a 5 estrellas para el restaurante y el repartidor, con comentario. Actualiza los promedios. |
-| Cuenta | Favoritos, direcciones, tarjetas (marca y 4 últimos números), notificaciones, editar perfil y cambiar contraseña. |
+| Cuenta | Favoritos, direcciones, tarjetas (crédito o débito y 4 últimos números, sin la red de pago), notificaciones, editar perfil y cambiar contraseña. |
 | Cupones | `POST /api/cupones/validar` reconoce tres códigos fijos (`WELCOME20`, `ENVIOFREE`, `SPEEDY5`); no lee la tabla `cupones`. |
 | Interfaz | Tema propio (`src/tema/`), componentes al estilo de CrucePass (`src/componentes/`), estados de carga, error y vacío, `DialogoApp`/`HojaApp` en lugar de `Alert` y animaciones que respetan «reducir movimiento». |
 
@@ -86,7 +86,8 @@ src/context/        Carrito y favoritos (Context API)
 src/stores/         useAuthStore (Zustand + AsyncStorage)
 src/servicios/      BaseDeDatos.ts: cliente HTTP hacia la API
 src/modelos/        Tipos TypeScript
-backend/            server.js, routes/ (auth, cuenta, pedidos, repartidor, reseñas), migrate.js, migrations/*.sql, tests/
+backend/            server.js, routes/ (auth, catalogo, cuenta, pedidos, repartidor, panel del restaurante, reseñas), migrate.js, migrations/*.sql, scripts/reiniciarDemo.js, tests/
+tests/              Pruebas de la app (lógica pura de src/utils, node --test)
 database/           Esquema y datos iniciales alternativos
 docs/               Documentación (estructura, comandos, esquema de BD, guía maestra)
 ```
@@ -124,7 +125,8 @@ docs/               Documentación (estructura, comandos, esquema de BD, guía m
    cd backend && npm start     # API en http://0.0.0.0:3000
    npx expo start              # desde la raíz; también npm run android | ios | web
    ```
-5. Entra con las cuentas de [docs/05_Credenciales.md](docs/05_Credenciales.md) (`cliente@gmail.com`, `carla@gmail.com`, `moto@gmail.com` o `horno@gmail.com`, contraseña `Speedy2026`). En desarrollo, la fila **«Acceso rápido de prueba»** del login las rellena con un toque.
+5. Entra con las cuentas de [docs/05_Credenciales.md](docs/05_Credenciales.md) (`cliente@gmail.com`, `carla@gmail.com`, `moto@gmail.com`, `horno@gmail.com` o el encargado de cualquier otro local, contraseña `Speedy2026`). En desarrollo, la fila **«Acceso rápido de prueba»** del login las rellena con un toque.
+6. Después de probar, vuelve a la base de demostración con `cd backend && npm run demo:reiniciar` (borra pedidos y cuentas de prueba; ver [docs/03_Comandos.md](docs/03_Comandos.md)).
 
 ### Ver la app en el navegador (sin emulador)
 
@@ -158,12 +160,15 @@ La app busca la API en la IP de la computadora que sirve Metro, en el puerto 300
 ## 🧪 Pruebas
 
 ```bash
-cd backend && npm test     # 56 pruebas con node:test y un pool MySQL falso
+cd backend && npm test     # 71 pruebas con node:test y un pool MySQL falso
+npm test                   # 22 pruebas de la app (lógica pura, node --test sin dependencias nuevas)
 npx tsc --noEmit           # tipos de la app
 npm run lint               # expo lint
 ```
 
-Las pruebas cubren contraseñas y JWT, login, registro, perfil (con teléfono) y cambio de contraseña, rutas de la cuenta, pedidos (incluido el precio mínimo de cada plato), rutas del repartidor, el panel del restaurante y reseñas. También revisan que las consultas solo usen columnas del esquema, que las claves de imagen existan y que no haya marcas reales. La app todavía no tiene pruebas propias.
+Las pruebas cubren contraseñas y JWT, login, registro, perfil (con teléfono) y cambio de contraseña, rutas de la cuenta, pedidos (incluido el precio mínimo de cada plato), rutas del repartidor (incluida la espera a «listo para recoger»), el panel del restaurante, el catálogo por categoría, las cuentas de encargado y reseñas. También revisan que las consultas solo usen columnas del esquema, que las claves de imagen existan y que no haya marcas reales (tampoco redes de pago).
+
+Las pruebas de la app (`tests/*.test.ts`) cubren los totales del carrito con extras y cupones, las validaciones de los formularios, el formato del dinero y de las tarjetas, los estados del pedido y las categorías de Explorar. Node 24 quita los tipos de TypeScript, así que no hace falta Jest ni tsx.
 
 ## 🔒 Seguridad
 
@@ -172,15 +177,14 @@ Estado real, **no apto para producción**:
 - Contraseñas con bcrypt (8 o más caracteres con letras y números para las nuevas). Las cuentas antiguas en texto plano se aceptan una vez y se vuelven a guardar con hash. `POST /api/login` y `POST /api/registro` devuelven un JWT (HS256, 12 h) firmado con `JWT_SECRET`.
 - Piden token y toman el usuario del token, no del cuerpo ni de la URL: perfil, cambio de contraseña, favoritos, direcciones, tarjetas, notificaciones, pedidos (crear, listar y detalle), acciones del repartidor y reseñas. Catálogo y cupones son públicos.
 - CORS limitado a los orígenes de `CORS_ORIGINS`; las apps nativas no envían `Origin`.
-- `backend/.env` no se versiona. Las migraciones 014 y 016 dejan contraseñas de demo conocidas: no la apliques en producción.
+- `backend/.env` no se versiona. Las migraciones 014, 016 y 022 dejan contraseñas de demo conocidas: no las apliques en producción.
 
 ## 🚧 Lo que todavía no existe
 
 - Tiempo real: el seguimiento consulta el estado cada 15 s. No hay WebSockets, GPS del repartidor ni mapa.
-- Solo el Horno Napolitano tiene encargado de demostración; en los demás locales nadie marca `preparando` / `listo_recojo` y el repartidor puede recoger igual (no se bloquea el flujo).
 - Cupones desde la base de datos (hoy son tres códigos fijos) y pagos reales (las tarjetas solo se guardan).
 - Notificaciones push: las notificaciones son filas de la base.
-- Pruebas de la app (Jest), CI y guía de despliegue.
+- Pruebas de interfaz de la app (hoy solo se prueba la lógica pura), CI y guía de despliegue.
 
 ## 📄 Licencia
 

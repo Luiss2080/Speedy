@@ -1,4 +1,5 @@
 const express = require("express");
+const { avisarCambioPedido } = require("../notificar");
 const { requireAuth } = require("../auth");
 
 // Estados en los que un pedido sin repartidor se puede aceptar (el restaurante puede estar cocinándolo).
@@ -65,6 +66,7 @@ function createPedidosRepartidorRouter(pool) {
         [yo, yo, estado, p.id, yo],
       );
       await pool.query("UPDATE repartidores SET estado = 'ocupado' WHERE id = ?", [yo]);
+      await avisarCambioPedido(pool, p.id, "confirmado");
       res.json({ success: true, id: p.id, estado });
     } catch (e) {
       res.status(500).json({ success: false, message: "No se pudo aceptar el pedido." });
@@ -88,6 +90,7 @@ function createPedidosRepartidorRouter(pool) {
       } else {
         await pool.query("UPDATE pedidos SET estado = ? WHERE id = ?", [estado, p.id]);
       }
+      await avisarCambioPedido(pool, p.id, estado);
       res.json({ success: true, id: p.id, estado });
     } catch (e) {
       res.status(500).json({ success: false, message: "No se pudo actualizar el pedido." });

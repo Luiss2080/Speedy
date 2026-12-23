@@ -36,7 +36,7 @@ export default function EditarPerfilVista() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <Stack.Screen options={{ headerShown: false }} />
       <Pantalla
         etiqueta="Tu cuenta"
@@ -89,13 +89,13 @@ export default function EditarPerfilVista() {
             />
           </Hoja>
         </Aparece>
-        <Aparece indice={1} style={{ marginTop: 16 }}>
+        <Aparece indice={1} className="mt-[16px]">
           <Hoja relleno={12}>
             <OpcionHoja icono="key-outline" titulo="Cambiar contraseña" detalle="Pide la actual y una nueva" onPress={() => router.push("/perfil/clave" as any)} ultima />
           </Hoja>
         </Aparece>
         {errorServidor ? (
-          <View style={{ marginTop: 16 }}>
+          <View className="mt-[16px]">
             <Aviso tipo="error" texto={errorServidor} />
           </View>
         ) : null}

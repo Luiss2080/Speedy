@@ -33,13 +33,12 @@ export function Chips<T extends string>({ opciones, valor, onCambio, desplazable
   });
   if (!desplazable) return <>{chips}</>;
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={estilos.fila} className="-mx-[20px] px-[20px]">
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-[8px] pr-[40px]" className="-mx-[20px] px-[20px]">
       {chips}
     </ScrollView>
   );
 }
 
 const estilos = StyleSheet.create({
-  fila: { gap: 8, paddingRight: 40 },
   imagen: { width: 24, height: 24, borderRadius: 12 },
 });

@@ -34,7 +34,7 @@ app.use(
         : cb(new Error("Origen no permitido por CORS")),
   }),
 );
-app.use(express.json());
+app.use(express.json({ limit: "100kb" }));
 
 // Database Connection Pool
 const pool = mysql.createPool({
@@ -66,7 +66,9 @@ app.get("/api/categorias", async (req, res) => {
     const [rows] = await pool.query("SELECT * FROM categorias");
     res.json(rows);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    // El detalle de MySQL queda en el registro del servidor; al cliente solo un mensaje genérico.
+    console.error(err);
+    res.status(500).json({ success: false, message: "Error en el servidor" });
   }
 });
 
@@ -76,7 +78,9 @@ app.get("/api/restaurantes", async (req, res) => {
     const [rows] = await pool.query("SELECT * FROM restaurantes");
     res.json(rows);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    // El detalle de MySQL queda en el registro del servidor; al cliente solo un mensaje genérico.
+    console.error(err);
+    res.status(500).json({ success: false, message: "Error en el servidor" });
   }
 });
 
@@ -129,7 +133,9 @@ app.get("/api/productos/:id", async (req, res) => {
 
     res.json({ ...producto, extrasDisponibles });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    // El detalle de MySQL queda en el registro del servidor; al cliente solo un mensaje genérico.
+    console.error(err);
+    res.status(500).json({ success: false, message: "Error en el servidor" });
   }
 });
 

@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Modal, StyleSheet, Text, View } from "react-native";
+import { Modal, Text, View } from "react-native";
 
-import { colores, radios, sombra } from "../tema/tokens";
+import { sombra } from "../tema/tokens";
 import { Aparece } from "./Aparece";
 import { BotonDegradado } from "./BotonDegradado";
 import { IconoMarca } from "./IconoMarca";
@@ -30,16 +30,16 @@ export function DialogoApp({
 }: Props) {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancelar ?? onAceptar}>
-      <View style={estilos.fondo}>
-        <Aparece style={estilos.caja}>
-          <View style={estilos.icono}>
+      <View className="flex-1 bg-[rgba(15,23,42,0.45)] justify-center p-[24px]">
+        <Aparece className="w-full max-w-[440px] self-center bg-white rounded-tarjeta p-[24px]" style={sombra}>
+          <View className="items-center mb-[12px]">
             <IconoMarca icono={icono} tam={56} />
           </View>
-          <Text style={estilos.titulo} accessibilityRole="header">
+          <Text className="text-[19px] font-extrabold text-tinta text-center" accessibilityRole="header">
             {titulo}
           </Text>
-          <Text style={estilos.mensaje}>{mensaje}</Text>
-          <View style={estilos.botones}>
+          <Text className="mt-[8px] text-[15px] text-gris text-center leading-[21px]">{mensaje}</Text>
+          <View className="mt-[20px] gap-[10px]">
             <BotonDegradado texto={textoAceptar} onPress={onAceptar} />
             {textoCancelar && onCancelar ? <BotonDegradado texto={textoCancelar} onPress={onCancelar} secundario /> : null}
           </View>
@@ -48,12 +48,3 @@ export function DialogoApp({
     </Modal>
   );
 }
-
-const estilos = StyleSheet.create({
-  fondo: { flex: 1, backgroundColor: "rgba(15,23,42,0.45)", justifyContent: "center", padding: 24 },
-  caja: { width: "100%", maxWidth: 440, alignSelf: "center", backgroundColor: colores.blanco, borderRadius: radios.tarjeta, padding: 24, ...sombra },
-  icono: { alignItems: "center", marginBottom: 12 },
-  titulo: { fontSize: 19, fontWeight: "800", color: colores.tinta, textAlign: "center" },
-  mensaje: { marginTop: 8, fontSize: 15, color: colores.gris, textAlign: "center", lineHeight: 21 },
-  botones: { marginTop: 20, gap: 10 },
-});

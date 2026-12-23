@@ -1,10 +1,9 @@
 import { Stack, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Platform, StyleSheet, Text, View } from "react-native";
+import { Platform, Text, View } from "react-native";
 
 import { Aparece, Aviso, Hoja, Interruptor, OpcionHoja, Pantalla, TituloSeccion, useToast } from "../componentes";
 import { usePreferencias, type ClavePreferencia } from "../stores/usePreferencias";
-import { colores } from "../tema/tokens";
 
 type Fila = { clave: ClavePreferencia; icono: React.ComponentProps<typeof OpcionHoja>["icono"]; titulo: string; detalle: string };
 
@@ -51,7 +50,7 @@ export default function PreferenciasVista() {
       <Stack.Screen options={{ headerShown: false }} />
       <Pantalla etiqueta="Tu cuenta" titulo="Preferencias" subtitulo="Avisos y experiencia" onAtras={() => router.back()} alto={120}>
         {estado === "error" ? (
-          <Aparece style={{ marginBottom: 8 }}>
+          <Aparece className="mb-[8px]">
             <Aviso tipo="aviso" texto="No pudimos traer tus preferencias guardadas; ves las de este dispositivo." accion="Reintentar" onAccion={() => prefs.cargar().then((ok) => setEstado(ok ? "listo" : "error"))} />
           </Aparece>
         ) : null}
@@ -78,12 +77,10 @@ export default function PreferenciasVista() {
             />
           </Hoja>
         </Aparece>
-        <View style={{ marginTop: 16 }}>
-          <Text style={estilos.nota}>Los cambios se guardan en tu cuenta y se aplican en todos tus dispositivos.</Text>
+        <View className="mt-[16px]">
+          <Text className="text-[12.5px] text-gris-claro text-center">Los cambios se guardan en tu cuenta y se aplican en todos tus dispositivos.</Text>
         </View>
       </Pantalla>
     </>
   );
 }
-
-const estilos = StyleSheet.create({ nota: { fontSize: 12.5, color: colores.grisClaro, textAlign: "center" } });

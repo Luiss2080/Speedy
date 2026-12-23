@@ -28,3 +28,5 @@ export { ContadorAnimado } from "./ContadorAnimado";
 export { GraficoBarras, GraficoDona, PALETA_DONA, type Barra, type Porcion } from "./Graficos";
 export { Acordeon } from "./Acordeon";
 export { FilaDeslizable, type AccionDeslizar } from "./FilaDeslizable";
+export { ANCHO_MAXIMO, ANCHO_TABLET, useDisposicion } from "./useDisposicion";
+export { Grilla } from "./Grilla";

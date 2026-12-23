@@ -1,6 +1,7 @@
 const express = require("express");
 const { requireAuth } = require("../auth");
 const { ACEPTABLES } = require("./pedidosRepartidor");
+const { buscarCuponParaUsuario, calcularDescuento } = require("./cupones");
 
 const ESTADOS = ["pendiente", "confirmado", "preparando", "listo_recojo", "en_camino", "entregado", "cancelado"];
 
@@ -78,8 +79,18 @@ function createPedidosRouter(pool) {
       }
 
       const subtotal = redondear(items.reduce((s, i) => s + Number(i.precio) * Number(i.cantidad), 0));
-      const descuento = redondear(Math.min(Math.max(Number(b.descuento) || 0, 0), subtotal));
       const envio = tipo === "retiro" ? 0 : redondear(Number(rest[0].costo_envio_base) || 0);
+      // El descuento sale solo del código del cupón: se ignoran «descuento» y «total» si la app los manda.
+      let cupon = null;
+      if (b.cupon) {
+        const r = await buscarCuponParaUsuario(cx, b.cupon, req.userId);
+        if (r.error) return res.status(r.status).json({ success: false, message: r.error });
+        cupon = r.cupon;
+        if (subtotal < Number(cupon.pedido_minimo || 0)) {
+          return res.status(409).json({ success: false, message: `El cupón ${cupon.codigo} es para pedidos desde Bs ${Number(cupon.pedido_minimo).toFixed(2)}.` });
+        }
+      }
+      const descuento = calcularDescuento(cupon, subtotal, envio);
       const total = redondear(subtotal - descuento + envio);
       const codigo = `SPD-${Date.now().toString(36).toUpperCase()}`;
 
@@ -97,8 +108,11 @@ function createPedidosRouter(pool) {
           [r.insertId, i.producto_id, i.cantidad, i.precio, porId.get(Number(i.producto_id)).nombre],
         );
       }
+      if (cupon) {
+        await cx.query("INSERT INTO cupones_usuario (usuario_id, cupon_id, pedido_id) VALUES (?, ?, ?)", [req.userId, cupon.id, r.insertId]);
+      }
       await cx.commit();
-      res.status(201).json({ success: true, id: r.insertId, codigo, subtotal, costo_envio: envio, descuento, total });
+      res.status(201).json({ success: true, id: r.insertId, codigo, subtotal, costo_envio: envio, descuento, total, cupon: cupon ? cupon.codigo : null });
     } catch (e) {
       await cx.rollback().catch(() => {});
       console.error("Error creando pedido:", e);

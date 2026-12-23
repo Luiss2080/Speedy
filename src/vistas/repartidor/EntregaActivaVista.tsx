@@ -4,7 +4,7 @@ import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Image, Linking, Platform, StyleSheet, Text, View } from "react-native";
 
-import { Aparece, Aviso, BotonDegradado, Cargando, DialogoApp, EstadoVacio, Hoja, OpcionHoja, Pantalla, TituloSeccion } from "../../componentes";
+import { Aparece, Aviso, BotonDegradado, Cargando, ChipEstado, DialogoApp, EstadoVacio, Hoja, OpcionHoja, Pantalla, TituloSeccion } from "../../componentes";
 import { usePedidoRepartidor } from "../../controladores/usePedidoRepartidor";
 import { API_URL, avanzarPedido } from "../../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../../stores/useAuthStore";
@@ -118,6 +118,18 @@ export default function EntregaActivaVista() {
                   <View style={estilos.raya} />
                   <Paso texto="Entregar" hecho={p.estado === "entregado"} ahora={enCamino} />
                 </View>
+                {!enCamino && p.estado !== "entregado" ? (
+                  <View style={estilos.cocina}>
+                    <Text style={estilos.cocinaTexto}>
+                      {p.estado === "listo_recojo"
+                        ? "La cocina ya lo tiene listo."
+                        : p.estado === "preparando"
+                          ? "La cocina lo está preparando."
+                          : "El local todavía no empezó a prepararlo."}
+                    </Text>
+                    <ChipEstado estado={p.estado} />
+                  </View>
+                ) : null}
               </Hoja>
             </Aparece>
 
@@ -203,6 +215,8 @@ function Paso({ texto, hecho, ahora }: { texto: string; hecho?: boolean; ahora?:
 }
 
 const estilos = StyleSheet.create({
+  cocina: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 14, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colores.linea },
+  cocinaTexto: { flex: 1, fontSize: 13, color: colores.gris },
   ilustracion: { width: "100%", height: 160 },
   pasos: { flexDirection: "row", alignItems: "center", marginTop: 12 },
   paso: { alignItems: "center", gap: 6 },

@@ -2,7 +2,7 @@ import { FontAwesome5 } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { Image, StyleSheet, Text, View, type ImageSourcePropType } from "react-native";
 
-import { colores, radios } from "../tema/tokens";
+import { radios } from "../tema/tokens";
 import { Pulsa } from "./Pulsa";
 
 type Props = {
@@ -28,14 +28,14 @@ export function BannerPromo({ etiqueta, titulo, detalle, icono, colores: tonos, 
   }
   return (
     <Pulsa onPress={onPress} accessibilityLabel={`${etiqueta}. ${titulo}. ${detalle}`}>
-      <LinearGradient colors={tonos} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[estilos.caja, { width: ancho }]}>
-        <View style={estilos.circulo} />
-        <View style={{ flex: 1 }}>
-          <View style={estilos.chip}>
-            <Text style={estilos.chipTexto}>{etiqueta}</Text>
+      <LinearGradient colors={tonos} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} className="h-[140px] rounded-tarjeta p-[18px] flex-row items-center overflow-hidden" style={{ width: ancho }}>
+        <View className="absolute -right-[30px] -top-[30px] w-[150px] h-[150px] rounded-[75px] bg-[rgba(255,255,255,0.14)]" />
+        <View className="flex-1">
+          <View className="self-start bg-white rounded-pildora px-[10px] py-[3px] mb-[8px]">
+            <Text className="text-carmesi-oscuro font-extrabold text-[11.5px]">{etiqueta}</Text>
           </View>
-          <Text style={estilos.titulo}>{titulo}</Text>
-          <Text style={estilos.detalle}>{detalle}</Text>
+          <Text className="text-white text-[20px] font-extrabold">{titulo}</Text>
+          <Text className="text-[rgba(255,255,255,0.9)] text-[13.5px] mt-[2px]">{detalle}</Text>
         </View>
         <FontAwesome5 name={icono} size={56} color="rgba(255,255,255,0.9)" />
       </LinearGradient>
@@ -45,32 +45,4 @@ export function BannerPromo({ etiqueta, titulo, detalle, icono, colores: tonos, 
 
 const estilos = StyleSheet.create({
   imagen: { borderRadius: radios.tarjeta },
-  caja: {
-    height: 140,
-    borderRadius: radios.tarjeta,
-    padding: 18,
-    flexDirection: "row",
-    alignItems: "center",
-    overflow: "hidden",
-  },
-  circulo: {
-    position: "absolute",
-    right: -30,
-    top: -30,
-    width: 150,
-    height: 150,
-    borderRadius: 75,
-    backgroundColor: "rgba(255,255,255,0.14)",
-  },
-  chip: {
-    alignSelf: "flex-start",
-    backgroundColor: colores.blanco,
-    borderRadius: radios.pildora,
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    marginBottom: 8,
-  },
-  chipTexto: { color: colores.carmesiOscuro, fontWeight: "800", fontSize: 11.5 },
-  titulo: { color: colores.blanco, fontSize: 20, fontWeight: "800" },
-  detalle: { color: "rgba(255,255,255,0.9)", fontSize: 13.5, marginTop: 2 },
 });

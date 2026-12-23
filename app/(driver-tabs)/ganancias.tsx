@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { Aparece, Aviso, Cargando, EstadoVacio, Hoja, IconoMarca, Pantalla, TituloSeccion } from "../../src/componentes";
+import { Aparece, Aviso, Cargando, ContadorAnimado, EstadoVacio, GraficoBarras, Hoja, IconoMarca, Pantalla, TituloSeccion } from "../../src/componentes";
 import { API_URL } from "../../src/servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../../src/stores/useAuthStore";
 import { imagenes } from "../../src/tema/imagenes";
 import { colores, formatoMonto, radios } from "../../src/tema/tokens";
-import { resumenGanancias, type PedidoRepartidor, type Periodo } from "../../src/utils/ganancias";
+import { gananciasPorDia, resumenGanancias, type PedidoRepartidor, type Periodo } from "../../src/utils/ganancias";
 
 const PERIODOS: { id: Periodo; texto: string }[] = [
   { id: "semana", texto: "Esta semana" },
@@ -43,6 +43,7 @@ export default function DriverGanancias() {
   }, [cargar]);
 
   const r = useMemo(() => resumenGanancias(pedidos, periodo), [pedidos, periodo]);
+  const semana = useMemo(() => gananciasPorDia(pedidos), [pedidos]);
   const etiqueta = PERIODOS.find((p) => p.id === periodo)?.texto ?? "";
 
   return (
@@ -80,13 +81,20 @@ export default function DriverGanancias() {
       <Aparece indice={1} style={estilos.datos}>
         <Hoja relleno={14} style={{ flex: 1 }}>
           <IconoMarca icono="checkmark-done" tam={40} />
-          <Text style={estilos.valor}>{r.entregas.length}</Text>
+          <ContadorAnimado valor={r.entregas.length} style={estilos.valor} />
           <Text style={estilos.texto}>Entregas</Text>
         </Hoja>
         <Hoja relleno={14} style={{ flex: 1 }}>
           <IconoMarca icono="trending-up" tam={40} oscuro />
-          <Text style={estilos.valor}>{formatoMonto(r.promedio)}</Text>
+          <ContadorAnimado valor={r.promedio} formato={(n) => formatoMonto(n)} style={estilos.valor} />
           <Text style={estilos.texto}>Promedio por entrega</Text>
+        </Hoja>
+      </Aparece>
+
+      <TituloSeccion titulo="Últimos 7 días" />
+      <Aparece indice={2}>
+        <Hoja>
+          <GraficoBarras datos={semana} alto={130} formato={(n) => n.toFixed(0)} />
         </Hoja>
       </Aparece>
 

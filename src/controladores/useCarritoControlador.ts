@@ -56,7 +56,14 @@ export const useCarritoControlador = () => {
       restaurante_id: restauranteId,
       // Solo el código: el servidor revisa el cupón y calcula el descuento (no se manda ningún monto).
       cupon: ctx.cupon?.codigo || undefined,
-      items: items.map((i) => ({ producto_id: Number(i.producto_id), cantidad: i.cantidad, precio: i.precio })),
+      // El servidor vuelve a calcular el precio con el plato y los extras; el precio va solo para detectar cambios.
+      items: items.map((i) => ({
+        producto_id: Number(i.producto_id),
+        cantidad: i.cantidad,
+        precio: i.precio,
+        extras: (i.extrasSeleccionados ?? []).map((e) => Number(e.id)),
+        instrucciones: i.instrucciones || undefined,
+      })),
       metodo_pago: metodoPago === "Tarjeta" && tarjeta ? metodoPagoTarjeta(tarjeta) : metodoPago,
       notas,
       direccion_entrega_id: tipoServicio === "delivery" ? direccionEntrega?.id : null,

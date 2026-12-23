@@ -3,7 +3,7 @@ import React, { createContext, useContext, useEffect, useRef, useState } from "r
 import { ItemCarrito } from "../modelos/tipos";
 import { API_URL } from "../servicios/BaseDeDatos";
 import { authHeaders } from "../stores/useAuthStore";
-import { descuentoCupon, redondear, subtotalCarrito } from "../utils/carrito";
+import { descuentoCupon, limitarCantidad, redondear, subtotalCarrito } from "../utils/carrito";
 
 type ContextoCarritoType = {
   items: ItemCarrito[];
@@ -135,15 +135,12 @@ export const CarritoProvider = ({
 
   const agregarItem = (nuevoItem: ItemCarrito) => {
     setItems((prev) => {
-      // Simple logic: if exists (same ID), increment quantity.
-      // Note: In a real app, you might compare extras/options too.
+      // El id del ítem ya incluye los extras elegidos: el mismo plato con los mismos extras suma unidades.
       const index = prev.findIndex((i) => i.id === nuevoItem.id);
       if (index >= 0) {
-        const newItems = [...prev];
-        newItems[index].cantidad += nuevoItem.cantidad;
-        return newItems;
+        return prev.map((i, k) => (k === index ? { ...i, cantidad: limitarCantidad(i.cantidad + nuevoItem.cantidad) } : i));
       }
-      return [...prev, nuevoItem];
+      return [...prev, { ...nuevoItem, cantidad: limitarCantidad(nuevoItem.cantidad) }];
     });
   };
 
@@ -157,7 +154,7 @@ export const CarritoProvider = ({
       return;
     }
     setItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, cantidad } : item)),
+      prev.map((item) => (item.id === id ? { ...item, cantidad: limitarCantidad(cantidad) } : item)),
     );
   };
 

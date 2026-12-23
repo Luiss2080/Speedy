@@ -8,6 +8,19 @@ export type Cupon = { tipo: "porcentaje" | "monto_fijo" | "envio_gratis" | strin
 /** Redondea a centavos (evita 0.1 + 0.2 = 0.30000000000000004). */
 export const redondear = (n: number) => Math.round((Number.isFinite(n) ? n : 0) * 100) / 100;
 
+/** Unidades máximas de un plato en un pedido (el servidor rechaza más). */
+export const MAX_CANTIDAD = 50;
+
+/** Cantidad entera entre 1 y MAX_CANTIDAD. */
+export const limitarCantidad = (n: number) => Math.min(MAX_CANTIDAD, Math.max(1, Math.round(Number(n) || 1)));
+
+/** Id del plato en el carrito: el mismo plato con los mismos extras e instrucciones suma unidades en una sola fila. */
+export function idItemCarrito(productoId: string | number, extras: readonly string[] = [], instrucciones = ""): string {
+  const claves = [...extras].map(String).sort().join(".");
+  const nota = instrucciones.trim().toLowerCase();
+  return [productoId, claves || "sin", nota ? nota.replace(/\s+/g, "_").slice(0, 40) : ""].filter(Boolean).join("-");
+}
+
 /** Precio de una unidad con los extras elegidos. */
 export function precioConExtras(base: number, extras: readonly ExtraPrecio[] = [], elegidos: readonly string[] = []): number {
   return redondear(base + extras.filter((e) => elegidos.includes(e.id)).reduce((s, e) => s + (Number(e.precio) || 0), 0));

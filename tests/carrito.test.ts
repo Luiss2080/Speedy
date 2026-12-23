@@ -61,3 +61,12 @@ test("redondeo a centavos", () => {
   assert.equal(redondear(0.1 + 0.2), 0.3);
   assert.equal(redondear(Number.NaN), 0);
 });
+
+test("id del carrito: mismos extras en cualquier orden van a la misma fila", async () => {
+  const { idItemCarrito, limitarCantidad, MAX_CANTIDAD } = await import("../src/utils/carrito.ts");
+  assert.equal(idItemCarrito(3, ["2", "1"]), idItemCarrito(3, ["1", "2"]));
+  assert.notEqual(idItemCarrito(3, ["1"]), idItemCarrito(3, []));
+  assert.notEqual(idItemCarrito(3, [], "sin cebolla"), idItemCarrito(3, []));
+  assert.equal(idItemCarrito(3, [], " Sin  Cebolla "), idItemCarrito(3, [], "sin cebolla"));
+  assert.deepEqual([limitarCantidad(0), limitarCantidad(2.4), limitarCantidad(80)], [1, 2, MAX_CANTIDAD]);
+});

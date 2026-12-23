@@ -6,7 +6,7 @@ import { useCarrito } from "../context/ContextoCarrito";
 import { useFavoritos } from "../context/ContextoFavoritos";
 import type { Producto } from "../modelos/tipos";
 import { API_URL } from "../servicios/BaseDeDatos";
-import { precioConExtras } from "../utils/carrito";
+import { idItemCarrito, precioConExtras } from "../utils/carrito";
 
 export type ProductoDetalle = Producto & { restaurante_id?: number; disponible?: boolean };
 
@@ -100,7 +100,7 @@ export const useProductoControlador = () => {
       if (!producto) return;
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       agregarItem({
-        id: `${producto.id}-${Date.now()}`,
+        id: idItemCarrito(producto.id, extrasSeleccionados, instrucciones),
         producto_id: producto.id,
         restaurante_id: producto.restaurante_id,
         nombre: producto.nombre,

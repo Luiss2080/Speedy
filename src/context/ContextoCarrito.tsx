@@ -4,6 +4,7 @@ import type { CuponAplicado, Direccion, ItemCarrito, Restaurante } from "../mode
 import { API_URL } from "../servicios/BaseDeDatos";
 import { authHeaders } from "../stores/useAuthStore";
 import { descuentoCupon, limitarCantidad, redondear, subtotalCarrito } from "../utils/carrito";
+import { registrarError } from "../utils/registro";
 
 type ContextoCarritoType = {
   items: ItemCarrito[];
@@ -122,7 +123,7 @@ export const CarritoProvider = ({
         return false;
       }
     } catch (e) {
-      console.error(e);
+      registrarError("Carrito", e);
       return false;
     }
   };

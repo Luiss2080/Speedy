@@ -1,6 +1,7 @@
 import Constants from "expo-constants";
 import { Platform } from "react-native";
 import type { Categoria, Restaurante } from "../modelos/tipos";
+import { registrarError } from "../utils/registro";
 
 // URL del backend. Se puede fijar con EXPO_PUBLIC_API_URL (por ejemplo http://192.168.1.15:3100/api)
 // o cambiar solo el puerto con EXPO_PUBLIC_API_PORT (3000 por defecto). Sin ellas se usa la IP de
@@ -49,7 +50,7 @@ export const getCategorias = async () => {
     if (!response.ok) throw new Error("Error fetching categorias");
     return await response.json();
   } catch (error) {
-    console.error("API Error (Categorias):", error);
+    registrarError("API Categorias", error);
     return [];
   }
 };
@@ -60,7 +61,7 @@ export const getRestaurantes = async () => {
     if (!response.ok) throw new Error("Error fetching restaurantes");
     return await response.json();
   } catch (error) {
-    console.error("API Error (Restaurantes):", error);
+    registrarError("API Restaurantes", error);
     return [];
   }
 };
@@ -73,7 +74,7 @@ export const getProductosPorRestaurante = async (restauranteId: number) => {
     if (!response.ok) throw new Error("Error fetching productos");
     return await response.json();
   } catch (error) {
-    console.error("API Error (Productos):", error);
+    registrarError("API Productos", error);
     return [];
   }
 };
@@ -84,7 +85,7 @@ export const getProductosTodos = async () => {
     if (!response.ok) throw new Error("Error fetching productos");
     return await response.json();
   } catch (error) {
-    console.error("API Error (Productos Todos):", error);
+    registrarError("API Productos Todos", error);
     return [];
   }
 };
@@ -95,14 +96,13 @@ export const getProductoDetalle = async (id: string | number) => {
     if (!response.ok) throw new Error("Error fetching producto detalle");
     return await response.json();
   } catch (error) {
-    console.error("API Error (Producto Detalle):", error);
+    registrarError("API Producto Detalle", error);
     return null;
   }
 };
 
 export const loginUsuario = async (usuario: string, pin: string) => {
   try {
-    console.log(`Intentando login en: ${API_URL}/login`);
     const response = await fetchWithTimeout(
       `${API_URL}/login`,
       {
@@ -115,7 +115,7 @@ export const loginUsuario = async (usuario: string, pin: string) => {
 
     return await response.json();
   } catch (error) {
-    console.error("API Error (Login):", error);
+    registrarError("API Login", error);
     return {
       success: false,
       message: "No se pudo conectar al servidor. Verifica tu IP.",

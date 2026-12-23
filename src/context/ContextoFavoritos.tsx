@@ -3,6 +3,7 @@ import { Producto } from "../modelos/tipos";
 import { API_URL } from "../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../stores/useAuthStore";
 import type { ProductoApi } from "../modelos/tipos";
+import { registrarError } from "../utils/registro";
 
 type FavoritoItem = {
   id: string;
@@ -56,7 +57,7 @@ export const FavoritosProvider = ({
         );
       }
     } catch (e) {
-      console.error("Error fetching favoritos", e);
+      registrarError("Favoritos", e);
     }
   };
 
@@ -70,7 +71,7 @@ export const FavoritosProvider = ({
       try {
         await fetch(`${API_URL}/favoritos/${producto.id}`, { method: "DELETE", headers: authHeaders() });
       } catch (e) {
-        console.error(e);
+        registrarError("Favoritos", e);
       }
     } else {
       const newFav = {
@@ -88,7 +89,7 @@ export const FavoritosProvider = ({
           body: JSON.stringify({ producto_id: producto.id }),
         });
       } catch (e) {
-        console.error(e);
+        registrarError("Favoritos", e);
       }
     }
   };

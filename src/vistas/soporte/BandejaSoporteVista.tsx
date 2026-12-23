@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "expo-router";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { Text, TextInput, View } from "react-native";
 
 import { Aparece, Aviso, BotonDegradado, Cargando, Chips, EstadoVacio, Grilla, Hoja, HojaApp, Pantalla, TituloSeccion, useToast } from "../../componentes";
@@ -37,6 +37,8 @@ export default function BandejaSoporteVista() {
   const [estado, setEstado] = useState<"cargando" | "listo" | "error">("cargando");
   const [recargando, setRecargando] = useState(false);
   const [filtro, setFiltro] = useState<FiltroSoporte>("recibido");
+  // true cuando la persona eligió un filtro a mano (ya no se cambia solo al recargar).
+  const elegido = useRef(false);
   const [abierto, setAbierto] = useState<ReclamoSoporte | null>(null);
   const [respuesta, setRespuesta] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -45,7 +47,13 @@ export default function BandejaSoporteVista() {
   const cargar = useCallback(async () => {
     const r = await soporteReclamos(authHeaders());
     if (r.ok) {
-      setLista(Array.isArray(r.datos) ? r.datos : []);
+      const datos = Array.isArray(r.datos) ? r.datos : [];
+      setLista(datos);
+      // La primera vez se abre en el primer grupo que tenga algo por hacer.
+      if (!elegido.current) {
+        const c = conteoReclamos(datos);
+        setFiltro(c.recibido ? "recibido" : c.en_revision ? "en_revision" : "todos");
+      }
       setEstado("listo");
     } else setEstado((e) => (e === "listo" ? e : "error"));
   }, []);
@@ -97,7 +105,7 @@ export default function BandejaSoporteVista() {
       <Pantalla
         etiqueta="Soporte"
         titulo="Reclamos"
-        subtitulo={conteo.recibido ? `${conteo.recibido} sin revisar · ${user?.nombre ?? ""}` : `Todo al día · ${user?.nombre ?? ""}`}
+        subtitulo={`${conteo.recibido ? `${conteo.recibido} sin revisar` : conteo.en_revision ? `${conteo.en_revision} en revisión` : "Todo al día"} · ${user?.nombre ?? ""}`}
         imagen={imagenes.cabeceraInicio}
         alto={130}
         recargando={recargando}
@@ -113,7 +121,16 @@ export default function BandejaSoporteVista() {
           <Aviso tipo="error" texto="No pudimos cargar los reclamos." accion="Reintentar" onAccion={() => { setEstado("cargando"); cargar(); }} />
         ) : (
           <>
-            <Chips opciones={filtros} valor={filtro} onCambio={setFiltro} desplazable />
+            <View className="flex-row flex-wrap gap-[8px]">
+              <Chips
+                opciones={filtros}
+                valor={filtro}
+                onCambio={(f) => {
+                  elegido.current = true;
+                  setFiltro(f);
+                }}
+              />
+            </View>
             <TituloSeccion titulo={filtro === "todos" ? "Todos los reclamos" : filtros.find((f) => f.id === filtro)!.texto.replace(/ \(\d+\)$/, "")} />
             {visibles.length === 0 ? (
               <EstadoVacio

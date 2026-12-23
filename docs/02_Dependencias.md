@@ -2,23 +2,32 @@
 
 ## Core
 
-- **`expo`**: Framework principal SDK 50+.
-- **`react-native`**: Motor de renderizado móvil.
-- **`expo-router`**: Gestión de navegación basada en archivos.
+- **`expo`** (SDK 54): Framework principal.
+- **`react-native`** (0.81): Motor de renderizado móvil; en el navegador, `react-native-web`.
+- **`expo-router`**: Navegación basada en archivos, con rutas tipadas.
 
-## UI & Estilos
+## UI y estilos
 
-- **`expo-linear-gradient`**: Fondos degradados.
-- **`@expo/vector-icons`**: Iconos (FontAwesome, Material).
-- **`expo-haptics`**: Feedback táctil (vibraciones).
+- **`nativewind`** + **`tailwindcss`** 3: estilos con `className`. Los colores del tema son variables CSS (`global.css`) y los tamaños de texto van en `rem` para la opción «Tamaño del texto».
+- **`expo-linear-gradient`**: Degradados de marca.
+- **`@expo/vector-icons`**: Íconos vectoriales (Ionicons, FontAwesome). La app no usa emojis.
+- **`react-native-svg`**: Gráficos de barras y dona.
+- **`expo-haptics`**: Vibración suave (se puede apagar en Preferencias).
+- **`expo-image-picker`**: Foto de perfil.
 
-## Datos & Mapas
+## Datos
 
-- **`expo-sqlite`**: Base de datos local persistente.
-- **`react-native-maps`**: Integración de mapas (Google/Apple Maps).
-- **`expo-location`**: Geolocalización del dispositivo.
+- La app no tiene base local: todo pasa por la API (`src/servicios/BaseDeDatos.ts`) hacia MySQL. `expo-sqlite` y `react-native-maps` ya no se usan (se quitaron para que la versión web funcione).
+- **`@react-native-async-storage/async-storage`**: Sesión, carrito, tema y tamaño de texto guardados en el dispositivo.
+- **`expo-location`**: Instalada; hoy no hay mapa ni GPS del repartidor.
 
-## Gestión de Estado
+## Gestión de estado
 
-- **React Context API**: Manejo de estado global (Carrito, Favoritos).
-- **React Hooks**: lógica encapsulada en Controladores.
+- **Zustand** (`useAuthStore`, `usePreferencias`, toast) con `persist`.
+- **React Context API**: Carrito y Favoritos.
+- **Hooks** de `src/controladores/` con la lógica de cada pantalla.
+
+## Backend (`backend/package.json`)
+
+- **`express`** 4, **`mysql2`**, **`cors`**, **`dotenv`**.
+- **`bcryptjs`** (contraseñas) y **`jsonwebtoken`** (JWT HS256, 12 h).

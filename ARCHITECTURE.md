@@ -18,7 +18,7 @@ graph TD
 
 - **Qué es**: Lo que ves en el celular (React Native / Expo).
 - **Ubicación**: Carpeta `src/`, `app/`.
-- **Función**: Muestra la interfaz, botones y mapas. **No guarda datos por sí misma** permanentemente.
+- **Función**: Muestra la interfaz y los botones (no hay mapa). **No guarda datos por sí misma**: en el dispositivo solo quedan la sesión, el carrito y las preferencias de apariencia.
 - **Conexión**: Usa el archivo `src/servicios/BaseDeDatos.ts` para "llamar" al backend.
 
 ### B. Backend (La API)
@@ -51,11 +51,11 @@ A veces, herramientas como Docker o WSL crean IPs falsas (ej: `172.25.1.150`). S
 1.  **Abre una terminal** (CMD o PowerShell) en Windows.
 2.  Ejecuta: `ipconfig`
 3.  Busca tu adaptador de **Wi-Fi** y la **Dirección IPv4**. (Debe parecerse a `192.168.x.x`).
-4.  Ve al archivo `src/servicios/BaseDeDatos.ts`.
-5.  Cambia la línea `const MANUAL_IP = null;` por tu IP real:
-    ```typescript
-    const MANUAL_IP = "192.168.1.XX"; // Tu IP
+4.  Arranca Expo diciéndole dónde está la API (ya no hace falta tocar el código; `MANUAL_IP` ya no existe):
+    ```bash
+    EXPO_PUBLIC_API_URL=http://192.168.1.XX:3000/api npx expo start
     ```
-6.  Guarda y recarga la app (shake > reload).
+    Si solo cambia el puerto, basta con `EXPO_PUBLIC_API_PORT=3100`.
+5.  Recarga la app (agita el teléfono > Reload).
 
-¡Esto forzará a la app a buscar tu PC en la dirección correcta!
+Sin esas variables, `src/servicios/BaseDeDatos.ts` usa la IP de la computadora que sirve Metro (la del código QR), en el puerto 3000.

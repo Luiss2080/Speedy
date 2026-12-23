@@ -31,7 +31,7 @@ function createPanelRestauranteRouter(pool) {
       if (!r) return res.status(403).json({ success: false, message: "Tu cuenta no administra ningún restaurante." });
       req.restaurante = r;
       next();
-    } catch (e) {
+    } catch {
       res.status(500).json({ success: false, message: "Error al cargar el restaurante." });
     }
   };
@@ -45,7 +45,7 @@ function createPanelRestauranteRouter(pool) {
         [req.restaurante.id],
       );
       res.json({ success: true, restaurante: req.restaurante, hoy: conteo });
-    } catch (e) {
+    } catch {
       res.status(500).json({ success: false, message: "Error al cargar el resumen." });
     }
   });
@@ -78,7 +78,7 @@ function createPanelRestauranteRouter(pool) {
         for (const p of pedidos) p.items = items.filter((i) => i.pedido_id === p.id);
       }
       res.json(pedidos);
-    } catch (e) {
+    } catch {
       res.status(500).json({ success: false, message: "Error al cargar los pedidos." });
     }
   });
@@ -105,7 +105,7 @@ function createPanelRestauranteRouter(pool) {
         dias: dias.map((d) => ({ dia: d.dia, pedidos: Number(d.pedidos), monto: Number(d.monto) })),
         platos: platos.map((x) => ({ nombre: x.nombre, cantidad: Number(x.cantidad), monto: Number(x.monto) })),
       });
-    } catch (e) {
+    } catch {
       res.status(500).json({ success: false, message: "Error al cargar las estadísticas." });
     }
   });
@@ -137,7 +137,7 @@ function createPanelRestauranteRouter(pool) {
       }
       await avisarCambioPedido(pool, p.id, estado);
       res.json({ success: true, id: p.id, estado });
-    } catch (e) {
+    } catch {
       res.status(500).json({ success: false, message: "No se pudo actualizar el pedido." });
     }
   });
@@ -149,7 +149,7 @@ function createPanelRestauranteRouter(pool) {
     try {
       await pool.query("UPDATE restaurantes SET estado = ? WHERE id = ?", [estado, req.restaurante.id]);
       res.json({ success: true, estado });
-    } catch (e) {
+    } catch {
       res.status(500).json({ success: false, message: "No se pudo cambiar el estado del local." });
     }
   });
@@ -162,7 +162,7 @@ function createPanelRestauranteRouter(pool) {
         [req.restaurante.id],
       );
       res.json(rows);
-    } catch (e) {
+    } catch {
       res.status(500).json({ success: false, message: "Error al cargar el menú." });
     }
   });
@@ -178,7 +178,7 @@ function createPanelRestauranteRouter(pool) {
       ]);
       if (!r.affectedRows) return res.status(404).json({ success: false, message: "Ese plato no es de tu local." });
       res.json({ success: true, id: Number(req.params.id), disponible });
-    } catch (e) {
+    } catch {
       res.status(500).json({ success: false, message: "No se pudo actualizar el plato." });
     }
   });

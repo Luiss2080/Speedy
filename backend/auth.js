@@ -28,7 +28,7 @@ function verifyToken(token) {
     const payload = jwt.verify(token, getJwtSecret(), { algorithms: ["HS256"] });
     const id = Number(payload.sub);
     return Number.isInteger(id) && id > 0 ? id : null;
-  } catch (e) {
+  } catch {
     return null;
   }
 }

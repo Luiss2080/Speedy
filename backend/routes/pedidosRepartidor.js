@@ -72,7 +72,7 @@ function createPedidosRepartidorRouter(pool) {
       await pool.query("UPDATE repartidores SET estado = 'ocupado' WHERE id = ?", [yo]);
       await avisarCambioPedido(pool, p.id, "confirmado");
       res.json({ success: true, id: p.id, estado });
-    } catch (e) {
+    } catch {
       res.status(500).json({ success: false, message: "No se pudo aceptar el pedido." });
     }
   });
@@ -97,7 +97,7 @@ function createPedidosRepartidorRouter(pool) {
       if (estado === "entregado") await pool.query("UPDATE repartidores SET estado = 'disponible' WHERE id = ?", [yo]);
       await avisarCambioPedido(pool, p.id, estado);
       res.json({ success: true, id: p.id, estado });
-    } catch (e) {
+    } catch {
       res.status(500).json({ success: false, message: "No se pudo actualizar el pedido." });
     }
   });

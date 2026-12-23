@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import { Aparece, Aviso, Cargando, Chips, EstadoVacio, FilaDeslizable, Grilla, Hoja, HojaApp, OpcionHoja, Pantalla, Pulsa, TituloSeccion, useToast } from "../componentes";
 import { API_URL } from "../servicios/BaseDeDatos";
@@ -277,7 +277,7 @@ function FilaNotificacion({ n, onPress, onMenu }: { n: Notificacion; onPress: ()
       <View className="flex-row gap-[10px] items-start">
         {/* El toque marca como leída; las opciones van en su propio botón (un botón dentro de otro no es válido en web). */}
         <Pulsa onPress={onPress} escala={0.98} estiloBoton={{ flex: 1 }} className="flex-1 flex-row gap-[12px] items-start" accessibilityLabel={`${n.leido ? "" : "Sin leer. "}${n.titulo}. ${n.mensaje}`}>
-          <View style={[estilos.icono, n.leido ? estilos.iconoLeido : null]}>
+          <View className={`w-[44px] h-[44px] rounded-[14px] items-center justify-center ${n.leido ? "bg-[#EDF1F4]" : "bg-carmesi-suave"}`}>
             <Ionicons name={ICONOS[tipo]} size={20} color={n.leido ? colores.gris : colores.carmesi} />
           </View>
           <View className="flex-1">
@@ -300,8 +300,3 @@ function FilaNotificacion({ n, onPress, onMenu }: { n: Notificacion; onPress: ()
     </Hoja>
   );
 }
-
-const estilos = StyleSheet.create({
-  icono: { width: 44, height: 44, borderRadius: 14, backgroundColor: colores.carmesiSuave, alignItems: "center", justifyContent: "center" },
-  iconoLeido: { backgroundColor: "#EDF1F4" },
-});

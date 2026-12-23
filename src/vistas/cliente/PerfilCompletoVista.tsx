@@ -34,6 +34,7 @@ export default function PerfilCompletoVista() {
         <Hoja relleno={12}>
           <OpcionHoja icono="receipt-outline" titulo="Mis pedidos" detalle="Sigue y repite tus pedidos" onPress={ir("/(client-tabs)/pedidos")} />
           <OpcionHoja icono="heart-outline" titulo="Favoritos" detalle={favoritos.length ? `${favoritos.length} ${favoritos.length === 1 ? "guardado" : "guardados"}` : "Aún no guardaste platos"} onPress={ir("/favoritos")} />
+          <OpcionHoja icono="stats-chart-outline" titulo="Mis estadísticas" detalle="Cuánto gastas y dónde pides más" onPress={ir("/perfil/estadisticas")} />
           <OpcionHoja icono="bag-handle-outline" titulo="Carrito" detalle={cantidadItems ? `${cantidadItems} en el carrito` : "Vacío"} onPress={ir("/carrito")} ultima />
         </Hoja>
       </Aparece>
@@ -44,14 +45,17 @@ export default function PerfilCompletoVista() {
           <OpcionHoja icono="location-outline" titulo="Mis direcciones" detalle="Casa, trabajo y otras" onPress={ir("/perfil/direcciones")} />
           <OpcionHoja icono="card-outline" titulo="Métodos de pago" detalle="Tarjetas guardadas" onPress={ir("/perfil/pagos")} />
           <OpcionHoja icono="key-outline" titulo="Cambiar contraseña" detalle="Protege tu cuenta" onPress={ir("/perfil/clave")} />
-          <OpcionHoja icono="notifications-outline" titulo="Notificaciones" detalle="Pedidos y promos" onPress={ir("/notificaciones")} ultima />
+          <OpcionHoja icono="notifications-outline" titulo="Notificaciones" detalle="Pedidos y promos" onPress={ir("/notificaciones")} />
+          <OpcionHoja icono="options-outline" titulo="Preferencias" detalle="Avisos, vibración y animaciones" onPress={ir("/perfil/preferencias")} ultima />
         </Hoja>
       </Aparece>
 
       <TituloSeccion titulo="Soporte" />
       <Aparece indice={3}>
         <Hoja relleno={12}>
-          <OpcionHoja icono="help-circle-outline" titulo="Centro de ayuda" detalle="Preguntas frecuentes y contacto" onPress={ir("/perfil/ayuda")} ultima />
+          <OpcionHoja icono="help-circle-outline" titulo="Centro de ayuda" detalle="Preguntas frecuentes y contacto" onPress={ir("/perfil/ayuda")} />
+          <OpcionHoja icono="chatbubbles-outline" titulo="Mis reclamos" detalle="Sigue tus reclamos o haz uno nuevo" onPress={ir("/perfil/reclamos")} />
+          <OpcionHoja icono="information-circle-outline" titulo="Acerca de Speedy" detalle="Versión, términos y privacidad" onPress={ir("/perfil/acerca")} ultima />
         </Hoja>
       </Aparece>
 

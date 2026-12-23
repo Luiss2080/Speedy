@@ -19,12 +19,35 @@ export const colores = {
   linea: "#DCE3E9",
   fondo: "#F1F4F7",
   campo: "#F3F4F6",
+  /** Fondo de tarjetas, hojas y barras (blanco en claro; en oscuro, ver coloresOscuros). */
+  superficie: "#FFFFFF",
+  /** Siempre blanco: texto e íconos sobre el degradado de marca. */
   blanco: "#FFFFFF",
   // Estados
   exito: "#10B981",
   aviso: "#F59E0B",
   peligro: "#EF4444",
-} as const;
+};
+
+export type Paleta = { [K in keyof typeof colores]: string };
+
+/**
+ * Paleta del tema oscuro: los mismos nombres con los valores de .dark:root en global.css.
+ * La marca, los estados y `blanco` no cambian.
+ */
+export const coloresOscuros: Paleta = {
+  ...colores,
+  carmesiOscuro: "#FB7185",
+  carmesiSuave: "#3A1621",
+  tinta: "#E5E9F0",
+  tintaFuerte: "#F8FAFC",
+  gris: "#A3AEC0",
+  grisClaro: "#7D8BA0",
+  linea: "#2A3648",
+  fondo: "#0B1220",
+  campo: "#1E293B",
+  superficie: "#151E2E",
+};
 
 /** Degradado de marca (logo, botones principales y cabeceras), en diagonal. */
 export const degradadoMarca = [colores.naranja, colores.carmesi, colores.carmesiOscuro] as const;

@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 import { API_URL } from "../servicios/BaseDeDatos";
+import type { ModoTema, TamanoTexto } from "../utils/apariencia";
 import { authHeaders } from "./useAuthStore";
 
 /** Preferencias que se guardan en la cuenta (tabla preferencias_usuario). */
@@ -14,6 +15,11 @@ export const PREFERENCIAS_DEFECTO: Preferencias = { notif_pedidos: true, notif_p
 type Estado = Preferencias & {
   /** El onboarding se muestra una sola vez por dispositivo. */
   onboardingVisto: boolean;
+  /** Tema y tamaño del texto: se guardan en este dispositivo (cada teléfono puede tener los suyos). */
+  tema: ModoTema;
+  tamanoTexto: TamanoTexto;
+  setTema: (t: ModoTema) => void;
+  setTamanoTexto: (t: TamanoTexto) => void;
   marcarOnboarding: () => void;
   /** Trae las preferencias de la cuenta conectada. */
   cargar: () => Promise<boolean>;
@@ -27,6 +33,10 @@ export const usePreferencias = create<Estado>()(
       ...PREFERENCIAS_DEFECTO,
       onboardingVisto: false,
       marcarOnboarding: () => set({ onboardingVisto: true }),
+      tema: "sistema",
+      tamanoTexto: "normal",
+      setTema: (tema) => set({ tema }),
+      setTamanoTexto: (tamanoTexto) => set({ tamanoTexto }),
       cargar: async () => {
         try {
           const res = await fetch(`${API_URL}/preferencias`, { headers: authHeaders() });

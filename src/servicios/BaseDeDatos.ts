@@ -183,10 +183,10 @@ export const cargarInicio = async (): Promise<{ categorias: any[]; restaurantes:
   return { categorias: await rc.json(), restaurantes: await rr.json() };
 };
 
-/** Guarda nombre y correo del usuario (PUT /usuarios/:id con el token). */
+/** Guarda nombre, correo y teléfono del usuario (PUT /usuarios/:id con el token). */
 export const actualizarPerfil = async (
   usuarioId: number,
-  datos: { nombre: string; email: string },
+  datos: { nombre: string; email: string; telefono?: string },
   headers: Record<string, string>,
 ): Promise<{ success: boolean; message?: string }> => {
   try {

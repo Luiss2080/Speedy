@@ -8,11 +8,16 @@ import { authHeaders, useAuthStore } from "../stores/useAuthStore";
 
 const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-/** Errores del formulario de perfil (vacío si está bien). */
-export function validarPerfil(nombre: string, email: string): { nombre?: string; email?: string } {
-  const e: { nombre?: string; email?: string } = {};
+type ErroresPerfil = { nombre?: string; email?: string; telefono?: string };
+
+/** Errores del formulario de perfil (vacío si está bien). El teléfono es opcional. */
+export function validarPerfil(nombre: string, email: string, telefono = ""): ErroresPerfil {
+  const e: ErroresPerfil = {};
   if (nombre.trim().length < 2) e.nombre = "Escribe tu nombre (al menos 2 letras).";
   if (!CORREO.test(email.trim())) e.email = "Escribe un correo válido, por ejemplo ana@correo.com.";
+  const digitos = telefono.replace(/\D/g, "");
+  if (telefono.trim() && (digitos.length < 7 || digitos.length > 15 || !/^\+?[\d\s-]+$/.test(telefono.trim())))
+    e.telefono = "Escribe un teléfono válido, por ejemplo 70012345.";
   return e;
 }
 
@@ -21,24 +26,25 @@ export default function EditarPerfilVista() {
   const { user, login } = useAuthStore();
   const [nombre, setNombre] = useState(user?.nombre || "");
   const [email, setEmail] = useState(user?.email || "");
-  const [errores, setErrores] = useState<{ nombre?: string; email?: string }>({});
+  const [telefono, setTelefono] = useState(user?.telefono || "");
+  const [errores, setErrores] = useState<ErroresPerfil>({});
   const [errorServidor, setErrorServidor] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
   const [listo, setListo] = useState(false);
 
   const guardar = async () => {
-    const e = validarPerfil(nombre, email);
+    const e = validarPerfil(nombre, email, telefono);
     setErrores(e);
     setErrorServidor(null);
-    if (e.nombre || e.email || !user) return;
+    if (e.nombre || e.email || e.telefono || !user) return;
     setGuardando(true);
-    const r = await actualizarPerfil(user.id, { nombre: nombre.trim(), email: email.trim() }, authHeaders());
+    const r = await actualizarPerfil(user.id, { nombre: nombre.trim(), email: email.trim(), telefono: telefono.trim() }, authHeaders());
     setGuardando(false);
     if (!r.success) {
       setErrorServidor(r.message || "No se pudo guardar el perfil.");
       return;
     }
-    login({ ...user, nombre: nombre.trim(), email: email.trim() }, undefined);
+    login({ ...user, nombre: nombre.trim(), email: email.trim(), telefono: telefono.trim() || undefined }, undefined);
     setListo(true);
   };
 
@@ -81,6 +87,19 @@ export default function EditarPerfilVista() {
               textContentType="emailAddress"
               error={errores.email}
             />
+            <Campo
+              etiqueta="Teléfono (opcional)"
+              icono="call-outline"
+              value={telefono}
+              onChangeText={(t) => {
+                setTelefono(t);
+                if (errores.telefono) setErrores({ ...errores, telefono: undefined });
+              }}
+              keyboardType="phone-pad"
+              textContentType="telephoneNumber"
+              maxLength={20}
+              error={errores.telefono}
+            />
           </Hoja>
         </Aparece>
         <Aparece indice={1} style={{ marginTop: 16 }}>
@@ -98,7 +117,7 @@ export default function EditarPerfilVista() {
         visible={listo}
         icono="checkmark-circle"
         titulo="Perfil actualizado"
-        mensaje="Guardamos tu nombre y tu correo."
+        mensaje="Guardamos tu nombre, tu correo y tu teléfono."
         textoAceptar="Listo"
         onAceptar={() => {
           setListo(false);

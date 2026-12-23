@@ -52,10 +52,14 @@ export default function EntregaActivaVista() {
   const siguiente = enCamino ? "entregado" : "en_camino";
 
   const avanzar = async () => {
+    // `p?.id` y no `p.id`: el React Compiler toma `p.id` como dependencia y lo lee en cada render,
+    // también cuando el pedido todavía es null (la pantalla se caía al abrirla).
+    const pedidoId = p?.id;
     setPreguntar(false);
+    if (!pedidoId) return;
     setEnviando(true);
     setError(null);
-    const r = await avanzarPedido(p.id, siguiente, authHeaders());
+    const r = await avanzarPedido(pedidoId, siguiente, authHeaders());
     setEnviando(false);
     if (!r.success) {
       setError(r.message || "No se pudo actualizar el pedido.");

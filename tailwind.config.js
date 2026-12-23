@@ -5,6 +5,10 @@
  */
 const { hairlineWidth } = require("nativewind/theme");
 
+// En web (NATIVEWIND_OS "web" o sin definir) hairlineWidth() no da CSS válido: allí la línea fina es 1px, como en react-native-web.
+const os = process.env.NATIVEWIND_OS;
+const linea = os && os !== "web" ? hairlineWidth() : "1px";
+
 module.exports = {
   darkMode: "class", // la app no tiene modo oscuro; así NativeWind no sigue el tema del sistema
   content: ["./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
@@ -34,9 +38,9 @@ module.exports = {
         pildora: "999px",
       },
       // Línea fina del sistema (StyleSheet.hairlineWidth) para separadores.
-      borderWidth: { hairline: hairlineWidth() },
-      height: { hairline: hairlineWidth() },
-      width: { hairline: hairlineWidth() },
+      borderWidth: { hairline: linea },
+      height: { hairline: linea },
+      width: { hairline: linea },
       boxShadow: {
         // Sombra de hojas y tarjetas de CrucePass: 0 4 16 tinta al 7 %.
         hoja: "0 4px 16px rgba(15, 23, 42, 0.07)",

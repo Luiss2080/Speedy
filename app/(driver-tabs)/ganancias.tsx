@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import { Aparece, Aviso, Cargando, ContadorAnimado, EstadoVacio, GraficoBarras, Hoja, IconoMarca, Pantalla, TituloSeccion } from "../../src/componentes";
 import { API_URL } from "../../src/servicios/BaseDeDatos";
@@ -81,12 +81,12 @@ export default function DriverGanancias() {
       <Aparece indice={1} className="flex-row gap-[12px] mt-[16px]">
         <Hoja relleno={14} className="flex-1">
           <IconoMarca icono="checkmark-done" tam={40} />
-          <ContadorAnimado valor={r.entregas.length} style={estilos.valor} />
+          <ContadorAnimado valor={r.entregas.length} className="mt-[10px] text-[20px] font-extrabold text-tinta" />
           <Text className="text-[13px] text-gris">Entregas</Text>
         </Hoja>
         <Hoja relleno={14} className="flex-1">
           <IconoMarca icono="trending-up" tam={40} oscuro />
-          <ContadorAnimado valor={r.promedio} formato={(n) => formatoMonto(n)} style={estilos.valor} />
+          <ContadorAnimado valor={r.promedio} formato={(n) => formatoMonto(n)} className="mt-[10px] text-[20px] font-extrabold text-tinta" />
           <Text className="text-[13px] text-gris">Promedio por entrega</Text>
         </Hoja>
       </Aparece>
@@ -135,7 +135,3 @@ export default function DriverGanancias() {
     </Pantalla>
   );
 }
-
-const estilos = StyleSheet.create({
-  valor: { marginTop: 10, fontSize: 20, fontWeight: "800", color: colores.tinta },
-});

@@ -1,8 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
-import { ActivityIndicator, Image, StyleSheet, Text, View, type ImageSourcePropType } from "react-native";
+import { Image, StyleSheet, Text, View, type ImageSourcePropType } from "react-native";
 
 import { colores } from "../tema/tokens";
 import { BotonDegradado } from "./BotonDegradado";
+import { EsqueletoLista } from "./Esqueleto";
 
 type Props = {
   icono: keyof typeof Ionicons.glyphMap;
@@ -36,12 +37,11 @@ export function EstadoVacio({ icono, titulo, mensaje, imagen, accion, onAccion }
   );
 }
 
-/** Indicador de carga centrado con texto. */
-export function Cargando({ texto = "Cargando…" }: { texto?: string }) {
+/** Carga con esqueletos que brillan (en lugar de un spinner suelto), como CrucePass. */
+export function Cargando({ texto = "Cargando…", filas = 3 }: { texto?: string; filas?: number }) {
   return (
-    <View style={estilos.caja} accessibilityRole="progressbar" accessibilityLabel={texto}>
-      <ActivityIndicator size="large" color={colores.carmesi} />
-      <Text style={estilos.mensaje}>{texto}</Text>
+    <View style={{ paddingTop: 4 }}>
+      <EsqueletoLista filas={filas} texto={texto} />
     </View>
   );
 }

@@ -22,3 +22,4 @@ export { Chips } from "./Chips";
 export { CuentasDemo, type CuentaDemo } from "./CuentasDemo";
 export { ImagenFondo } from "./ImagenFondo";
 export { Interruptor } from "./Interruptor";
+export { Esqueleto, EsqueletoLista } from "./Esqueleto";

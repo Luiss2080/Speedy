@@ -170,6 +170,11 @@ describe("auth routes", () => {
       await call("PUT", "/api/usuarios/5", { nombre: "Ana", email: "a@a.com" }, signToken({ id: 5 }));
       const noPwd = pool.calls.at(-1);
       assert.ok(!noPwd.sql.includes("password"));
+
+      // teléfono: se guarda si es válido y se rechaza si no
+      assert.equal((await call("PUT", "/api/usuarios/5", { nombre: "Ana", email: "a@a.com", telefono: "70012345" }, signToken({ id: 5 }))).status, 200);
+      assert.deepEqual(pool.calls.at(-1).params, ["Ana", "a@a.com", "70012345", "5"]);
+      assert.equal((await call("PUT", "/api/usuarios/5", { nombre: "Ana", email: "a@a.com", telefono: "abc" }, signToken({ id: 5 }))).status, 400);
     } finally {
       close();
     }

@@ -128,30 +128,41 @@ function createAuthRouter(pool) {
 
   router.put("/usuarios/:id", requireAuth, requireSelf("id"), async (req, res) => {
     try {
-      const { nombre, email, password } = req.body || {};
+      const { nombre, email, password, telefono } = req.body || {};
       if (!nombre || !email) {
         return res
           .status(400)
           .json({ success: false, message: "Nombre y email son obligatorios" });
+      }
+      // Teléfono opcional: si llega, de 7 a 15 dígitos (se permiten espacios, guiones y un + inicial).
+      let tel;
+      if (telefono !== undefined) {
+        tel = String(telefono ?? "").trim();
+        if (tel && !/^\+?[\d\s-]{7,20}$/.test(tel)) {
+          return res.status(400).json({ success: false, message: "Escribe un teléfono válido (solo números, de 7 a 15 dígitos)." });
+        }
+      }
+      const campos = ["nombre = ?", "email = ?"];
+      const valores = [nombre, email];
+      if (tel !== undefined) {
+        campos.push("telefono = ?");
+        valores.push(tel || null);
       }
       if (password !== undefined && password !== null && password !== "") {
         const problemas = problemasClave(password);
         if (problemas.length) {
           return res.status(400).json({ success: false, message: problemas[0], problemas });
         }
-        await pool.query(
-          "UPDATE usuarios SET nombre = ?, email = ?, password = ? WHERE id = ?",
-          [nombre, email, await hashPassword(password), req.params.id],
-        );
-      } else {
-        // Sin contrasena nueva se conserva la actual (antes se intentaba escribir NULL/undefined).
-        await pool.query(
-          "UPDATE usuarios SET nombre = ?, email = ? WHERE id = ?",
-          [nombre, email, req.params.id],
-        );
+        campos.push("password = ?");
+        valores.push(await hashPassword(password));
       }
+      // Sin contraseña nueva se conserva la actual.
+      await pool.query(`UPDATE usuarios SET ${campos.join(", ")} WHERE id = ?`, [...valores, req.params.id]);
       res.json({ success: true });
     } catch (e) {
+      if (e && e.code === "ER_DUP_ENTRY") {
+        return res.status(409).json({ success: false, message: "Ese correo ya lo usa otra cuenta." });
+      }
       console.error(e);
       res.status(500).json({ error: "Error al actualizar usuario" });
     }

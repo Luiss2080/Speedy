@@ -108,3 +108,63 @@ describe("notificaciones una por una", () => {
     s.close();
   });
 });
+
+describe("panel de soporte", () => {
+  const agente = signToken({ id: 32 });
+  const conRol = (rol, extra = {}) =>
+    fakePool({
+      "SELECT rol FROM usuarios": () => [{ rol }],
+      "FROM reclamos WHERE id": () => [{ id: 4, usuario_id: 5, estado: "en_revision" }],
+      "UPDATE reclamos": () => ({ affectedRows: 1 }),
+      ...extra,
+    });
+
+  test("sin token: 401; cliente, repartidor o restaurante: 403", async () => {
+    let s = await start(createSoporteRouter(conRol("soporte")));
+    assert.equal((await s.call("GET", "/api/soporte/reclamos")).status, 401);
+    s.close();
+    for (const rol of ["cliente", "repartidor", "restaurante"]) {
+      s = await start(createSoporteRouter(conRol(rol)));
+      assert.equal((await s.call("GET", "/api/soporte/reclamos", null, yo)).status, 403, rol);
+      assert.equal((await s.call("PUT", "/api/soporte/reclamos/4", { estado: "resuelto", respuesta: "Te devolvimos el monto." }, yo)).status, 403, rol);
+      s.close();
+    }
+  });
+
+  test("lista todos los reclamos (filtro de estado validado)", async () => {
+    const pool = conRol("soporte", { "FROM reclamos r": () => [{ id: 4, estado: "recibido", cliente_nombre: "Ana" }] });
+    const s = await start(createSoporteRouter(pool));
+    const r = await s.call("GET", "/api/soporte/reclamos?estado=recibido", null, agente);
+    assert.equal(r.status, 200);
+    assert.equal(r.body[0].cliente_nombre, "Ana");
+    assert.deepEqual(pool.calls.at(-1).params, ["recibido"]);
+    assert.equal((await s.call("GET", "/api/soporte/reclamos?estado=x", null, agente)).status, 400);
+    s.close();
+  });
+
+  test("resolver exige respuesta, guarda quién atendió y avisa al cliente", async () => {
+    const pool = conRol("soporte");
+    const s = await start(createSoporteRouter(pool));
+    assert.equal((await s.call("PUT", "/api/soporte/reclamos/4", { estado: "resuelto", respuesta: "corta" }, agente)).status, 400);
+    const r = await s.call("PUT", "/api/soporte/reclamos/4", { estado: "resuelto", respuesta: "  Te devolvimos Bs 12 a tu tarjeta.  " }, agente);
+    assert.equal(r.status, 200);
+    const upd = pool.calls.find((c) => c.sql.startsWith("UPDATE reclamos"));
+    assert.deepEqual(upd.params, ["resuelto", "Te devolvimos Bs 12 a tu tarjeta.", 32, 4, "en_revision"]);
+    const aviso = pool.calls.find((c) => c.sql.includes("INSERT INTO notificaciones"));
+    assert.equal(aviso.params[0], 5);
+    assert.match(aviso.params[2], /#4/);
+    s.close();
+  });
+
+  test("no se vuelve atrás ni se cambia uno resuelto; inexistente: 404", async () => {
+    let s = await start(createSoporteRouter(conRol("soporte")));
+    assert.equal((await s.call("PUT", "/api/soporte/reclamos/4", { estado: "recibido" }, agente)).status, 409);
+    s.close();
+    s = await start(createSoporteRouter(conRol("soporte", { "FROM reclamos WHERE id": () => [{ id: 4, usuario_id: 5, estado: "resuelto" }] })));
+    assert.equal((await s.call("PUT", "/api/soporte/reclamos/4", { estado: "resuelto", respuesta: "Otra respuesta más." }, agente)).status, 409);
+    s.close();
+    s = await start(createSoporteRouter(conRol("soporte", { "FROM reclamos WHERE id": () => [] })));
+    assert.equal((await s.call("PUT", "/api/soporte/reclamos/9", { estado: "en_revision" }, agente)).status, 404);
+    s.close();
+  });
+});

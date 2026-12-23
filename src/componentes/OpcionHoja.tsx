@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { colores } from "../tema/tokens";
 import { Pulsa } from "./Pulsa";
@@ -29,7 +29,7 @@ export function OpcionHoja({ icono, titulo, detalle, onPress, peligro, derecha, 
       accessibilityState={{}}
       accessibilityRole={onPress ? "button" : undefined}
       accessibilityLabel={detalle ? `${titulo}. ${detalle}` : titulo}
-      style={[estilos.fila, !ultima && estilos.linea]}
+      className={`flex-row items-center gap-[12px] py-[12px] min-h-[56px] ${!ultima ? 'border-b-hairline border-b-linea' : ''}`}
     >
       <View className="w-[40px] h-[40px] rounded-[14px] items-center justify-center" style={{ backgroundColor: peligro ? "#FEE2E2" : colores.carmesiSuave }}>
         <Ionicons name={icono} size={20} color={color} />
@@ -46,8 +46,3 @@ export function OpcionHoja({ icono, titulo, detalle, onPress, peligro, derecha, 
     </Pulsa>
   );
 }
-
-const estilos = StyleSheet.create({
-  fila: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, minHeight: 56 },
-  linea: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colores.linea },
-});

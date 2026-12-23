@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
-import { Animated, Image, Pressable, StyleSheet, Text, useWindowDimensions, View, type ImageSourcePropType } from "react-native";
+import { Animated, Image, Pressable, Text, useWindowDimensions, View, type ImageSourcePropType } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BotonDegradado, useReducirMovimiento } from "../componentes";
@@ -39,13 +39,13 @@ export default function OnboardingVista() {
   };
 
   return (
-    <View style={[estilos.raiz, { paddingTop: top + 8, paddingBottom: bottom + 20 }]}>
+    <View className="flex-1 bg-white" style={{ paddingTop: top + 8, paddingBottom: bottom + 20 }}>
       <Stack.Screen options={{ headerShown: false }} />
-      <View style={estilos.barra}>
-        <Text style={estilos.marca}>Speedy</Text>
+      <View className="flex-row items-center justify-between px-[24px] h-[44px]">
+        <Text className="text-[20px] font-extrabold text-carmesi-oscuro">Speedy</Text>
         {paso < PASOS.length - 1 ? (
           <Pressable onPress={terminar} hitSlop={12} accessibilityRole="button" accessibilityLabel="Saltar la bienvenida">
-            <Text style={estilos.saltar}>Saltar</Text>
+            <Text className="text-[15.5px] font-bold text-gris">Saltar</Text>
           </Pressable>
         ) : null}
       </View>
@@ -65,48 +65,33 @@ export default function OnboardingVista() {
           const escala = reducir ? 1 : x.interpolate({ inputRange: rango, outputRange: [0.8, 1, 0.8], extrapolate: "clamp" });
           const opacidad = reducir ? 1 : x.interpolate({ inputRange: rango, outputRange: [0.3, 1, 0.3], extrapolate: "clamp" });
           return (
-            <View key={p.titulo} style={[estilos.pagina, { width }]} accessibilityLabel={`Paso ${i + 1} de ${PASOS.length}: ${p.titulo}`}>
-              <View style={[estilos.halo, { width: tamImagen * 1.05, height: tamImagen * 1.05, borderRadius: tamImagen }]} />
+            <View key={p.titulo} className="items-center justify-center px-[28px]" style={{ width }} accessibilityLabel={`Paso ${i + 1} de ${PASOS.length}: ${p.titulo}`}>
+              <View className="bg-[#FFF4EC]" style={{ width: tamImagen * 1.05, height: tamImagen * 1.05, borderRadius: tamImagen }} />
               <Animated.View style={{ transform: [{ scale: escala }], opacity: opacidad, marginTop: -tamImagen * 1.05 }}>
                 <Image source={p.imagen} style={{ width: tamImagen, height: tamImagen }} resizeMode="contain" accessibilityElementsHidden />
               </Animated.View>
-              <View style={estilos.textos}>
-                <Text style={estilos.titulo} accessibilityRole="header">
+              <View className="mt-[28px] max-w-[520px] items-center">
+                <Text className="text-[26px] font-extrabold text-tinta text-center" accessibilityRole="header">
                   {p.titulo}
                 </Text>
-                <Text style={estilos.texto}>{p.texto}</Text>
+                <Text className="mt-[10px] text-[16px] text-gris text-center leading-[23px]">{p.texto}</Text>
               </View>
             </View>
           );
         })}
       </Animated.ScrollView>
 
-      <View style={estilos.puntos} accessibilityLabel={`Paso ${paso + 1} de ${PASOS.length}`}>
+      <View className="flex-row justify-center gap-[8px] mb-[20px]" accessibilityLabel={`Paso ${paso + 1} de ${PASOS.length}`}>
         {PASOS.map((p, i) => {
           const rango = [(i - 1) * width, i * width, (i + 1) * width];
           const ancho = x.interpolate({ inputRange: rango, outputRange: [8, 26, 8], extrapolate: "clamp" });
           const color = x.interpolate({ inputRange: rango, outputRange: [colores.linea, colores.carmesi, colores.linea], extrapolate: "clamp" });
-          return <Animated.View key={p.titulo} style={[estilos.punto, { width: ancho, backgroundColor: color }]} />;
+          return <Animated.View key={p.titulo} className="h-[8px] rounded-[4px]" style={{ width: ancho, backgroundColor: color }} />;
         })}
       </View>
-      <View style={estilos.pie}>
+      <View className="px-[24px] w-full max-w-[520px] self-center">
         <BotonDegradado texto={paso >= PASOS.length - 1 ? "Empezar" : "Siguiente"} icono={paso >= PASOS.length - 1 ? "rocket-outline" : "arrow-forward"} onPress={siguiente} />
       </View>
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  raiz: { flex: 1, backgroundColor: colores.blanco },
-  barra: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 24, height: 44 },
-  marca: { fontSize: 20, fontWeight: "800", color: colores.carmesiOscuro },
-  saltar: { fontSize: 15.5, fontWeight: "700", color: colores.gris },
-  pagina: { alignItems: "center", justifyContent: "center", paddingHorizontal: 28 },
-  halo: { backgroundColor: "#FFF4EC" },
-  textos: { marginTop: 28, maxWidth: 520, alignItems: "center" },
-  titulo: { fontSize: 26, fontWeight: "800", color: colores.tinta, textAlign: "center" },
-  texto: { marginTop: 10, fontSize: 16, color: colores.gris, textAlign: "center", lineHeight: 23 },
-  puntos: { flexDirection: "row", justifyContent: "center", gap: 8, marginBottom: 20 },
-  punto: { height: 8, borderRadius: 4 },
-  pie: { paddingHorizontal: 24, width: "100%", maxWidth: 520, alignSelf: "center" },
-});

@@ -115,7 +115,8 @@ export function GraficoDona({
       <View accessible accessibilityLabel={`Gráfico de dona. ${datos.map((d) => `${d.etiqueta}: ${formato(d.valor)}`).join(", ")}`}>
         <Svg width={tam} height={tam}>
           <Circle cx={tam / 2} cy={tam / 2} r={r} stroke={colores.linea} strokeWidth={grosor} fill="none" />
-          <G rotation={-90} origin={`${tam / 2}, ${tam / 2}`}>
+          {/* Empieza arriba (las 12 en punto). `transform` en texto evita el aviso de transform-origin en web. */}
+          <G transform={`rotate(-90 ${tam / 2} ${tam / 2})`}>
             {datos.map((d, i) => {
               const largo = (d.valor / total) * circ * p;
               const inicio = acumulado * p;

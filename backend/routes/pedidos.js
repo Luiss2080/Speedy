@@ -2,6 +2,7 @@ const express = require("express");
 const { requireAuth } = require("../auth");
 const { ACEPTABLES } = require("./pedidosRepartidor");
 const { buscarCuponParaUsuario, calcularDescuento } = require("./cupones");
+const { avisarCambioPedido } = require("../notificar");
 
 const ESTADOS = ["pendiente", "confirmado", "preparando", "listo_recojo", "en_camino", "entregado", "cancelado"];
 
@@ -117,7 +118,7 @@ function createPedidosRouter(pool) {
       }
 
       if (tipo === "delivery") {
-        const [dir] = await cx.query("SELECT id FROM direcciones WHERE id = ? AND usuario_id = ?", [b.direccion_entrega_id, req.userId]);
+        const [dir] = await cx.query("SELECT id FROM direcciones WHERE id = ? AND usuario_id = ? AND oculta = FALSE", [b.direccion_entrega_id, req.userId]);
         if (!dir.length) return res.status(400).json({ success: false, message: "Esa dirección no es tuya." });
       }
 
@@ -220,6 +221,27 @@ function createPedidosRouter(pool) {
     } catch (e) {
       console.error(e);
       res.status(500).json({ success: false, message: "Error al cargar el pedido." });
+    }
+  });
+
+  // El cliente cancela su pedido mientras nadie lo tomó (sigue «pendiente»: ni la cocina ni un repartidor).
+  router.put("/pedidos/:id/cancelar", requireAuth, async (req, res) => {
+    try {
+      const [rows] = await pool.query("SELECT id, usuario_id, estado, repartidor_id FROM pedidos WHERE id = ?", [req.params.id]);
+      const p = rows[0];
+      if (!p) return res.status(404).json({ success: false, message: "Pedido no encontrado." });
+      if (p.usuario_id !== req.userId) return res.status(403).json({ success: false, message: "Este pedido no es tuyo." });
+      if (p.estado !== "pendiente" || p.repartidor_id) {
+        return res.status(409).json({ success: false, message: "El local o el repartidor ya tomó tu pedido: ya no se puede cancelar desde la app." });
+      }
+      const [r] = await pool.query("UPDATE pedidos SET estado = 'cancelado' WHERE id = ? AND estado = 'pendiente' AND repartidor_id IS NULL", [p.id]);
+      if (!r || !r.affectedRows) return res.status(409).json({ success: false, message: "Tu pedido acaba de cambiar. Vuelve a cargarlo." });
+      // Si usó un cupón, vuelve a quedar disponible.
+      await pool.query("DELETE FROM cupones_usuario WHERE pedido_id = ?", [p.id]);
+      res.json({ success: true, id: p.id, estado: "cancelado" });
+    } catch (e) {
+      console.error(e);
+      res.status(500).json({ success: false, message: "No se pudo cancelar el pedido." });
     }
   });
 

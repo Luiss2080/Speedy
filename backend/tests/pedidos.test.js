@@ -223,3 +223,36 @@ describe("cupón en el pedido: el descuento lo calcula el servidor", () => {
     s.close();
   });
 });
+
+describe("el cliente cancela su pedido", () => {
+  const conPedido = (p, filas = 1) =>
+    fakePool({
+      "FROM pedidos WHERE id": () => (p ? [p] : []),
+      "UPDATE pedidos": () => ({ affectedRows: filas }),
+    });
+
+  test("pendiente y sin repartidor: se cancela y el cupón vuelve a quedar libre", async () => {
+    const pool = conPedido({ id: 8, usuario_id: 5, estado: "pendiente", repartidor_id: null });
+    const s = await start(createPedidosRouter(pool));
+    const r = await s.call("PUT", "/api/pedidos/8/cancelar", {}, cliente);
+    assert.equal(r.status, 200);
+    assert.equal(r.body.estado, "cancelado");
+    assert.ok(pool.calls.some((c) => c.sql.startsWith("DELETE FROM cupones_usuario")));
+    s.close();
+  });
+
+  test("ajeno: 403; ya en cocina o con repartidor: 409; carrera: 409; sin token: 401", async () => {
+    let s = await start(createPedidosRouter(conPedido({ id: 8, usuario_id: 6, estado: "pendiente" })));
+    assert.equal((await s.call("PUT", "/api/pedidos/8/cancelar", {}, cliente)).status, 403);
+    assert.equal((await s.call("PUT", "/api/pedidos/8/cancelar", {})).status, 401);
+    s.close();
+    for (const p of [{ estado: "preparando" }, { estado: "pendiente", repartidor_id: 3 }]) {
+      s = await start(createPedidosRouter(conPedido({ id: 8, usuario_id: 5, ...p })));
+      assert.equal((await s.call("PUT", "/api/pedidos/8/cancelar", {}, cliente)).status, 409);
+      s.close();
+    }
+    s = await start(createPedidosRouter(conPedido({ id: 8, usuario_id: 5, estado: "pendiente" }, 0)));
+    assert.equal((await s.call("PUT", "/api/pedidos/8/cancelar", {}, cliente)).status, 409);
+    s.close();
+  });
+});

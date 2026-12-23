@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import { Aparece, Aviso, BotonDegradado, Cargando, ChipEstado, DialogoApp, EstadoVacio, Grilla, Hoja, IconoMarca, Interruptor, Pantalla, TituloSeccion } from "../../componentes";
 import { panelAvanzar, panelEstadoLocal, panelPedidos, panelResumen, type EstadoCocina, type PedidoCocina } from "../../servicios/BaseDeDatos";
@@ -285,7 +285,7 @@ function TarjetaPedido({
         </View>
       ) : null}
 
-      <View className="flex-row items-center mt-[12px] pt-[12px]" style={estilos.pie}>
+      <View className="flex-row items-center mt-[12px] pt-[12px] border-t-hairline border-t-linea">
         <View className="flex-1 flex-row items-center gap-[6px]">
           <Ionicons name={retiro ? "storefront-outline" : "bicycle-outline"} size={15} color={colores.gris} />
           <Text className="text-[13px] text-gris">
@@ -334,7 +334,3 @@ function Dato({ icono, valor, texto }: { icono: keyof typeof Ionicons.glyphMap; 
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  pie: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colores.linea },
-});

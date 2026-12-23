@@ -329,6 +329,8 @@ Mismo estilo común de la sección 5 (plano con volumen suave, paleta carmesí #
 | `onboarding/onboarding-3.png` | `OnboardingVista.tsx`, paso 3 «Paga como quieras» | `Una bolsa de delivery carmesí con un rayo naranja, al lado una tarjeta bancaria lisa sin logos y unas monedas, con un check blanco dentro de un círculo carmesí encima.` |
 | `vacios/vacio-reclamos.png` | `src/vistas/ReclamosVista.tsx`, sin reclamos | `Un portapapeles con una lista de tres casillas marcadas con check carmesí y un pequeño globo de diálogo naranja con un corazón.` |
 
+**Estado:** las cuatro generadas con Codex (gpt-6-luna) el 23/12/2026: 600×600 RGBA con transparencia real, sin texto ni marcas, de 190 a 280 KB cada una.
+
 ---
 
 ## 7. Checklist al recibir las imágenes

@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { ItemCarrito } from "../modelos/tipos";
 import { API_URL } from "../servicios/BaseDeDatos";
+import { authHeaders } from "../stores/useAuthStore";
 import { descuentoCupon, redondear, subtotalCarrito } from "../utils/carrito";
 
 type ContextoCarritoType = {
@@ -105,7 +106,8 @@ export const CarritoProvider = ({
     try {
       const res = await fetch(`${API_URL}/cupones/validar`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        // Con la sesión el servidor también avisa si ya usaste el cupón.
+        headers: { "Content-Type": "application/json", ...authHeaders() },
         // El servidor revisa el pedido mínimo del cupón con el subtotal actual.
         body: JSON.stringify({ codigo, subtotal: subTotal }),
       });

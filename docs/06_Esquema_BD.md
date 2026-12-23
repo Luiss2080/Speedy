@@ -156,3 +156,13 @@ INSERT INTO productos (restaurante_id, nombre, descripcion, precio, imagen, cate
 (3, 'Gaseosa dorada 1,5 L', 'La bebida del Perú', 9.00, 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97', 'Bebidas'),
 (4, 'Pan de Ajo', '6 unidades con queso', 12.00, 'https://images.unsplash.com/photo-1573140247632-f84660f67126', 'Combos');
 ```
+
+## Tablas agregadas en la quinta vuelta (migraciones 024 y 025)
+
+| Tabla | Para qué | Columnas clave |
+|---|---|---|
+| `reclamos` | Reclamos de un pedido con su seguimiento | `usuario_id`, `pedido_id` (opcional), `motivo` (`faltante`, `equivocado`, `demora`, `calidad`, `cobro`, `otro`), `detalle`, `estado` (`recibido` → `en_revision` → `resuelto`), `respuesta` |
+| `preferencias_usuario` | Preferencias de la cuenta (una fila por usuario; sin fila valen los valores por defecto) | `notif_pedidos`, `notif_promos`, `vibracion`, `reducir_animaciones` |
+| `cupones` | Cupones vigentes (ya existía en el esquema; la 025 carga `WELCOME20`, `ENVIOFREE`, `SPEEDY5` y `CAFE10` sin duplicar) | `codigo`, `tipo_descuento`, `valor`, `pedido_minimo`, `activo`, `fecha_inicio`, `fecha_expiracion` |
+
+Las notificaciones de estado de pedido se crean en `backend/notificar.js` cuando la cocina o el repartidor cambian el estado, salvo que el cliente tenga `notif_pedidos` apagado.

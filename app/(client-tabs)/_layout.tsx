@@ -6,11 +6,15 @@ import { Platform } from "react-native";
 import { HapticTab } from "@/components/haptic-tab";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { colores } from "../../src/tema/tokens";
+import { useReducirMovimiento } from "../../src/componentes/useReducirMovimiento";
 
 export default function TabLayout() {
+  // Al cambiar de pestaña la pantalla entra con un pequeño desplazamiento (sin él si se pidió reducir movimiento).
+  const reducir = useReducirMovimiento();
   return (
     <Tabs
       screenOptions={{
+        animation: reducir ? "none" : "shift",
         tabBarActiveTintColor: colores.carmesiOscuro,
         tabBarInactiveTintColor: colores.grisClaro,
         headerShown: false,

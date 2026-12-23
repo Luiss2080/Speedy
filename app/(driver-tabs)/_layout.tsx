@@ -1,12 +1,19 @@
 import { FontAwesome5 } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
+
+import { HapticTab } from "@/components/haptic-tab";
 import React from "react";
 import { colores } from "../../src/tema/tokens";
+import { useReducirMovimiento } from "../../src/componentes/useReducirMovimiento";
 
 export default function DriverTabsLayout() {
+  // Al cambiar de pestaña la pantalla entra con un pequeño desplazamiento (sin él si se pidió reducir movimiento).
+  const reducir = useReducirMovimiento();
   return (
     <Tabs
       screenOptions={{
+        animation: reducir ? "none" : "shift",
+        tabBarButton: HapticTab,
         tabBarActiveTintColor: colores.carmesiOscuro,
         tabBarInactiveTintColor: colores.gris,
         headerShown: false,

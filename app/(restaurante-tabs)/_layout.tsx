@@ -1,13 +1,20 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 
+import { HapticTab } from "@/components/haptic-tab";
+
 import { colores } from "../../src/tema/tokens";
+import { useReducirMovimiento } from "../../src/componentes/useReducirMovimiento";
 
 /** Pestañas de la cuenta de restaurante: pedidos de la cocina, menú y perfil. */
 export default function RestauranteTabsLayout() {
+  // Al cambiar de pestaña la pantalla entra con un pequeño desplazamiento (sin él si se pidió reducir movimiento).
+  const reducir = useReducirMovimiento();
   return (
     <Tabs
       screenOptions={{
+        animation: reducir ? "none" : "shift",
+        tabBarButton: HapticTab,
         tabBarActiveTintColor: colores.carmesiOscuro,
         tabBarInactiveTintColor: colores.gris,
         headerShown: false,

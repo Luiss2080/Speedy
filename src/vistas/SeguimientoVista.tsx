@@ -94,26 +94,26 @@ export default function SeguimientoVista() {
                 {info.paso >= 0 ? (
                   <Image source={ilustracionDe(info.paso, pedido.estado)} style={estilos.ilustracion} resizeMode="contain" accessibilityElementsHidden />
                 ) : null}
-                <View style={estilos.cabeceraEstado}>
+                <View className="flex-row items-center justify-between">
                   <ChipEstado estado={pedido.estado} />
-                  {activo ? <Text style={estilos.actualiza}>Se actualiza solo</Text> : null}
+                  {activo ? <Text className="text-[12px] text-gris-claro">Se actualiza solo</Text> : null}
                 </View>
                 {info.paso < 0 ? (
                   <Aviso tipo="error" texto="Este pedido fue cancelado. Si ya pagaste, te devolvemos el dinero." />
                 ) : (
-                  <View style={{ marginTop: 14 }}>
+                  <View className="mt-[14px]">
                     {pasos.map((p, i) => {
                       const hecho = i < info.paso || info.paso === 3;
                       const ahora = i === info.paso && info.paso < 3;
                       return (
-                        <View key={p} style={estilos.paso} accessible accessibilityLabel={`${p}${hecho ? ", listo" : ahora ? ", en curso" : ""}`}>
-                          <View style={{ alignItems: "center" }}>
-                            <View style={[estilos.punto, (hecho || ahora) && estilos.puntoActivo, ahora && estilos.puntoAhora]}>
+                        <View key={p} className="flex-row gap-[12px] min-h-[40px]" accessible accessibilityLabel={`${p}${hecho ? ", listo" : ahora ? ", en curso" : ""}`}>
+                          <View className="items-center">
+                            <View className={`items-center justify-center ${(hecho || ahora) ? 'bg-exito' : 'bg-linea'} ${ahora ? 'bg-carmesi border-[4px] border-carmesi-suave w-[22px] h-[22px] rounded-[11px]' : 'w-[20px] h-[20px] rounded-[10px]'}`}>
                               {hecho ? <Ionicons name="checkmark" size={12} color={colores.blanco} /> : null}
                             </View>
-                            {i < pasos.length - 1 ? <View style={[estilos.raya, hecho && { backgroundColor: colores.exito }]} /> : null}
+                            {i < pasos.length - 1 ? <View className="w-[2px] flex-1 bg-linea my-[2px]" style={hecho && { backgroundColor: colores.exito }} /> : null}
                           </View>
-                          <Text style={[estilos.pasoTexto, (hecho || ahora) && estilos.pasoActivo]}>{p}</Text>
+                          <Text className={`text-[15px] pt-[1px] ${(hecho || ahora) ? 'text-tinta font-extrabold' : 'text-gris-claro font-semibold'}`}>{p}</Text>
                         </View>
                       );
                     })}
@@ -127,11 +127,11 @@ export default function SeguimientoVista() {
                 <TituloSeccion titulo="Tu repartidor" />
                 <Aparece indice={1}>
                   <Hoja relleno={14}>
-                    <View style={estilos.fila}>
+                    <View className="flex-row items-center gap-[12px]">
                       <Image source={imagenes.repartidor} style={estilos.repartidor} />
-                      <View style={{ flex: 1 }}>
-                        <Text style={estilos.nombre}>{pedido.repartidor_nombre}</Text>
-                        {pedido.repartidor_vehiculo ? <Text style={estilos.detalle}>{pedido.repartidor_vehiculo}</Text> : null}
+                      <View className="flex-1">
+                        <Text className="text-[16px] font-extrabold text-tinta">{pedido.repartidor_nombre}</Text>
+                        {pedido.repartidor_vehiculo ? <Text className="text-[13px] text-gris mt-[2px]">{pedido.repartidor_vehiculo}</Text> : null}
                       </View>
                       {pedido.repartidor_telefono ? (
                         <Pressable onPress={() => Linking.openURL(`tel:${pedido.repartidor_telefono}`)} accessibilityRole="button" accessibilityLabel={`Llamar a ${pedido.repartidor_nombre}`} hitSlop={6}>
@@ -160,27 +160,27 @@ export default function SeguimientoVista() {
             <Aparece indice={3}>
               <Hoja relleno={16}>
                 {items.map((it) => (
-                  <View key={it.id} style={estilos.item}>
-                    <Text style={estilos.itemCantidad}>{it.cantidad}×</Text>
-                    <Text style={estilos.itemNombre} numberOfLines={2}>
+                  <View key={it.id} className="flex-row items-start gap-[8px] py-[5px]">
+                    <Text className="w-[30px] text-[15px] font-extrabold text-carmesi-oscuro">{it.cantidad}×</Text>
+                    <Text className="flex-1 text-[15px] text-tinta" numberOfLines={2}>
                       {it.nombre_producto_snapshot || "Plato"}
                     </Text>
-                    <Text style={estilos.itemPrecio}>{formatoMonto((Number(it.precio_unitario) || 0) * (Number(it.cantidad) || 0))}</Text>
+                    <Text className="text-[15px] font-bold text-tinta">{formatoMonto((Number(it.precio_unitario) || 0) * (Number(it.cantidad) || 0))}</Text>
                   </View>
                 ))}
-                <View style={estilos.separador} />
+                <View className="bg-linea my-[10px]" style={estilos.separador} />
                 {Number(pedido.costo_envio) ? <Fila texto="Envío" valor={formatoMonto(Number(pedido.costo_envio))} /> : null}
                 <Fila texto="Pago" valor={pedido.metodo_pago || "Efectivo"} />
                 <Fila texto="Total" valor={formatoMonto(Number(pedido.total_final) || 0)} fuerte />
                 {fecha && Number.isFinite(fecha.getTime()) ? (
-                  <Text style={estilos.fecha}>
+                  <Text className="text-[12.5px] text-gris-claro mt-[10px]">
                     Pedido el {fecha.toLocaleDateString("es-BO", { day: "numeric", month: "long" })} a las {fecha.toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit" })}
                   </Text>
                 ) : null}
               </Hoja>
             </Aparece>
 
-            <Aparece indice={4} style={{ marginTop: 16 }}>
+            <Aparece indice={4} className="mt-[16px]">
               <Hoja relleno={12}>
                 <OpcionHoja icono="help-circle-outline" titulo="¿Algún problema con el pedido?" detalle="Escríbenos y lo resolvemos" onPress={() => router.push("/perfil/ayuda" as any)} ultima />
               </Hoja>
@@ -194,36 +194,15 @@ export default function SeguimientoVista() {
 
 function Fila({ texto, valor, fuerte }: { texto: string; valor: string; fuerte?: boolean }) {
   return (
-    <View style={estilos.filaResumen}>
-      <Text style={[estilos.filaTexto, fuerte && estilos.fuerte]}>{texto}</Text>
-      <Text style={[estilos.filaValor, fuerte && estilos.fuerte]}>{valor}</Text>
+    <View className="flex-row justify-between py-[4px]">
+      <Text className={`${fuerte ? 'text-[18px] font-extrabold text-tinta' : 'text-[15px] text-gris'}`}>{texto}</Text>
+      <Text className={`${fuerte ? 'text-[18px] font-extrabold text-tinta' : 'text-[15px] text-tinta font-semibold'}`}>{valor}</Text>
     </View>
   );
 }
 
 const estilos = StyleSheet.create({
   ilustracion: { width: "100%", height: 170, marginBottom: 8 },
-  cabeceraEstado: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  actualiza: { fontSize: 12, color: colores.grisClaro },
-  paso: { flexDirection: "row", gap: 12, minHeight: 40 },
-  punto: { width: 20, height: 20, borderRadius: 10, backgroundColor: colores.linea, alignItems: "center", justifyContent: "center" },
-  puntoActivo: { backgroundColor: colores.exito },
-  puntoAhora: { backgroundColor: colores.carmesi, borderWidth: 4, borderColor: colores.carmesiSuave, width: 22, height: 22, borderRadius: 11 },
-  raya: { width: 2, flex: 1, backgroundColor: colores.linea, marginVertical: 2 },
-  pasoTexto: { fontSize: 15, color: colores.grisClaro, fontWeight: "600", paddingTop: 1 },
-  pasoActivo: { color: colores.tinta, fontWeight: "800" },
-  fila: { flexDirection: "row", alignItems: "center", gap: 12 },
   repartidor: { width: 52, height: 52, borderRadius: 26, backgroundColor: colores.carmesiSuave },
-  nombre: { fontSize: 16, fontWeight: "800", color: colores.tinta },
-  detalle: { fontSize: 13, color: colores.gris, marginTop: 2 },
-  item: { flexDirection: "row", alignItems: "flex-start", gap: 8, paddingVertical: 5 },
-  itemCantidad: { width: 30, fontSize: 15, fontWeight: "800", color: colores.carmesiOscuro },
-  itemNombre: { flex: 1, fontSize: 15, color: colores.tinta },
-  itemPrecio: { fontSize: 15, fontWeight: "700", color: colores.tinta },
-  separador: { height: StyleSheet.hairlineWidth, backgroundColor: colores.linea, marginVertical: 10 },
-  filaResumen: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 4 },
-  filaTexto: { fontSize: 15, color: colores.gris },
-  filaValor: { fontSize: 15, color: colores.tinta, fontWeight: "600" },
-  fuerte: { fontSize: 18, fontWeight: "800", color: colores.tinta },
-  fecha: { fontSize: 12.5, color: colores.grisClaro, marginTop: 10 },
+  separador: { height: StyleSheet.hairlineWidth },
 });

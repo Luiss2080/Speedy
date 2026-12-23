@@ -172,17 +172,17 @@ export default function HistorialPedidosVista() {
       <Aparece>
         <Campo etiqueta="Buscar por local o número de pedido" icono="search-outline" value={busqueda} onChangeText={setBusqueda} returnKeyType="search" />
       </Aparece>
-      <Aparece indice={1} style={{ marginTop: 12 }}>
+      <Aparece indice={1} className="mt-[12px]">
         <Chips opciones={filtros} valor={filtro} onCambio={setFiltro} desplazable />
       </Aparece>
 
-      <View style={{ marginTop: 4 }}>
+      <View className="mt-[4px]">
         {estado === "cargando" ? (
-          <View style={{ marginTop: 12 }}>
+          <View className="mt-[12px]">
             <Cargando texto="Cargando tus pedidos…" />
           </View>
         ) : estado === "error" ? (
-          <View style={{ marginTop: 12 }}>
+          <View className="mt-[12px]">
             <Aviso tipo="error" texto="No pudimos cargar tus pedidos." accion="Reintentar" onAccion={() => { setEstado("cargando"); cargar(); }} />
           </View>
         ) : visibles.length === 0 ? (
@@ -202,7 +202,7 @@ export default function HistorialPedidosVista() {
         ) : (
           grupos.map((g) => (
             <View key={g.titulo || "lista"}>
-              {g.titulo ? <TituloSeccion titulo={g.titulo} /> : <View style={{ height: 16 }} />}
+              {g.titulo ? <TituloSeccion titulo={g.titulo} /> : <View className="h-[16px]" />}
               {<Grilla>{g.items.map((p) => (
                 <TarjetaPedido
                   key={p.id}
@@ -316,23 +316,23 @@ function TarjetaPedido({
     ? `${fecha.toLocaleDateString("es-BO", { day: "numeric", month: "short" })} · ${fecha.toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit" })}`
     : "";
   return (
-    <Aparece indice={indice} style={{ marginBottom: 12 }}>
+    <Aparece indice={indice} className="mb-[12px]">
       <Hoja relleno={14}>
-        <View style={estilos.fila}>
+        <View className="flex-row items-center gap-[12px]">
           {/* La cabecera abre el pedido; el menú y los botones van aparte (un botón dentro de otro no es válido en web). */}
           <Pulsa
             onPress={onAbrir}
             escala={0.98}
             estiloBoton={{ flex: 1 }}
-            style={estilos.fila}
+            className="flex-row items-center gap-[12px]"
             accessibilityLabel={`Pedido ${p.codigo_seguimiento || p.id} de ${p.restaurante_nombre || "restaurante"}`}
           >
             <MarcadorImagen valor={p.restaurante_logo} tipo="portada" nombre={p.restaurante_nombre} style={estilos.logo} />
-            <View style={{ flex: 1 }}>
-              <Text style={estilos.restaurante} numberOfLines={1}>
+            <View className="flex-1">
+              <Text className="text-[16px] font-extrabold text-tinta" numberOfLines={1}>
                 {p.restaurante_nombre || "Restaurante"}
               </Text>
-              <Text style={estilos.fecha}>{cuando}</Text>
+              <Text className="text-[13px] text-gris mt-[2px]">{cuando}</Text>
             </View>
           </Pulsa>
           <ChipEstado estado={p.estado} />
@@ -340,12 +340,12 @@ function TarjetaPedido({
             <Ionicons name="ellipsis-vertical" size={18} color={colores.grisClaro} />
           </Pressable>
         </View>
-        <View style={estilos.separador} />
-        <View style={estilos.fila}>
-          <Text style={estilos.codigo}>Pedido #{p.codigo_seguimiento || p.id}</Text>
-          <Text style={estilos.total}>{formatoMonto(totalPedido(p))}</Text>
+        <View className="bg-linea my-[12px]" style={estilos.separador} />
+        <View className="flex-row items-center gap-[12px]">
+          <Text className="flex-1 text-[14px] text-gris font-semibold">Pedido #{p.codigo_seguimiento || p.id}</Text>
+          <Text className="text-[17px] font-extrabold text-tinta">{formatoMonto(totalPedido(p))}</Text>
         </View>
-        <View style={{ marginTop: 12 }}>
+        <View className="mt-[12px]">
           {activo ? (
             <BotonDegradado texto="Seguir pedido" icono="navigate-outline" onPress={onAbrir} />
           ) : (
@@ -358,11 +358,6 @@ function TarjetaPedido({
 }
 
 const estilos = StyleSheet.create({
-  fila: { flexDirection: "row", alignItems: "center", gap: 12 },
   logo: { width: 48, height: 48, borderRadius: 14 },
-  restaurante: { fontSize: 16, fontWeight: "800", color: colores.tinta },
-  fecha: { fontSize: 13, color: colores.gris, marginTop: 2 },
-  separador: { height: StyleSheet.hairlineWidth, backgroundColor: colores.linea, marginVertical: 12 },
-  codigo: { flex: 1, fontSize: 14, color: colores.gris, fontWeight: "600" },
-  total: { fontSize: 17, fontWeight: "800", color: colores.tinta },
+  separador: { height: StyleSheet.hairlineWidth },
 });

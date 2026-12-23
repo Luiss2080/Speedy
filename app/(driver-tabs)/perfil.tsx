@@ -1,7 +1,6 @@
 import { useRouter } from "expo-router";
-import { useState } from "react";
 
-import { Aparece, Hoja, OpcionHoja, Pantalla, TituloSeccion, Interruptor } from "../../src/componentes";
+import { Aparece, Hoja, OpcionHoja, Pantalla, TituloSeccion } from "../../src/componentes";
 import { useAuthStore } from "../../src/stores/useAuthStore";
 import { imagenes } from "../../src/tema/imagenes";
 import { CerrarSesion, DatosCuenta, VersionApp } from "../../src/vistas/comun/MenuCuenta";
@@ -9,7 +8,6 @@ import { CerrarSesion, DatosCuenta, VersionApp } from "../../src/vistas/comun/Me
 export default function DriverPerfil() {
   const router = useRouter();
   const { user, repartidorInfo } = useAuthStore();
-  const [avisos, setAvisos] = useState(true);
   const info: any = repartidorInfo || {};
   const tipo = info.tipo_vehiculo ? String(info.tipo_vehiculo).charAt(0).toUpperCase() + String(info.tipo_vehiculo).slice(1) : "";
   const vehiculo = [tipo, info.modelo_vehiculo].filter(Boolean).join(" · ");
@@ -40,20 +38,10 @@ export default function DriverPerfil() {
       <TituloSeccion titulo="Preferencias" />
       <Aparece indice={2}>
         <Hoja relleno={12}>
-          <OpcionHoja
-            icono="notifications-outline"
-            titulo="Avisos de pedidos nuevos"
-            detalle={avisos ? "Activados" : "Desactivados"}
-            derecha={
-              <Interruptor
-                value={avisos}
-                onValueChange={setAvisos}
-                accessibilityLabel="Avisos de pedidos nuevos"
-              />
-            }
-          />
+          <OpcionHoja icono="options-outline" titulo="Preferencias" detalle="Avisos, vibración y animaciones" onPress={() => router.push("/perfil/preferencias" as any)} />
           <OpcionHoja icono="key-outline" titulo="Cambiar contraseña" detalle="Protege tu cuenta" onPress={() => router.push("/perfil/clave" as any)} />
-          <OpcionHoja icono="help-circle-outline" titulo="Centro de ayuda" detalle="Preguntas frecuentes y contacto" onPress={() => router.push("/perfil/ayuda" as any)} ultima />
+          <OpcionHoja icono="help-circle-outline" titulo="Centro de ayuda" detalle="Preguntas frecuentes y contacto" onPress={() => router.push("/perfil/ayuda" as any)} />
+          <OpcionHoja icono="information-circle-outline" titulo="Acerca de Speedy" detalle="Versión, términos y privacidad" onPress={() => router.push("/perfil/acerca" as any)} ultima />
         </Hoja>
       </Aparece>
 

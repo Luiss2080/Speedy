@@ -60,12 +60,63 @@ describe("crear pedido", () => {
 });
 
 describe("precio del carrito", () => {
-  test("un precio menor que el de la base: 409 (los extras sí pueden subirlo)", async () => {
+  const conOpciones = () =>
+    base({
+      "FROM opciones_producto o JOIN grupos_opciones": () => [
+        { id: 1, nombre: "Queso Extra", precio_extra: "1.50", grupo_id: 1, producto_id: 10, tipo_seleccion: "checkbox" },
+        { id: 2, nombre: "Tocino", precio_extra: "2.00", grupo_id: 1, producto_id: 10, tipo_seleccion: "checkbox" },
+        { id: 4, nombre: "Gaseosa", precio_extra: "0.00", grupo_id: 2, producto_id: 10, tipo_seleccion: "radio" },
+        { id: 5, nombre: "Agua", precio_extra: "0.00", grupo_id: 2, producto_id: 10, tipo_seleccion: "radio" },
+        { id: 9, nombre: "Salsa de otro plato", precio_extra: "3.00", grupo_id: 7, producto_id: 99, tipo_seleccion: "checkbox" },
+      ],
+    });
+
+  test("un precio distinto del que calcula el servidor: 409", async () => {
     const s = await start(createPedidosRouter(base()));
     const barato = { ...pedido, items: [{ producto_id: 10, cantidad: 1, precio: 1 }] };
     assert.equal((await s.call("POST", "/api/pedidos", barato, cliente)).status, 409);
-    const conExtras = { ...pedido, items: [{ producto_id: 10, cantidad: 1, precio: 31 }] };
-    assert.equal((await s.call("POST", "/api/pedidos", conExtras, cliente)).status, 201);
+    // Sin extras no se puede cobrar más que el plato: antes se aceptaba cualquier precio mayor.
+    const inflado = { ...pedido, items: [{ producto_id: 10, cantidad: 1, precio: 31 }] };
+    assert.equal((await s.call("POST", "/api/pedidos", inflado, cliente)).status, 409);
+    s.close();
+  });
+
+  test("los extras los suma el servidor y se guardan para la cocina", async () => {
+    const pool = conOpciones();
+    const s = await start(createPedidosRouter(pool));
+    const r = await s.call(
+      "POST",
+      "/api/pedidos",
+      { ...pedido, items: [{ producto_id: 10, cantidad: 2, precio: 28.5, extras: ["1", 2, 4], instrucciones: " sin cebolla " }] },
+      cliente,
+    );
+    assert.equal(r.status, 201);
+    assert.equal(r.body.subtotal, 57);
+    const det = pool.calls.find((c) => c.sql.includes("INSERT INTO detalle_pedido"));
+    assert.equal(det.params[3], 28.5);
+    assert.deepEqual(JSON.parse(det.params[5]).map((e) => e.nombre), ["Queso Extra", "Tocino", "Gaseosa"]);
+    assert.equal(det.params[6], "sin cebolla");
+    s.close();
+  });
+
+  test("rechaza extras de otro plato y dos opciones de un grupo de una sola", async () => {
+    const s = await start(createPedidosRouter(conOpciones()));
+    const ajeno = { ...pedido, items: [{ producto_id: 10, cantidad: 1, extras: [9] }] };
+    assert.equal((await s.call("POST", "/api/pedidos", ajeno, cliente)).status, 400);
+    const dos = { ...pedido, items: [{ producto_id: 10, cantidad: 1, extras: [4, 5] }] };
+    assert.equal((await s.call("POST", "/api/pedidos", dos, cliente)).status, 400);
+    const raro = { ...pedido, items: [{ producto_id: 10, cantidad: 1, extras: "1" }] };
+    assert.equal((await s.call("POST", "/api/pedidos", raro, cliente)).status, 400);
+    s.close();
+  });
+
+  test("la cantidad es un entero de 1 a 50", async () => {
+    const s = await start(createPedidosRouter(base()));
+    for (const cantidad of [0, 1.5, 51, "x", -2]) {
+      const r = await s.call("POST", "/api/pedidos", { ...pedido, items: [{ producto_id: 10, cantidad, precio: 25 }] }, cliente);
+      assert.equal(r.status, 400, `cantidad ${cantidad}`);
+    }
+    assert.equal((await s.call("POST", "/api/pedidos", { ...pedido, items: [{ producto_id: 10, cantidad: 50, precio: 25 }] }, cliente)).status, 201);
     s.close();
   });
 });

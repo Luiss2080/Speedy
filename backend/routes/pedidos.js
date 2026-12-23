@@ -27,6 +27,33 @@ const DETALLE_SQL = `
 
 const redondear = (n) => Math.round(n * 100) / 100;
 
+// Límites de un pedido: platos distintos y unidades de cada uno.
+const MAX_LINEAS = 30;
+const MAX_CANTIDAD = 50;
+const cantidadValida = (c) => Number.isInteger(Number(c)) && Number(c) >= 1 && Number(c) <= MAX_CANTIDAD;
+
+/**
+ * Precio de una unidad del plato `p` con los extras elegidos (ids de opciones_producto).
+ * `opciones` son las filas de las opciones de los platos del pedido. Devuelve { unitario, extras } o { error }.
+ */
+function precioLinea(p, elegidos, opciones) {
+  const ids = [...new Set(elegidos.map((e) => Number(e)))];
+  if (ids.some((id) => !Number.isInteger(id) || id <= 0)) return { error: `Los extras de ${p.nombre} no son válidos.` };
+  const extras = [];
+  const porGrupo = new Map();
+  for (const id of ids) {
+    const o = opciones.find((x) => x.id === id && x.producto_id === p.id);
+    if (!o) return { error: `Hay extras que no son de ${p.nombre}.` };
+    if (o.tipo_seleccion === "radio") {
+      if (porGrupo.has(o.grupo_id)) return { error: `En ${p.nombre} solo puedes elegir una opción por grupo.` };
+      porGrupo.set(o.grupo_id, id);
+    }
+    extras.push({ id: o.id, nombre: o.nombre, precio: redondear(Number(o.precio_extra) || 0) });
+  }
+  const unitario = redondear(Number(p.precio) + extras.reduce((s, e) => s + e.precio, 0));
+  return { unitario, extras };
+}
+
 // Pedidos con token. El cliente ve los suyos; el repartidor ve los que aceptó y los pendientes libres.
 function createPedidosRouter(pool) {
   const router = express.Router();
@@ -42,8 +69,11 @@ function createPedidosRouter(pool) {
     const items = Array.isArray(b.items) ? b.items : [];
     const tipo = b.tipo_servicio === "retiro" ? "retiro" : "delivery";
     if (!Number(b.restaurante_id)) return res.status(400).json({ success: false, message: "Falta el restaurante." });
-    if (!items.length || items.some((i) => !Number(i.producto_id) || !(Number(i.cantidad) > 0) || !(Number(i.precio) >= 0))) {
-      return res.status(400).json({ success: false, message: "El carrito está vacío o tiene platos inválidos." });
+    if (!items.length || items.length > MAX_LINEAS || items.some((i) => !Number(i.producto_id) || !cantidadValida(i.cantidad))) {
+      return res.status(400).json({ success: false, message: `El carrito está vacío o tiene platos inválidos (de 1 a ${MAX_CANTIDAD} de cada uno).` });
+    }
+    if (items.some((i) => i.extras !== undefined && !Array.isArray(i.extras))) {
+      return res.status(400).json({ success: false, message: "Los extras del plato no son válidos." });
     }
     if (tipo === "delivery" && !Number(b.direccion_entrega_id)) {
       return res.status(400).json({ success: false, message: "Elige la dirección de entrega." });
@@ -65,12 +95,25 @@ function createPedidosRouter(pool) {
         }
         if (p.disponible === 0 || p.disponible === false) return res.status(409).json({ success: false, message: `${p.nombre} está agotado.` });
       }
-      // El precio del carrito puede subir por los extras, pero nunca bajar del precio del plato en la base.
+      // El precio de cada plato lo calcula el servidor: precio de la base más los extras elegidos
+      // (que deben ser de ese plato y, en los grupos de una sola opción, uno como máximo).
+      const [opciones] = await cx.query(
+        `SELECT o.id, o.nombre, o.precio_extra, g.id AS grupo_id, g.producto_id, g.tipo_seleccion
+           FROM opciones_producto o JOIN grupos_opciones g ON g.id = o.grupo_id
+          WHERE g.producto_id IN (?)`,
+        [ids],
+      );
+      const lineas = [];
       for (const i of items) {
         const p = porId.get(Number(i.producto_id));
-        if (Number(i.precio) + 0.005 < Number(p.precio)) {
+        const r = precioLinea(p, i.extras || [], opciones);
+        if (r.error) return res.status(400).json({ success: false, message: r.error });
+        // Si la app muestra otro precio (cambió el menú desde que se armó el carrito) se avisa en vez de cobrar otra cosa.
+        if (i.precio !== undefined && Math.abs(Number(i.precio) - r.unitario) > 0.005) {
           return res.status(409).json({ success: false, message: `El precio de ${p.nombre} cambió. Quítalo y vuelve a agregarlo.` });
         }
+        const notas = typeof i.instrucciones === "string" ? i.instrucciones.trim().slice(0, 300) : "";
+        lineas.push({ producto_id: p.id, nombre: p.nombre, cantidad: Number(i.cantidad), unitario: r.unitario, extras: r.extras, notas });
       }
 
       if (tipo === "delivery") {
@@ -78,7 +121,7 @@ function createPedidosRouter(pool) {
         if (!dir.length) return res.status(400).json({ success: false, message: "Esa dirección no es tuya." });
       }
 
-      const subtotal = redondear(items.reduce((s, i) => s + Number(i.precio) * Number(i.cantidad), 0));
+      const subtotal = redondear(lineas.reduce((s, l) => s + l.unitario * l.cantidad, 0));
       const envio = tipo === "retiro" ? 0 : redondear(Number(rest[0].costo_envio_base) || 0);
       // El descuento sale solo del código del cupón: se ignoran «descuento» y «total» si la app los manda.
       let cupon = null;
@@ -102,10 +145,10 @@ function createPedidosRouter(pool) {
         [codigo, req.userId, b.restaurante_id, tipo === "delivery" ? b.direccion_entrega_id : null, subtotal, envio, descuento, total,
           String(b.metodo_pago || "Efectivo").slice(0, 50), String(b.notas || "").slice(0, 500), rest[0].nombre, tipo],
       );
-      for (const i of items) {
+      for (const l of lineas) {
         await cx.query(
-          "INSERT INTO detalle_pedido (pedido_id, producto_id, cantidad, precio_unitario, nombre_producto_snapshot) VALUES (?, ?, ?, ?, ?)",
-          [r.insertId, i.producto_id, i.cantidad, i.precio, porId.get(Number(i.producto_id)).nombre],
+          "INSERT INTO detalle_pedido (pedido_id, producto_id, cantidad, precio_unitario, nombre_producto_snapshot, extras_json, notas_item) VALUES (?, ?, ?, ?, ?, ?, ?)",
+          [r.insertId, l.producto_id, l.cantidad, l.unitario, l.nombre, l.extras.length ? JSON.stringify(l.extras) : null, l.notas || null],
         );
       }
       if (cupon) {
@@ -183,4 +226,4 @@ function createPedidosRouter(pool) {
   return router;
 }
 
-module.exports = { createPedidosRouter, ESTADOS, DETALLE_SQL };
+module.exports = { createPedidosRouter, ESTADOS, DETALLE_SQL, precioLinea, MAX_CANTIDAD };

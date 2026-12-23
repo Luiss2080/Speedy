@@ -9,7 +9,7 @@ import { useCarrito } from "../context/ContextoCarrito";
 import { API_URL } from "../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../stores/useAuthStore";
 import { imagenes } from "../tema/imagenes";
-import { colores, radios } from "../tema/tokens";
+import { colores } from "../tema/tokens";
 import { validarDireccion } from "../utils/formularios";
 
 type Direccion = { id: number; titulo: string; direccion: string; referencia?: string | null };
@@ -121,14 +121,14 @@ export default function DireccionesVista() {
           <Grilla>{lista.map((d, i) => {
             const activa = seleccion && direccionEntrega?.id === d.id;
             return (
-              <Aparece key={d.id} indice={i} style={{ marginBottom: 12 }}>
+              <Aparece key={d.id} indice={i} className="mb-[12px]">
                 <Hoja relleno={14} onPress={seleccion ? () => elegir(d) : undefined} etiqueta={`${d.titulo}: ${d.direccion}`} style={activa ? estilos.activa : undefined}>
-                  <View style={estilos.fila}>
+                  <View className="flex-row items-center gap-[12px]">
                     <IconoMarca icono={iconoDe(d.titulo)} tam={44} />
-                    <View style={{ flex: 1 }}>
-                      <Text style={estilos.titulo}>{d.titulo}</Text>
-                      <Text style={estilos.direccion}>{d.direccion}</Text>
-                      {d.referencia ? <Text style={estilos.referencia}>{d.referencia}</Text> : null}
+                    <View className="flex-1">
+                      <Text className="text-[15.5px] font-extrabold text-tinta">{d.titulo}</Text>
+                      <Text className="text-[14px] text-tinta mt-[2px]">{d.direccion}</Text>
+                      {d.referencia ? <Text className="text-[13px] text-gris mt-[2px]">{d.referencia}</Text> : null}
                     </View>
                     {seleccion ? <Ionicons name={activa ? "radio-button-on" : "radio-button-off"} size={22} color={activa ? colores.carmesi : colores.grisClaro} /> : null}
                   </View>
@@ -146,19 +146,19 @@ export default function DireccionesVista() {
         onCerrar={() => setFormulario(false)}
         pie={<BotonDegradado texto="Guardar dirección" icono="save-outline" onPress={guardar} cargando={guardando} />}
       >
-        <View style={estilos.etiquetas}>
+        <View className="flex-row gap-[8px] mb-[14px]">
           {ETIQUETAS.map((t) => {
             const activo = t === "Otra" ? !ETIQUETAS.slice(0, 2).includes(titulo as any) : titulo === t;
             return (
               <Pressable
                 key={t}
                 onPress={() => setTitulo(t === "Otra" ? "" : t)}
-                style={[estilos.etiqueta, activo && estilos.etiquetaActiva]}
+                className={`flex-row items-center gap-[6px] px-[14px] h-[38px] rounded-pildora border ${activo ? 'bg-carmesi border-carmesi' : 'border-linea'}`}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: activo }}
               >
                 <Ionicons name={iconoDe(t)} size={16} color={activo ? colores.blanco : colores.gris} />
-                <Text style={[estilos.etiquetaTexto, activo && { color: colores.blanco }]}>{t}</Text>
+                <Text className="text-[14px] font-bold text-tinta" style={activo && { color: colores.blanco }}>{t}</Text>
               </Pressable>
             );
           })}
@@ -175,13 +175,5 @@ export default function DireccionesVista() {
 }
 
 const estilos = StyleSheet.create({
-  fila: { flexDirection: "row", alignItems: "center", gap: 12 },
   activa: { borderWidth: 2, borderColor: colores.carmesi },
-  titulo: { fontSize: 15.5, fontWeight: "800", color: colores.tinta },
-  direccion: { fontSize: 14, color: colores.tinta, marginTop: 2 },
-  referencia: { fontSize: 13, color: colores.gris, marginTop: 2 },
-  etiquetas: { flexDirection: "row", gap: 8, marginBottom: 14 },
-  etiqueta: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, height: 38, borderRadius: radios.pildora, borderWidth: 1, borderColor: colores.linea },
-  etiquetaActiva: { backgroundColor: colores.carmesi, borderColor: colores.carmesi },
-  etiquetaTexto: { fontSize: 14, fontWeight: "700", color: colores.tinta },
 });

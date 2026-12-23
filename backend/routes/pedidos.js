@@ -2,7 +2,6 @@ const express = require("express");
 const { requireAuth } = require("../auth");
 const { ACEPTABLES } = require("./pedidosRepartidor");
 const { buscarCuponParaUsuario, calcularDescuento } = require("./cupones");
-const { avisarCambioPedido } = require("../notificar");
 
 const ESTADOS = ["pendiente", "confirmado", "preparando", "listo_recojo", "en_camino", "entregado", "cancelado"];
 

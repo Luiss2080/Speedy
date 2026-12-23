@@ -50,11 +50,11 @@ const pool = mysql.createPool({
 pool
   .getConnection()
   .then((conn) => {
-    console.log("✅ Conectado a la base de datos MySQL: Speedy");
+    console.log("Conectado a la base de datos MySQL: Speedy");
     conn.release();
   })
   .catch((err) => {
-    console.error("❌ Error conectando a MySQL:", err);
+    console.error("Error conectando a MySQL:", err);
   });
 
 // --- ROUTES ---
@@ -179,7 +179,7 @@ app.post("/api/cupones/validar", async (req, res) => {
 // Start Server
 if (require.main === module) {
   app.listen(PORT, "0.0.0.0", () => {
-    console.log(`🚀 Servidor backend corriendo en http://localhost:${PORT}`);
+    console.log(`Servidor backend corriendo en http://localhost:${PORT}`);
     console.log(`Available on your network IP as well.`);
   });
 }

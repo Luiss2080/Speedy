@@ -14,9 +14,9 @@ async function seedUser() {
     await connection.query(
       "INSERT IGNORE INTO usuarios (id, nombre, email, password, rol) VALUES (1, 'Usuario Demo', 'demo@speedy.com', '123456', 'cliente')",
     );
-    console.log("✅ User 1 seeded successfully.");
+    console.log("User 1 seeded successfully.");
   } catch (error) {
-    console.error("❌ Error seeding user:", error);
+    console.error("Error seeding user:", error);
   } finally {
     await connection.end();
   }

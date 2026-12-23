@@ -85,10 +85,10 @@ async function seedOrdersForAll() {
           ],
         );
       }
-      console.log(`✅ Seeded 5 orders for User ID ${user.id}`);
+      console.log(`Seeded 5 orders for User ID ${user.id}`);
     }
   } catch (error) {
-    console.error("❌ Error seeding orders:", error);
+    console.error("Error seeding orders:", error);
   } finally {
     await connection.end();
   }

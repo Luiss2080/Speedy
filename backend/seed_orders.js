@@ -87,9 +87,9 @@ async function seedOrders() {
       console.log(`Inserted order ${res.insertId} with status ${status}`);
     }
 
-    console.log("✅ 12 Orders seeded successfully.");
+    console.log("12 Orders seeded successfully.");
   } catch (error) {
-    console.error("❌ Error seeding orders:", error);
+    console.error("Error seeding orders:", error);
   } finally {
     await connection.end();
   }

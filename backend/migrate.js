@@ -18,7 +18,7 @@ async function migrate() {
     const { database, ...serverConfig } = DB_CONFIG;
     connection = await mysql.createConnection(serverConfig);
 
-    console.log(`📦 Checking Database '${database}'...`);
+    console.log(`Checking Database '${database}'...`);
     await connection.query(
       `CREATE DATABASE IF NOT EXISTS \`${database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`,
     );
@@ -26,7 +26,7 @@ async function migrate() {
 
     // 2. Connect to the actual database
     connection = await mysql.createConnection(DB_CONFIG);
-    console.log(`✅ Connected to '${database}'.`);
+    console.log(`Connected to '${database}'.`);
 
     // 3. Tabla de control: NO se borra, para no repetir migraciones ya aplicadas
     // (la 009 hace DROP TABLE metodos_pago y borraría las tarjetas en cada ejecución).
@@ -53,11 +53,11 @@ async function migrate() {
       if (!file.endsWith(".sql")) continue;
 
       if (appliedFiles.has(file)) {
-        console.log(`⏭️  Skipping already applied: ${file}`);
+        console.log(`Skipping already applied: ${file}`);
         continue;
       }
 
-      console.log(`🚀 Applying: ${file}...`);
+      console.log(`Applying: ${file}...`);
       const sql = fs.readFileSync(path.join(migrationsDir, file), "utf8");
 
       // Execute SQL (might have multiple statements)
@@ -67,12 +67,12 @@ async function migrate() {
       await connection.query("INSERT INTO _migrations (filename) VALUES (?)", [
         file,
       ]);
-      console.log(`✨ Success: ${file}`);
+      console.log(`Success: ${file}`);
     }
 
-    console.log("🎉 All migrations are up to date!");
+    console.log("All migrations are up to date!");
   } catch (error) {
-    console.error("❌ Migration Failed:", error);
+    console.error("Migration Failed:", error);
     fs.writeFileSync("migration_error.log", JSON.stringify(error, null, 2));
     process.exit(1);
   } finally {

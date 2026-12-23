@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
-import { colores, radios } from "../tema/tokens";
+import { colores } from "../tema/tokens";
 
 type Tipo = "info" | "exito" | "error" | "aviso";
 
@@ -18,20 +18,14 @@ type Props = { tipo?: Tipo; texto: string; accion?: string; onAccion?: () => voi
 export function Aviso({ tipo = "info", texto, accion, onAccion }: Props) {
   const t = TIPOS[tipo];
   return (
-    <View style={[estilos.caja, { backgroundColor: t.fondo }]} accessibilityRole="alert" accessibilityLiveRegion="polite">
+    <View className="flex-row items-center gap-[10px] p-[14px] rounded-boton" style={{ backgroundColor: t.fondo }} accessibilityRole="alert" accessibilityLiveRegion="polite">
       <Ionicons name={t.icono} size={22} color={t.color} />
-      <Text style={[estilos.texto, { color: t.color }]}>{texto}</Text>
+      <Text className="flex-1 text-[14px] leading-[19px]" style={{ color: t.color }}>{texto}</Text>
       {accion && onAccion ? (
         <Pressable onPress={onAccion} hitSlop={10} accessibilityRole="button" accessibilityLabel={accion}>
-          <Text style={[estilos.accion, { color: t.color }]}>{accion}</Text>
+          <Text className="font-extrabold text-[14px]" style={{ color: t.color }}>{accion}</Text>
         </Pressable>
       ) : null}
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  caja: { flexDirection: "row", alignItems: "center", gap: 10, padding: 14, borderRadius: radios.boton },
-  texto: { flex: 1, fontSize: 14, lineHeight: 19 },
-  accion: { fontWeight: "800", fontSize: 14 },
-});

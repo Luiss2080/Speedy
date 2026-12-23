@@ -7,7 +7,7 @@ import { Aparece, Aviso, BotonDegradado, Cargando, Chips, EstadoVacio, Grilla, H
 import { API_URL } from "../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../stores/useAuthStore";
 import { imagenes } from "../tema/imagenes";
-import { colores, radios } from "../tema/tokens";
+import { colores } from "../tema/tokens";
 import { LARGO_MAXIMO, MOTIVOS, PASOS_RECLAMO, pasoReclamo, textoMotivo, validarReclamo, type Motivo } from "../utils/reclamos";
 
 type Reclamo = {
@@ -149,7 +149,7 @@ export default function ReclamosVista() {
             </Aparece>
             <TituloSeccion titulo="Seguimiento" />
             {<Grilla>{reclamos.map((r, i) => (
-              <Aparece key={r.id} indice={i + 1} style={{ marginBottom: 12 }}>
+              <Aparece key={r.id} indice={i + 1} className="mb-[12px]">
                 <TarjetaReclamo r={r} />
               </Aparece>
             ))}</Grilla>}
@@ -164,13 +164,13 @@ export default function ReclamosVista() {
         onCerrar={() => setAbierto(false)}
         pie={<BotonDegradado texto="Enviar reclamo" icono="send-outline" onPress={enviar} cargando={enviando} />}
       >
-        <Text style={estilos.rotulo}>Pedido</Text>
+        <Text className="text-[14px] font-extrabold text-tinta mt-[14px] mb-[8px]">Pedido</Text>
         <Chips opciones={opcionesPedido} valor={pedidoElegido} onCambio={setPedidoElegido} desplazable />
-        <Text style={estilos.rotulo}>¿Qué pasó?</Text>
-        <View style={estilos.envoltura}>
+        <Text className="text-[14px] font-extrabold text-tinta mt-[14px] mb-[8px]">¿Qué pasó?</Text>
+        <View className="flex-row flex-wrap gap-[8px]">
           <Chips opciones={MOTIVOS} valor={(motivo ?? "") as Motivo} onCambio={(m) => { setMotivo(m); setError(null); }} />
         </View>
-        <Text style={estilos.rotulo}>Detalle</Text>
+        <Text className="text-[14px] font-extrabold text-tinta mt-[14px] mb-[8px]">Detalle</Text>
         <TextInput
           value={detalle}
           onChangeText={(t) => {
@@ -182,13 +182,13 @@ export default function ReclamosVista() {
           accessibilityLabel="Detalle del reclamo"
           multiline
           maxLength={LARGO_MAXIMO}
-          style={estilos.area}
+          className="min-h-[110px] rounded-campo bg-campo p-[14px] text-[15px] text-tinta" style={estilos.area}
         />
-        <Text style={estilos.contador}>
+        <Text className="self-end text-[12px] text-gris-claro mt-[4px]">
           {detalle.trim().length}/{LARGO_MAXIMO}
         </Text>
         {error ? (
-          <View style={{ marginTop: 8 }}>
+          <View className="mt-[8px]">
             <Aviso tipo="error" texto={error} />
           </View>
         ) : null}
@@ -202,27 +202,27 @@ function TarjetaReclamo({ r }: { r: Reclamo }) {
   const resuelto = paso === 2;
   return (
     <Hoja relleno={16}>
-      <View style={estilos.cabecera}>
-        <View style={[estilos.icono, resuelto && { backgroundColor: "#D1FAE5" }]}>
+      <View className="flex-row items-center gap-[12px]">
+        <View className="w-[42px] h-[42px] rounded-[14px] bg-carmesi-suave items-center justify-center" style={resuelto && { backgroundColor: "#D1FAE5" }}>
           <Ionicons name={resuelto ? "checkmark-done" : "chatbubbles-outline"} size={20} color={resuelto ? "#047857" : colores.carmesi} />
         </View>
-        <View style={{ flex: 1 }}>
-          <Text style={estilos.titulo}>
+        <View className="flex-1">
+          <Text className="text-[16px] font-extrabold text-tinta">
             {textoMotivo(r.motivo)} · #{r.id}
           </Text>
-          <Text style={estilos.sub} numberOfLines={1}>
+          <Text className="text-[13px] text-gris mt-[2px]" numberOfLines={1}>
             {r.codigo_seguimiento ? `Pedido #${r.codigo_seguimiento} · ${r.restaurante_nombre || ""}` : "Sin pedido"} · {fechaCorta(r.fecha_creado)}
           </Text>
         </View>
       </View>
-      <Text style={estilos.detalle}>{r.detalle}</Text>
+      <Text className="text-[14px] text-tinta leading-[20px] mt-[12px]">{r.detalle}</Text>
       <LineaPasos paso={paso} />
       {r.respuesta ? (
-        <View style={estilos.respuesta}>
+        <View className="flex-row gap-[10px] mt-[16px] p-[12px] rounded-campo bg-carmesi-suave">
           <Ionicons name="chatbox-ellipses-outline" size={18} color={colores.carmesiOscuro} />
-          <View style={{ flex: 1 }}>
-            <Text style={estilos.respuestaTitulo}>Respuesta de soporte</Text>
-            <Text style={estilos.respuestaTexto}>{r.respuesta}</Text>
+          <View className="flex-1">
+            <Text className="text-[13px] font-extrabold text-carmesi-oscuro">Respuesta de soporte</Text>
+            <Text className="text-[14px] text-tinta leading-[19px] mt-[2px]">{r.respuesta}</Text>
           </View>
         </View>
       ) : null}
@@ -240,17 +240,17 @@ function LineaPasos({ paso }: { paso: number }) {
   const width = anim.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] });
 
   return (
-    <View style={estilos.pasos} accessibilityLabel={`Estado: ${PASOS_RECLAMO[paso].texto}`}>
-      <View style={estilos.riel}>
-        <Animated.View style={[estilos.relleno, { width }]} />
+    <View className="mt-[16px]" accessibilityLabel={`Estado: ${PASOS_RECLAMO[paso].texto}`}>
+      <View className="absolute left-[9px] right-[9px] top-[8px] h-[4px] rounded-[2px] bg-linea overflow-hidden">
+        <Animated.View className="h-[4px] bg-carmesi" style={{ width }} />
       </View>
-      <View style={estilos.puntos}>
+      <View className="flex-row justify-between">
         {PASOS_RECLAMO.map((p, i) => {
           const hecho = i <= paso;
           return (
-            <View key={p.id} style={[estilos.paso, i === 0 ? { alignItems: "flex-start" } : i === 2 ? { alignItems: "flex-end" } : null]}>
-              <View style={[estilos.punto, hecho && estilos.puntoHecho]}>{hecho ? <Ionicons name="checkmark" size={12} color={colores.blanco} /> : null}</View>
-              <Text style={[estilos.pasoTexto, hecho && { color: colores.tinta, fontWeight: "800" }]}>{p.texto}</Text>
+            <View key={p.id} className="flex-1 items-center gap-[6px]" style={i === 0 ? { alignItems: "flex-start" } : i === 2 ? { alignItems: "flex-end" } : null}>
+              <View className={`w-[20px] h-[20px] rounded-[10px] border-[2px] items-center justify-center ${hecho ? 'bg-carmesi border-carmesi' : 'bg-white border-linea'}`}>{hecho ? <Ionicons name="checkmark" size={12} color={colores.blanco} /> : null}</View>
+              <Text className="text-[12px] text-gris-claro" style={hecho && { color: colores.tinta, fontWeight: "800" }}>{p.texto}</Text>
             </View>
           );
         })}
@@ -260,32 +260,5 @@ function LineaPasos({ paso }: { paso: number }) {
 }
 
 const estilos = StyleSheet.create({
-  rotulo: { fontSize: 14, fontWeight: "800", color: colores.tinta, marginTop: 14, marginBottom: 8 },
-  envoltura: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  area: {
-    minHeight: 110,
-    borderRadius: radios.campo,
-    backgroundColor: colores.campo,
-    padding: 14,
-    fontSize: 15,
-    color: colores.tinta,
-    textAlignVertical: "top",
-  },
-  contador: { alignSelf: "flex-end", fontSize: 12, color: colores.grisClaro, marginTop: 4 },
-  cabecera: { flexDirection: "row", alignItems: "center", gap: 12 },
-  icono: { width: 42, height: 42, borderRadius: 14, backgroundColor: colores.carmesiSuave, alignItems: "center", justifyContent: "center" },
-  titulo: { fontSize: 16, fontWeight: "800", color: colores.tinta },
-  sub: { fontSize: 13, color: colores.gris, marginTop: 2 },
-  detalle: { fontSize: 14, color: colores.tinta, lineHeight: 20, marginTop: 12 },
-  pasos: { marginTop: 16 },
-  riel: { position: "absolute", left: 9, right: 9, top: 8, height: 4, borderRadius: 2, backgroundColor: colores.linea, overflow: "hidden" },
-  relleno: { height: 4, backgroundColor: colores.carmesi },
-  puntos: { flexDirection: "row", justifyContent: "space-between" },
-  paso: { flex: 1, alignItems: "center", gap: 6 },
-  punto: { width: 20, height: 20, borderRadius: 10, backgroundColor: colores.blanco, borderWidth: 2, borderColor: colores.linea, alignItems: "center", justifyContent: "center" },
-  puntoHecho: { backgroundColor: colores.carmesi, borderColor: colores.carmesi },
-  pasoTexto: { fontSize: 12, color: colores.grisClaro },
-  respuesta: { flexDirection: "row", gap: 10, marginTop: 16, padding: 12, borderRadius: 16, backgroundColor: colores.carmesiSuave },
-  respuestaTitulo: { fontSize: 13, fontWeight: "800", color: colores.carmesiOscuro },
-  respuestaTexto: { fontSize: 14, color: colores.tinta, lineHeight: 19, marginTop: 2 },
+  area: { textAlignVertical: "top" },
 });

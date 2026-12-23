@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Animated, StyleSheet, Text, TextInput, View } from "react-native";
+import { Animated, Text, TextInput, View } from "react-native";
 
 import { Aparece, Aviso, BotonDegradado, Cargando, Chips, EstadoVacio, Grilla, Hoja, HojaApp, Pantalla, TituloSeccion, useReducirMovimiento, useToast } from "../componentes";
 import { API_URL } from "../servicios/BaseDeDatos";
@@ -182,7 +182,7 @@ export default function ReclamosVista() {
           accessibilityLabel="Detalle del reclamo"
           multiline
           maxLength={LARGO_MAXIMO}
-          className="min-h-[110px] rounded-campo bg-campo p-[14px] text-[15px] text-tinta" style={estilos.area}
+          className="min-h-[110px] rounded-campo bg-campo p-[14px] text-[15px] text-tinta align-top"
         />
         <Text className="self-end text-[12px] text-gris-claro mt-[4px]">
           {detalle.trim().length}/{LARGO_MAXIMO}
@@ -258,7 +258,3 @@ function LineaPasos({ paso }: { paso: number }) {
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  area: { textAlignVertical: "top" },
-});

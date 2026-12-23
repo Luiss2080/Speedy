@@ -2,7 +2,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useRef, useState } from "react";
 import { Animated, Easing, StyleSheet, View, type DimensionValue, type StyleProp, type ViewStyle } from "react-native";
 
-import { colores, radios, sombra } from "../tema/tokens";
+import { sombra } from "../tema/tokens";
 import { useReducirMovimiento } from "./useReducirMovimiento";
 
 type Props = { ancho?: DimensionValue; alto?: number; radio?: number; style?: StyleProp<ViewStyle> };
@@ -45,11 +45,11 @@ export function Esqueleto({ ancho = "100%", alto = 14, radio = 8, style }: Props
 /** Tarjetas de carga con la forma de una fila (imagen, dos líneas y un dato a la derecha). */
 export function EsqueletoLista({ filas = 4, texto = "Cargando…" }: { filas?: number; texto?: string }) {
   return (
-    <View accessibilityRole="progressbar" accessibilityLabel={texto} style={{ gap: 12 }}>
+    <View accessibilityRole="progressbar" accessibilityLabel={texto} className="gap-[12px]">
       {Array.from({ length: filas }, (_, i) => (
-        <View key={i} style={estilos.tarjeta}>
+        <View key={i} className="flex-row items-center gap-[12px] p-[14px] bg-white rounded-tarjeta" style={sombra}>
           <Esqueleto ancho={48} alto={48} radio={14} />
-          <View style={{ flex: 1, gap: 8 }}>
+          <View className="flex-1 gap-[8px]">
             <Esqueleto ancho="70%" alto={14} />
             <Esqueleto ancho="45%" alto={12} />
           </View>
@@ -59,15 +59,3 @@ export function EsqueletoLista({ filas = 4, texto = "Cargando…" }: { filas?: n
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  tarjeta: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    padding: 14,
-    backgroundColor: colores.blanco,
-    borderRadius: radios.tarjeta,
-    ...sombra,
-  },
-});

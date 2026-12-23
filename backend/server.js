@@ -159,7 +159,7 @@ app.post("/api/cupones/validar", async (req, res) => {
         tipo: "envio_gratis",
         descripcion: "Envío Gratis",
       },
-      SPEEDY5: { descuento: 5, tipo: "monto_fijo", descripcion: "$5.00 OFF" },
+      SPEEDY5: { descuento: 5, tipo: "monto_fijo", descripcion: "Bs 5 de descuento" },
     };
 
     if (cupones[codigo]) {

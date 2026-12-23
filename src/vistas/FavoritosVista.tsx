@@ -31,13 +31,13 @@ export default function FavoritosVista() {
             titulo="Aún no tienes favoritos"
             mensaje="Toca el corazón en un plato para encontrarlo rápido aquí."
             accion="Explorar platos"
-            onAccion={() => router.push("/(client-tabs)/explorar" as any)}
+            onAccion={() => router.push("/(client-tabs)/explorar")}
           />
         ) : (
           <View className="flex-row flex-wrap justify-between gap-y-[14px]">
             {favoritos.map((f, i) => (
               <Aparece key={f.id} indice={i} className="w-[48%]" style={{ width: celda }}>
-                <Hoja relleno={0} onPress={() => router.push(`/producto/${f.id}` as any)} etiqueta={`${f.nombre}, ${formatoMonto(Number(f.precio) || 0)}`}>
+                <Hoja relleno={0} onPress={() => router.push(`/producto/${f.id}`)} etiqueta={`${f.nombre}, ${formatoMonto(Number(f.precio) || 0)}`}>
                   <MarcadorImagen valor={f.imagen} tipo="producto" nombre={f.nombre} style={estilos.foto} />
                   <View className="p-[12px]">
                     <Text className="text-14.5 font-bold text-tinta min-h-[38px]" numberOfLines={2}>

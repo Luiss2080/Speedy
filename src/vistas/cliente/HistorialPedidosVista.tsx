@@ -109,7 +109,7 @@ export default function HistorialPedidosVista() {
       texto: faltan.length ? `Agregamos lo que hay hoy. Ya no está: ${faltan.join(", ")}.` : "Listo, tu pedido está en el carrito.",
       duracion: faltan.length ? 5000 : 2800,
     });
-    router.push("/carrito" as any);
+    router.push("/carrito");
   };
 
   const repetir = async (p: any) => {
@@ -160,7 +160,7 @@ export default function HistorialPedidosVista() {
       imagen={imagenes.cabeceraInicio}
       alto={130}
       acciones={[
-        { icono: "stats-chart-outline", etiqueta: "Mis estadísticas", onPress: () => router.push("/perfil/estadisticas" as any) },
+        { icono: "stats-chart-outline", etiqueta: "Mis estadísticas", onPress: () => router.push("/perfil/estadisticas") },
         { icono: "swap-vertical-outline", etiqueta: "Ordenar", onPress: () => setElegirOrden(true) },
       ]}
       recargando={recargando}
@@ -197,7 +197,7 @@ export default function HistorialPedidosVista() {
               if (pedidos.length) {
                 setFiltro("todos");
                 setBusqueda("");
-              } else router.push("/(client-tabs)/inicio" as any);
+              } else router.push("/(client-tabs)/inicio");
             }}
           />
         ) : (
@@ -210,7 +210,7 @@ export default function HistorialPedidosVista() {
                   p={p}
                   indice={indice++}
                   repitiendo={repitiendo === p.id}
-                  onAbrir={() => router.push(`/seguimiento/${p.id}` as any)}
+                  onAbrir={() => router.push(`/seguimiento/${p.id}`)}
                   onMenu={() => setMenu(p)}
                   onRepetir={() => repetir(p)}
                 />
@@ -233,7 +233,7 @@ export default function HistorialPedidosVista() {
               titulo={pedidoActivo(menu.estado) ? "Seguir pedido" : "Ver detalle"}
               onPress={() => {
                 setMenu(null);
-                router.push(`/seguimiento/${menu.id}` as any);
+                router.push(`/seguimiento/${menu.id}`);
               }}
             />
             <OpcionHoja icono="repeat-outline" titulo="Repetir pedido" detalle="Con los precios de hoy" onPress={() => repetir(menu)} />
@@ -244,7 +244,7 @@ export default function HistorialPedidosVista() {
                 detalle="Cuéntanos qué tal estuvo"
                 onPress={() => {
                   setMenu(null);
-                  router.push(`/calificar/${menu.id}` as any);
+                  router.push(`/calificar/${menu.id}`);
                 }}
               />
             ) : null}

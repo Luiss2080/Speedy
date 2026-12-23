@@ -94,7 +94,7 @@ export default function EditarPerfilVista() {
         </Aparece>
         <Aparece indice={1} className="mt-[16px]">
           <Hoja relleno={12}>
-            <OpcionHoja icono="key-outline" titulo="Cambiar contraseña" detalle="Pide la actual y una nueva" onPress={() => router.push("/perfil/clave" as any)} ultima />
+            <OpcionHoja icono="key-outline" titulo="Cambiar contraseña" detalle="Pide la actual y una nueva" onPress={() => router.push("/perfil/clave")} ultima />
           </Hoja>
         </Aparece>
         {errorServidor ? (

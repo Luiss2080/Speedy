@@ -82,8 +82,8 @@ export default function ClienteHomeVista() {
       subtitulo="¿Qué se te antoja hoy?"
       avatar={{ inicial: nombre, uri: user?.avatar }}
       acciones={[
-        { icono: "notifications-outline", etiqueta: "Notificaciones", onPress: () => router.push("/notificaciones" as any), insignia: sinLeer },
-        { icono: "bag-handle-outline", etiqueta: "Carrito", onPress: () => router.push("/carrito" as any), insignia: cantidadItems },
+        { icono: "notifications-outline", etiqueta: "Notificaciones", onPress: () => router.push("/notificaciones"), insignia: sinLeer },
+        { icono: "bag-handle-outline", etiqueta: "Carrito", onPress: () => router.push("/carrito"), insignia: cantidadItems },
       ]}
       imagen={imagenes.cabeceraInicio}
       alto={170}
@@ -121,11 +121,11 @@ export default function ClienteHomeVista() {
           className="-mx-[20px] px-[20px] mt-[16px]"
         >
           {PROMOS.map((p) => (
-            <BannerPromo key={p.titulo} {...p} ancho={anchoBanner} onPress={() => router.push("/(client-tabs)/explorar" as any)} />
+            <BannerPromo key={p.titulo} {...p} ancho={anchoBanner} onPress={() => router.push("/(client-tabs)/explorar")} />
           ))}
           <View className="w-[28px]" />
         </ScrollView>
-        <Pressable onPress={() => router.push("/promociones" as any)} className="flex-row items-center gap-[6px] self-end mt-[8px]" hitSlop={8} accessibilityRole="link" accessibilityLabel="Ver todos los cupones">
+        <Pressable onPress={() => router.push("/promociones")} className="flex-row items-center gap-[6px] self-end mt-[8px]" hitSlop={8} accessibilityRole="link" accessibilityLabel="Ver todos los cupones">
           <Ionicons name="pricetags-outline" size={16} color={colores.carmesiOscuro} />
           <Text className="text-carmesi-oscuro font-bold text-14">Ver todos los cupones</Text>
         </Pressable>
@@ -134,13 +134,13 @@ export default function ClienteHomeVista() {
       <TituloSeccion titulo="Accesos rápidos" />
       <Aparece indice={2} className="flex-row gap-[10px]">
         <View className="flex-1">
-          <AccesoRapido icono="compass-outline" titulo="Explorar" detalle="Todos los locales" onPress={() => router.push("/(client-tabs)/explorar" as any)} />
+          <AccesoRapido icono="compass-outline" titulo="Explorar" detalle="Todos los locales" onPress={() => router.push("/(client-tabs)/explorar")} />
         </View>
         <View className="flex-1">
-          <AccesoRapido icono="receipt-outline" titulo="Mis pedidos" detalle="Sigue tu pedido" onPress={() => router.push("/(client-tabs)/pedidos" as any)} />
+          <AccesoRapido icono="receipt-outline" titulo="Mis pedidos" detalle="Sigue tu pedido" onPress={() => router.push("/(client-tabs)/pedidos")} />
         </View>
         <View className="flex-1">
-          <AccesoRapido icono="heart-outline" titulo="Favoritos" detalle="Lo que te gusta" onPress={() => router.push("/favoritos" as any)} />
+          <AccesoRapido icono="heart-outline" titulo="Favoritos" detalle="Lo que te gusta" onPress={() => router.push("/favoritos")} />
         </View>
       </Aparece>
 
@@ -154,7 +154,7 @@ export default function ClienteHomeVista() {
         <>
           {categorias.length ? (
             <>
-              <TituloSeccion titulo="Categorías" accion="Ver todo" onAccion={() => router.push("/(client-tabs)/explorar" as any)} />
+              <TituloSeccion titulo="Categorías" accion="Ver todo" onAccion={() => router.push("/(client-tabs)/explorar")} />
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -201,7 +201,7 @@ export default function ClienteHomeVista() {
           ) : (
             <Grilla>{visibles.map((r, i) => (
               <Aparece key={r.id} indice={i} className="mb-[14px]">
-                <TarjetaRestaurante r={r} onPress={() => router.push(`/restaurante/${r.id}` as any)} />
+                <TarjetaRestaurante r={r} onPress={() => router.push(`/restaurante/${r.id}`)} />
               </Aparece>
             ))}</Grilla>
           )}

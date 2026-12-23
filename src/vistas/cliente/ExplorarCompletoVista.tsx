@@ -98,7 +98,7 @@ export default function ExplorarCompletoVista() {
           <View className="flex-row flex-wrap justify-between gap-y-[14px]">
             {filtrados.map((p, i) => (
               <Aparece key={p.id} indice={i} className="w-[48%]" style={{ width: celda }}>
-                <Hoja relleno={0} onPress={() => router.push(`/producto/${p.id}` as any)} etiqueta={`${p.nombre}, ${formatoMonto(p.precio)}`}>
+                <Hoja relleno={0} onPress={() => router.push(`/producto/${p.id}`)} etiqueta={`${p.nombre}, ${formatoMonto(p.precio)}`}>
                   <MarcadorImagen valor={p.imagen} tipo="producto" nombre={`${p.nombre} ${p.descripcion}`} style={estilos.foto} />
                   <View className="absolute top-[10px] left-[10px] bg-superficie rounded-pildora px-[9px] py-[3px]">
                     <Text className="text-11.5 font-extrabold text-carmesi-oscuro">{p.categoria}</Text>

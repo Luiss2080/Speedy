@@ -83,7 +83,7 @@ export default function AyudaVista() {
       <Pantalla etiqueta="Soporte" titulo="Centro de ayuda" subtitulo="Estamos para ayudarte" onAtras={() => router.back()} alto={120}>
         <Aparece>
           <Hoja relleno={12} esquina>
-            <OpcionHoja icono="chatbubbles-outline" titulo="Mis reclamos" detalle="Sigue el estado o haz uno nuevo" onPress={() => router.push("/perfil/reclamos" as any)} ultima />
+            <OpcionHoja icono="chatbubbles-outline" titulo="Mis reclamos" detalle="Sigue el estado o haz uno nuevo" onPress={() => router.push("/perfil/reclamos")} ultima />
           </Hoja>
         </Aparece>
 

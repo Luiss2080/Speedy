@@ -14,6 +14,6 @@ export default function Index() {
     return quitar;
   }, []);
   if (!listo) return null;
-  if (!visto) return <Redirect href={"/onboarding" as any} />;
+  if (!visto) return <Redirect href={"/onboarding"} />;
   return <LoginVista />;
 }

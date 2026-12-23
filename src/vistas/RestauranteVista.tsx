@@ -30,7 +30,7 @@ export default function RestauranteVista() {
         subtitulo={r?.descripcion}
         imagen={r ? fuenteImagen(r.imagen_portada, "portada", r.nombre) : undefined}
         onAtras={() => router.back()}
-        acciones={[{ icono: "bag-handle-outline", etiqueta: "Ver carrito", insignia: cantidadItems, onPress: () => router.push("/carrito" as any) }]}
+        acciones={[{ icono: "bag-handle-outline", etiqueta: "Ver carrito", insignia: cantidadItems, onPress: () => router.push("/carrito") }]}
         alto={190}
         solape={40}
         recargando={recargando}
@@ -44,7 +44,7 @@ export default function RestauranteVista() {
             <BotonDegradado
               texto={`Ver carrito · ${cantidadItems} ${cantidadItems === 1 ? "plato" : "platos"} · ${formatoMonto(total)}`}
               icono="bag-check-outline"
-              onPress={() => router.push("/carrito" as any)}
+              onPress={() => router.push("/carrito")}
             />
           ) : undefined
         }
@@ -97,7 +97,7 @@ export default function RestauranteVista() {
                   <Aparece key={p.id} indice={i} className="mb-[12px]">
                     <Hoja
                       relleno={12}
-                      onPress={p.disponible ? () => router.push(`/producto/${p.id}` as any) : undefined}
+                      onPress={p.disponible ? () => router.push(`/producto/${p.id}`) : undefined}
                       etiqueta={`${p.nombre}, ${formatoMonto(p.precio)}${p.disponible ? "" : ", agotado"}`}
                     >
                       <View className="flex-row gap-[12px] items-center" style={!p.disponible && { opacity: 0.5 }}>

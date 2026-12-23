@@ -140,7 +140,7 @@ export default function CocinaVista() {
       subtitulo={user?.nombre ? `Encargado: ${user.nombre}` : undefined}
       avatar={{ inicial: local?.nombre || user?.nombre }}
       acciones={[
-        { icono: "stats-chart-outline", etiqueta: "Ventas del local", onPress: () => router.push("/panel/ventas" as any) },
+        { icono: "stats-chart-outline", etiqueta: "Ventas del local", onPress: () => router.push("/panel/ventas") },
         { icono: "refresh", etiqueta: "Actualizar pedidos", onPress: recargar },
       ]}
       imagen={local?.imagen_portada ? fuenteImagen(local.imagen_portada, "portada", local.nombre) : imagenes.cabeceraInicio}

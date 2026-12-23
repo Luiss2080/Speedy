@@ -91,15 +91,15 @@ export default function SeguimientoVista() {
         etiqueta={pedido ? `Pedido #${pedido.codigo_seguimiento || pedido.id}` : "Seguimiento"}
         titulo={pedido ? info.texto : estado === "cargando" ? "Cargando…" : "Tu pedido"}
         subtitulo={pedido?.restaurante_nombre}
-        onAtras={() => (router.canGoBack() ? router.back() : router.replace("/(client-tabs)/pedidos" as any))}
+        onAtras={() => (router.canGoBack() ? router.back() : router.replace("/(client-tabs)/pedidos"))}
         alto={130}
         pie={
           pedido && pedido.estado === "entregado" && !pedido.resena ? (
-            <BotonDegradado texto="Calificar pedido" icono="star-outline" onPress={() => router.push(`/calificar/${pedido.id}` as any)} />
+            <BotonDegradado texto="Calificar pedido" icono="star-outline" onPress={() => router.push(`/calificar/${pedido.id}`)} />
           ) : sePuedeCancelar(pedido) ? (
             <BotonDegradado texto="Cancelar pedido" icono="close-circle-outline" secundario cargando={cancelando} onPress={() => setPreguntarCancelar(true)} />
           ) : pedido && !activo ? (
-            <BotonDegradado texto="Volver a mis pedidos" icono="receipt-outline" secundario onPress={() => router.replace("/(client-tabs)/pedidos" as any)} />
+            <BotonDegradado texto="Volver a mis pedidos" icono="receipt-outline" secundario onPress={() => router.replace("/(client-tabs)/pedidos")} />
           ) : undefined
         }
       >
@@ -108,7 +108,7 @@ export default function SeguimientoVista() {
         ) : estado === "error" ? (
           <Aviso tipo="error" texto="No pudimos cargar el pedido." accion="Reintentar" onAccion={() => { setEstado("cargando"); cargar(); }} />
         ) : estado === "noExiste" || !pedido ? (
-          <EstadoVacio icono="receipt-outline" imagen={imagenes.vacioPedidos} titulo="Pedido no encontrado" mensaje="Revisa tus pedidos para ver los que hiciste." accion="Mis pedidos" onAccion={() => router.replace("/(client-tabs)/pedidos" as any)} />
+          <EstadoVacio icono="receipt-outline" imagen={imagenes.vacioPedidos} titulo="Pedido no encontrado" mensaje="Revisa tus pedidos para ver los que hiciste." accion="Mis pedidos" onAccion={() => router.replace("/(client-tabs)/pedidos")} />
         ) : (
           <>
             <Aparece>
@@ -207,7 +207,7 @@ export default function SeguimientoVista() {
 
             <Aparece indice={4} className="mt-[16px]">
               <Hoja relleno={12}>
-                <OpcionHoja icono="help-circle-outline" titulo="¿Algún problema con el pedido?" detalle="Escríbenos y lo resolvemos" onPress={() => router.push("/perfil/ayuda" as any)} ultima />
+                <OpcionHoja icono="help-circle-outline" titulo="¿Algún problema con el pedido?" detalle="Escríbenos y lo resolvemos" onPress={() => router.push("/perfil/ayuda")} ultima />
               </Hoja>
             </Aparece>
           </>

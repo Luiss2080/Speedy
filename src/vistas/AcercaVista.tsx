@@ -66,7 +66,7 @@ export default function AcercaVista() {
                 <OpcionHoja icono="information-circle-outline" titulo="Versión" detalle={`${version} (${Constants.expoConfig?.sdkVersion ? `Expo ${Constants.expoConfig.sdkVersion}` : "Expo"})`} />
                 <OpcionHoja icono="document-text-outline" titulo="Términos y condiciones" onPress={() => setSeccion("terminos")} />
                 <OpcionHoja icono="shield-checkmark-outline" titulo="Privacidad" onPress={() => setSeccion("privacidad")} />
-                <OpcionHoja icono="help-circle-outline" titulo="Centro de ayuda" onPress={() => router.push("/perfil/ayuda" as any)} ultima />
+                <OpcionHoja icono="help-circle-outline" titulo="Centro de ayuda" onPress={() => router.push("/perfil/ayuda")} ultima />
               </Hoja>
             </Aparece>
           </>

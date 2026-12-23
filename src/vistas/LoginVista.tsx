@@ -177,7 +177,7 @@ export default function LoginVista() {
               <Pressable
                 hitSlop={8}
                 accessibilityRole="link"
-                onPress={() => router.push("/registro" as any)}
+                onPress={() => router.push("/registro")}
               >
                 <Text className="text-carmesi-oscuro font-bold text-14"> Regístrate</Text>
               </Pressable>

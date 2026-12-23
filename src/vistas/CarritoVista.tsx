@@ -50,7 +50,7 @@ export default function CarritoVista() {
   const pedir = async () => {
     setPreguntarPedir(false);
     const id = await c.confirmar();
-    if (id) router.replace(`/seguimiento/${id}` as any);
+    if (id) router.replace(`/seguimiento/${id}`);
   };
 
   const vacio = c.items.length === 0;
@@ -84,7 +84,7 @@ export default function CarritoVista() {
             titulo="Tu carrito está vacío"
             mensaje="Elige un restaurante y agrega tus platos favoritos."
             accion="Buscar comida"
-            onAccion={() => router.replace("/(client-tabs)/inicio" as any)}
+            onAccion={() => router.replace("/(client-tabs)/inicio")}
           />
         ) : (
           <>
@@ -153,7 +153,7 @@ export default function CarritoVista() {
                     icono="location-outline"
                     titulo={c.direccionEntrega?.titulo || "Elegir dirección"}
                     detalle={c.direccionEntrega?.direccion || c.direccionEntrega?.direccion_texto || "¿A dónde te lo llevamos?"}
-                    onPress={() => router.push("/perfil/direcciones?modo=seleccion" as any)}
+                    onPress={() => router.push("/perfil/direcciones?modo=seleccion")}
                   />
                 ) : (
                   <OpcionHoja icono="walk-outline" titulo="Lo recoges en el local" detalle={c.items[0]?.restaurante} />
@@ -262,7 +262,7 @@ export default function CarritoVista() {
           onPress={() => {
             setVerTarjetas(false);
             c.setMetodoPago("Tarjeta");
-            router.push("/perfil/pagos" as any);
+            router.push("/perfil/pagos");
           }}
         />
       </HojaApp>

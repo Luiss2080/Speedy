@@ -18,7 +18,7 @@ export default function DriverPerfil() {
       titulo={user?.nombre || "Mi perfil"}
       subtitulo={user?.email || ""}
       avatar={{ inicial: user?.nombre, uri: user?.avatar || info.foto_perfil }}
-      acciones={[{ icono: "create-outline", etiqueta: "Editar perfil", onPress: () => router.push("/perfil/editar" as any) }]}
+      acciones={[{ icono: "create-outline", etiqueta: "Editar perfil", onPress: () => router.push("/perfil/editar") }]}
       imagen={imagenes.cabeceraRepartidor}
       alto={150}
       solape={36}
@@ -38,10 +38,10 @@ export default function DriverPerfil() {
       <TituloSeccion titulo="Preferencias" />
       <Aparece indice={2}>
         <Hoja relleno={12}>
-          <OpcionHoja icono="options-outline" titulo="Preferencias" detalle="Tema, tamaño del texto, avisos y animaciones" onPress={() => router.push("/perfil/preferencias" as any)} />
-          <OpcionHoja icono="key-outline" titulo="Cambiar contraseña" detalle="Protege tu cuenta" onPress={() => router.push("/perfil/clave" as any)} />
-          <OpcionHoja icono="help-circle-outline" titulo="Centro de ayuda" detalle="Preguntas frecuentes y contacto" onPress={() => router.push("/perfil/ayuda" as any)} />
-          <OpcionHoja icono="information-circle-outline" titulo="Acerca de Speedy" detalle="Versión, términos y privacidad" onPress={() => router.push("/perfil/acerca" as any)} ultima />
+          <OpcionHoja icono="options-outline" titulo="Preferencias" detalle="Tema, tamaño del texto, avisos y animaciones" onPress={() => router.push("/perfil/preferencias")} />
+          <OpcionHoja icono="key-outline" titulo="Cambiar contraseña" detalle="Protege tu cuenta" onPress={() => router.push("/perfil/clave")} />
+          <OpcionHoja icono="help-circle-outline" titulo="Centro de ayuda" detalle="Preguntas frecuentes y contacto" onPress={() => router.push("/perfil/ayuda")} />
+          <OpcionHoja icono="information-circle-outline" titulo="Acerca de Speedy" detalle="Versión, términos y privacidad" onPress={() => router.push("/perfil/acerca")} ultima />
         </Hoja>
       </Aparece>
 

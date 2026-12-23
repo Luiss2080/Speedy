@@ -98,7 +98,7 @@ export default function PreferenciasVista() {
               titulo="Ver el recorrido de bienvenida"
               detalle="Las tres pantallas del primer ingreso"
               ultima
-              onPress={() => router.push("/onboarding?repaso=1" as any)}
+              onPress={() => router.push("/onboarding?repaso=1")}
             />
           </Hoja>
         </Aparece>

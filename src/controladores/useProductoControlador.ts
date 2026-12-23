@@ -111,7 +111,7 @@ export const useProductoControlador = () => {
         extrasSeleccionados: producto.extrasDisponibles?.filter((e) => extrasSeleccionados.includes(e.id)),
         instrucciones: instrucciones.trim(),
       });
-      router.push("/carrito" as any);
+      router.push("/carrito");
     },
   };
 };

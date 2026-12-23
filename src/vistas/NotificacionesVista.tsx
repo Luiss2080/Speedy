@@ -151,7 +151,7 @@ export default function NotificacionesVista() {
         onAtras={() => router.back()}
         acciones={[
           ...(sinLeer ? [{ icono: "checkmark-done" as const, etiqueta: "Marcar todas como leídas", onPress: marcarTodas }] : []),
-          { icono: "options-outline", etiqueta: "Preferencias de avisos", onPress: () => router.push("/perfil/preferencias" as any) },
+          { icono: "options-outline", etiqueta: "Preferencias de avisos", onPress: () => router.push("/perfil/preferencias") },
         ]}
         alto={120}
         recargando={recargando}
@@ -230,7 +230,7 @@ export default function NotificacionesVista() {
                 titulo="Ver mis pedidos"
                 onPress={() => {
                   setMenu(null);
-                  router.push("/(client-tabs)/pedidos" as any);
+                  router.push("/(client-tabs)/pedidos");
                 }}
               />
             ) : null}
@@ -240,7 +240,7 @@ export default function NotificacionesVista() {
                 titulo="Ver promociones"
                 onPress={() => {
                   setMenu(null);
-                  router.push("/promociones" as any);
+                  router.push("/promociones");
                 }}
               />
             ) : null}
@@ -250,7 +250,7 @@ export default function NotificacionesVista() {
                 titulo="Ver mis reclamos"
                 onPress={() => {
                   setMenu(null);
-                  router.push("/perfil/reclamos" as any);
+                  router.push("/perfil/reclamos");
                 }}
               />
             ) : null}

@@ -43,7 +43,7 @@ export default function RegistroVista() {
       return;
     }
     login(r.user, undefined, r.token);
-    router.replace("/(client-tabs)/inicio" as any);
+    router.replace("/(client-tabs)/inicio");
   };
 
   return (

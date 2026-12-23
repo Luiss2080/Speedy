@@ -98,7 +98,7 @@ export default function EstadisticasVista() {
             titulo="Aún no hay números"
             mensaje="Cuando hagas tus primeros pedidos, aquí verás cuánto gastas y dónde."
             accion="Buscar comida"
-            onAccion={() => router.push("/(client-tabs)/inicio" as any)}
+            onAccion={() => router.push("/(client-tabs)/inicio")}
           />
         ) : (
           <>

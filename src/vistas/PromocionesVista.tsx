@@ -42,14 +42,14 @@ export default function PromocionesVista() {
 
   const usar = async (c: Cupon) => {
     if (!cantidadItems) {
-      toast({ texto: "Agrega platos al carrito y vuelve a usar el cupón.", accion: "Buscar comida", onAccion: () => router.push("/(client-tabs)/inicio" as any) });
+      toast({ texto: "Agrega platos al carrito y vuelve a usar el cupón.", accion: "Buscar comida", onAccion: () => router.push("/(client-tabs)/inicio") });
       return;
     }
     setUsando(c.codigo);
     const ok = await aplicarCupon(c.codigo);
     setUsando(null);
     if (ok) {
-      toast({ tipo: "exito", texto: `Cupón ${c.codigo} aplicado.`, accion: "Ver carrito", onAccion: () => router.push("/carrito" as any) });
+      toast({ tipo: "exito", texto: `Cupón ${c.codigo} aplicado.`, accion: "Ver carrito", onAccion: () => router.push("/carrito") });
     } else {
       toast({ tipo: "error", texto: c.pedido_minimo ? `Este cupón es para pedidos desde ${formatoMonto(c.pedido_minimo)}.` : "No pudimos aplicar el cupón." });
     }

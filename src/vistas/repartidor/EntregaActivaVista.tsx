@@ -119,7 +119,7 @@ export default function EntregaActivaVista() {
             titulo="No tienes una entrega en curso"
             mensaje="Acepta un pedido desde el inicio para empezar."
             accion="Ver pedidos"
-            onAccion={() => router.replace("/(driver-tabs)" as any)}
+            onAccion={() => router.replace("/(driver-tabs)")}
           />
         ) : (
           <>
@@ -210,7 +210,7 @@ export default function EntregaActivaVista() {
         textoAceptar="Volver al inicio"
         onAceptar={() => {
           setTerminado(false);
-          router.replace("/(driver-tabs)" as any);
+          router.replace("/(driver-tabs)");
         }}
       />
     </>

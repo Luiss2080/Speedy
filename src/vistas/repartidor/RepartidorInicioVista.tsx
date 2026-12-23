@@ -84,13 +84,13 @@ export default function RepartidorInicioVista() {
       <TituloSeccion titulo="Accesos rápidos" />
       <Aparece indice={1} className="flex-row gap-[10px]">
         <View className="flex-1">
-          <AccesoRapido icono="navigate-outline" titulo="Entrega" detalle="Pedido en curso" onPress={() => router.push("/repartidor/entrega" as any)} />
+          <AccesoRapido icono="navigate-outline" titulo="Entrega" detalle="Pedido en curso" onPress={() => router.push("/repartidor/entrega")} />
         </View>
         <View className="flex-1">
-          <AccesoRapido icono="wallet-outline" titulo="Ganancias" detalle="Tu semana" onPress={() => router.push("/(driver-tabs)/ganancias" as any)} />
+          <AccesoRapido icono="wallet-outline" titulo="Ganancias" detalle="Tu semana" onPress={() => router.push("/(driver-tabs)/ganancias")} />
         </View>
         <View className="flex-1">
-          <AccesoRapido icono="person-outline" titulo="Perfil" detalle="Tus datos" onPress={() => router.push("/(driver-tabs)/perfil" as any)} />
+          <AccesoRapido icono="person-outline" titulo="Perfil" detalle="Tus datos" onPress={() => router.push("/(driver-tabs)/perfil")} />
         </View>
       </Aparece>
 

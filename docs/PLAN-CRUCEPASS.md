@@ -121,13 +121,29 @@ Cada tarea se hace en uno o más commits pequeños. Antes de cada commit se corr
 
 ### Pendiente
 
-- Probar la app en un teléfono o emulador contra esta base. La API se probó en vivo; las pantallas solo con tsc, lint y la exportación.
-- Panel del restaurante: los estados `preparando` y `listo_recojo` no los cambia nadie.
+- Probar la app en un teléfono o emulador contra esta base. En el navegador (React Native Web) ya se recorrieron todas las pantallas de los cuatro perfiles (tercera vuelta).
+- ~~Panel del restaurante~~: hecho en la tercera vuelta (ver abajo).
 - Pruebas de la app (Jest es una dependencia nueva), tarea 12.
 - Accesibilidad: revisar las pestañas y medir los objetivos táctiles (tarea 10).
 - Quedan 70 `any`, algunos `console.log` en los contextos y los 22 scripts `check_*.js` y `seed_*.js` del backend, que son de diagnóstico y no se usan en la instalación.
 - `npx eslint .` marca errores en el backend porque faltan los globals de Node en la configuración; `expo lint` de la app está limpio.
 - Capturas nuevas en el README (tarea 15).
+
+### Tercera vuelta: navegador, acceso rápido, panel del restaurante y catálogo completo
+
+- **Acceso rápido de prueba** en el login (`CuentasDemo`, solo con `__DEV__`): un chip por cuenta (Ana, Carla, Juan y Horno). Al tocarlo se rellenan correo y contraseña; luego se pulsa Entrar.
+- **Cuentas nuevas** (migración 016): `carla@gmail.com` (cliente sin datos) y `horno@gmail.com` (rol `restaurante`, encargado del Horno Napolitano por `restaurantes.propietario_id`).
+- **Panel del restaurante** (`app/(restaurante-tabs)`: Pedidos `/cocina`, Menú y Perfil) y API `/api/restaurante/*` con 6 pruebas: nuevos → preparando → listo para recoger, rechazar con confirmación, entregar los de retiro, abrir/cerrar el local y platos agotados. El repartidor ya acepta pedidos que la cocina está preparando sin retroceder su estado y ve cómo va la cocina.
+- **Catálogo completo con Codex**: 22 fotos de platos y 8 portadas nuevas (`docs/IMAGENES-CODEX.md` §4.4 y §4.5), enlazadas por la migración 017. Ya ningún plato comparte foto con otro de distinto tipo (el «Bife Angosto» mostraba un refresco).
+- **Arreglos vistos en el navegador**:
+  - Página en blanco: `import.meta` de `zustand/middleware` → `babel.config.js` con `unstable_transformImportMeta`.
+  - La entrega en curso se caía al abrirla (el React Compiler leía `p.id` con el pedido en null).
+  - Interruptores con el círculo verde azulado de react-native-web → componente `Interruptor`.
+  - Botones dentro de botones (Favoritos, Mis pedidos) → aviso de React en web.
+  - Cabecera con `ImagenFondo` (medida con onLayout) y hoja con zIndex.
+  - «Sin dirección» al recoger (migración 018), «Sin teléfono» en el perfil (el login no lo devolvía), «1 guardados», marcas de vehículos (migración 019), texto de Ayuda que hablaba de un mapa inexistente.
+- **Funcionalidad**: el carrito se guarda en el dispositivo y propone la primera dirección; el servidor rechaza precios menores que el del plato (antes se podía pagar Bs 1); editar perfil guarda el teléfono; editar el perfil ya no borra los datos del vehículo del repartidor; mensaje de login más claro.
+- **Pruebas**: 56 en el backend.
 
 ## Notas
 

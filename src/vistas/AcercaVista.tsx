@@ -46,16 +46,16 @@ export default function AcercaVista() {
 
         {seccion === "acerca" ? (
           <>
-            <Aparece indice={1} style={{ marginTop: 16 }}>
+            <Aparece indice={1} className="mt-[16px]">
               <Hoja esquina>
-                <View style={estilos.marca}>
+                <View className="flex-row items-center gap-[14px]">
                   <Image source={require("../../assets/images/marca/icon.png")} style={estilos.logo} accessibilityIgnoresInvertColors accessibilityElementsHidden />
-                  <View style={{ flex: 1 }}>
-                    <Text style={estilos.nombre}>Speedy</Text>
-                    <Text style={estilos.lema}>Tu delivery, al instante</Text>
+                  <View className="flex-1">
+                    <Text className="text-[22px] font-extrabold text-tinta">Speedy</Text>
+                    <Text className="text-[14px] text-gris">Tu delivery, al instante</Text>
                   </View>
                 </View>
-                <Text style={estilos.parrafo}>
+                <Text className="text-[14px] text-gris leading-[21px] mt-[10px]">
                   Pide a los restaurantes de tu ciudad, sigue tu pedido en vivo y paga en efectivo o con tarjeta. Los repartidores y los locales trabajan
                   desde la misma app.
                 </Text>
@@ -72,12 +72,12 @@ export default function AcercaVista() {
             </Aparece>
           </>
         ) : (
-          <Aparece indice={1} style={{ marginTop: 16 }}>
+          <Aparece indice={1} className="mt-[16px]">
             <Hoja>
               {textos.map(([t, p], i) => (
                 <View key={t} style={[estilos.bloque, i < textos.length - 1 && estilos.linea]}>
-                  <Text style={estilos.subtitulo}>{t}</Text>
-                  <Text style={estilos.parrafo}>{p}</Text>
+                  <Text className="text-[15.5px] font-extrabold text-tinta">{t}</Text>
+                  <Text className="text-[14px] text-gris leading-[21px] mt-[10px]">{p}</Text>
                 </View>
               ))}
             </Hoja>
@@ -89,12 +89,7 @@ export default function AcercaVista() {
 }
 
 const estilos = StyleSheet.create({
-  marca: { flexDirection: "row", alignItems: "center", gap: 14 },
   logo: { width: 64, height: 64, borderRadius: 18 },
-  nombre: { fontSize: 22, fontWeight: "800", color: colores.tinta },
-  lema: { fontSize: 14, color: colores.gris },
-  parrafo: { fontSize: 14, color: colores.gris, lineHeight: 21, marginTop: 10 },
   bloque: { paddingVertical: 12 },
   linea: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colores.linea },
-  subtitulo: { fontSize: 15.5, fontWeight: "800", color: colores.tinta },
 });

@@ -9,6 +9,7 @@ const { createPedidosRouter } = require("./routes/pedidos");
 const { createResenasRouter } = require("./routes/resenas");
 const { createPanelRestauranteRouter } = require("./routes/panelRestaurante");
 const { createCatalogoRouter } = require("./routes/catalogo");
+const { createSoporteRouter } = require("./routes/soporte");
 const { getJwtSecret } = require("./auth");
 
 getJwtSecret(); // falla al arrancar en produccion si falta JWT_SECRET
@@ -140,6 +141,7 @@ app.use("/api", createCuentaRouter(pool));
 app.use("/api", createPedidosRouter(pool));
 app.use("/api", createResenasRouter(pool));
 app.use("/api", createPanelRestauranteRouter(pool));
+app.use("/api", createSoporteRouter(pool));
 
 
 // 5.8. Validar Cupon

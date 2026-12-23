@@ -6,6 +6,8 @@ import {
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import "react-native-reanimated";
+import "../global.css";
+import "../src/tema/nativewind";
 import { CarritoProvider } from "../src/context/ContextoCarrito";
 import { FavoritosProvider } from "../src/context/ContextoFavoritos";
 import { ToastApp } from "../src/componentes/ToastApp";

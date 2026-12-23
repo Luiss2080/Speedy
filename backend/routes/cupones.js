@@ -13,6 +13,47 @@ const aCupon = (c) => ({
   fecha_expiracion: c.fecha_expiracion ?? null,
 });
 
+const redondear = (n) => Math.round(n * 100) / 100;
+
+/**
+ * Busca un cupón vigente y revisa sus límites de uso para el usuario.
+ * Devuelve { cupon } o { error, status } (400 inexistente o vencido, 409 ya usado o agotado).
+ */
+async function buscarCuponParaUsuario(q, codigoCrudo, usuarioId) {
+  const codigo = String(codigoCrudo || "").trim().toUpperCase();
+  if (!/^[A-Z0-9]{3,20}$/.test(codigo)) return { status: 400, error: "El cupón no es válido." };
+  const [rows] = await q.query(
+    `SELECT id, codigo, descripcion, tipo_descuento, valor, pedido_minimo, tope_reintegro, limite_usos_total, limite_usos_usuario
+       FROM cupones WHERE codigo = ? AND ${VIGENTES}`,
+    [codigo],
+  );
+  const c = rows[0];
+  if (!c) return { status: 400, error: "Cupón no válido o expirado." };
+  if (c.limite_usos_usuario) {
+    const [[u]] = await q.query("SELECT COUNT(*) AS n FROM cupones_usuario WHERE cupon_id = ? AND usuario_id = ?", [c.id, usuarioId]);
+    if (Number(u?.n) >= Number(c.limite_usos_usuario)) return { status: 409, error: `Ya usaste el cupón ${c.codigo}.` };
+  }
+  if (c.limite_usos_total) {
+    const [[t]] = await q.query("SELECT COUNT(*) AS n FROM cupones_usuario WHERE cupon_id = ?", [c.id]);
+    if (Number(t?.n) >= Number(c.limite_usos_total)) return { status: 409, error: `El cupón ${c.codigo} ya se agotó.` };
+  }
+  return { cupon: c };
+}
+
+/**
+ * Descuento que calcula el servidor (nunca el que manda la app):
+ * - porcentaje o monto fijo sobre los platos, con tope_reintegro si lo tiene y nunca más que el subtotal;
+ * - envío gratis: se descuenta el envío que se cobra (0 en retiro).
+ */
+function calcularDescuento(c, subtotal, envio) {
+  if (!c) return 0;
+  const valor = Number(c.valor) || 0;
+  if (c.tipo_descuento === "envio_gratis") return redondear(envio);
+  let d = c.tipo_descuento === "porcentaje" ? (subtotal * valor) / 100 : valor;
+  if (c.tope_reintegro !== null && c.tope_reintegro !== undefined && Number(c.tope_reintegro) > 0) d = Math.min(d, Number(c.tope_reintegro));
+  return redondear(Math.min(Math.max(d, 0), subtotal));
+}
+
 function createCuponesRouter(pool) {
   const router = express.Router();
 
@@ -52,4 +93,4 @@ function createCuponesRouter(pool) {
   return router;
 }
 
-module.exports = { createCuponesRouter };
+module.exports = { createCuponesRouter, buscarCuponParaUsuario, calcularDescuento };

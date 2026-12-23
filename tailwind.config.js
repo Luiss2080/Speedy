@@ -3,6 +3,8 @@
  * Son los mismos valores de src/tema/tokens.ts: cambiar un color es tocar los dos archivos.
  * @type {import('tailwindcss').Config}
  */
+const { hairlineWidth } = require("nativewind/theme");
+
 module.exports = {
   darkMode: "class", // la app no tiene modo oscuro; así NativeWind no sigue el tema del sistema
   content: ["./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
@@ -31,6 +33,10 @@ module.exports = {
         chip: "12px",
         pildora: "999px",
       },
+      // Línea fina del sistema (StyleSheet.hairlineWidth) para separadores.
+      borderWidth: { hairline: hairlineWidth() },
+      height: { hairline: hairlineWidth() },
+      width: { hairline: hairlineWidth() },
       boxShadow: {
         // Sombra de hojas y tarjetas de CrucePass: 0 4 16 tinta al 7 %.
         hoja: "0 4px 16px rgba(15, 23, 42, 0.07)",

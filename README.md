@@ -88,7 +88,9 @@ app/                Rutas de Expo Router: (client-tabs), (driver-tabs), carrito,
 src/vistas/         Pantallas (subcarpetas cliente/ y repartidor/)
 src/controladores/  Hooks con la lógica de cada pantalla
 src/componentes/    Componentes base (Pantalla, Hoja, Campo, BotonDegradado, HojaApp, DialogoApp…)
-src/tema/           tokens.ts (colores, radios, Bs) e imagenes.ts (mapa de imágenes locales)
+src/tema/           tokens.ts (colores, radios, Bs), imagenes.ts (mapa de imágenes locales) y nativewind.ts
+tailwind.config.js  Tokens de Speedy para NativeWind: los estilos van en className (Tailwind); style solo para
+                    imágenes, valores animados o calculados y componentes de terceros
 src/context/        Carrito y favoritos (Context API)
 src/stores/         useAuthStore (Zustand + AsyncStorage)
 src/servicios/      BaseDeDatos.ts: cliente HTTP hacia la API

@@ -1,4 +1,5 @@
 const express = require("express");
+const { avisarCambioPedido } = require("../notificar");
 const { requireAuth } = require("../auth");
 
 // Pasos que da la cocina. «entregado» solo para pedidos de retiro en el local
@@ -102,6 +103,7 @@ function createPanelRestauranteRouter(pool) {
       } else {
         await pool.query("UPDATE pedidos SET estado = ? WHERE id = ?", [estado, p.id]);
       }
+      await avisarCambioPedido(pool, p.id, estado);
       res.json({ success: true, id: p.id, estado });
     } catch (e) {
       res.status(500).json({ success: false, message: "No se pudo actualizar el pedido." });

@@ -74,7 +74,9 @@ describe("panel del restaurante", () => {
     let s = await start(pool);
     let r = await s.call("PUT", "/api/restaurante/pedidos/10/estado", { estado: "preparando" }, token);
     assert.equal(r.status, 200);
-    assert.deepEqual(pool.calls.at(-1).params, ["preparando", 10]);
+    assert.deepEqual(pool.calls.find((c) => c.sql.startsWith("UPDATE pedidos SET estado")).params, ["preparando", 10]);
+    // Después del cambio se busca al cliente para avisarle (notificar.js).
+    assert.match(pool.calls.at(-1).sql, /preferencias_usuario/);
     s.close();
     pool = conPedido({ id: 10, estado: "preparando", restaurante_id: 2, tipo_servicio: "delivery" });
     s = await start(pool);

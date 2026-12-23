@@ -1,9 +1,8 @@
 import { Stack, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
-import { Linking, StyleSheet, Text, View } from "react-native";
+import { Linking, Text, View } from "react-native";
 
 import { Acordeon, Aparece, Campo, Chips, EstadoVacio, Hoja, OpcionHoja, Pantalla, TituloSeccion, useToast } from "../componentes";
-import { colores } from "../tema/tokens";
 import { normalizar } from "../utils/listas";
 
 type Tema = "todas" | "pedidos" | "pagos" | "cuenta";
@@ -92,7 +91,7 @@ export default function AyudaVista() {
         <Aparece indice={1}>
           <Campo etiqueta="Buscar en la ayuda" icono="search-outline" value={busqueda} onChangeText={setBusqueda} returnKeyType="search" />
         </Aparece>
-        <Aparece indice={2} style={{ marginBottom: 12 }}>
+        <Aparece indice={2} className="mb-[12px]">
           <Chips opciones={TEMAS} valor={tema} onCambio={setTema} desplazable />
         </Aparece>
         <Aparece indice={3}>
@@ -100,7 +99,7 @@ export default function AyudaVista() {
             <Hoja relleno={6}>
               {visibles.map((q, i) => (
                 <Acordeon key={q.p} titulo={q.p} abierto={abierta === q.p} onCambio={() => setAbierta(abierta === q.p ? null : q.p)} ultima={i === visibles.length - 1}>
-                  <Text style={estilos.respuesta}>{q.r}</Text>
+                  <Text className="text-[14px] text-gris leading-[20px]">{q.r}</Text>
                 </Acordeon>
               ))}
             </Hoja>
@@ -117,15 +116,10 @@ export default function AyudaVista() {
             <OpcionHoja icono="mail-outline" titulo="Correo" detalle="soporte@speedy.app" onPress={abrir("mailto:soporte@speedy.app", "el correo")} ultima />
           </Hoja>
         </Aparece>
-        <View style={{ alignItems: "center", marginTop: 16 }}>
-          <Text style={estilos.pie}>Términos, privacidad y versión en Perfil → Acerca de Speedy.</Text>
+        <View className="items-center mt-[16px]">
+          <Text className="text-[12.5px] text-gris-claro text-center">Términos, privacidad y versión en Perfil → Acerca de Speedy.</Text>
         </View>
       </Pantalla>
     </>
   );
 }
-
-const estilos = StyleSheet.create({
-  respuesta: { fontSize: 14, color: colores.gris, lineHeight: 20 },
-  pie: { fontSize: 12.5, color: colores.grisClaro, textAlign: "center" },
-});

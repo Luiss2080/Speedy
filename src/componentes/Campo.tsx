@@ -1,8 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { forwardRef, useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
+import { Pressable, Text, TextInput, View, type TextInputProps } from "react-native";
 
-import { colores, radios } from "../tema/tokens";
+import { colores } from "../tema/tokens";
 
 type Props = TextInputProps & {
   etiqueta: string;
@@ -17,9 +17,9 @@ export const Campo = forwardRef<TextInput, Props>(function Campo({ etiqueta, ico
   const [visible, setVisible] = useState(false);
   const [foco, setFoco] = useState(false);
   return (
-    <View style={estilos.contenedor}>
-      <View style={[estilos.caja, foco && estilos.foco, !!error && estilos.conError]}>
-        <View style={estilos.icono}>
+    <View className="mb-[14px]">
+      <View className={`flex-row items-center h-[54px] pl-[6px] pr-[16px] rounded-pildora border-[1.5px] ${foco ? 'border-carmesi bg-white' : 'bg-campo border-transparent'} ${!!error ? 'border-peligro' : ''}`}>
+        <View className="w-[42px] h-[42px] rounded-[21px] bg-carmesi-suave items-center justify-center mr-[10px]">
           <Ionicons name={icono} size={18} color={error ? colores.peligro : colores.carmesiOscuro} />
         </View>
         <TextInput
@@ -29,7 +29,7 @@ export const Campo = forwardRef<TextInput, Props>(function Campo({ etiqueta, ico
           placeholderTextColor={colores.grisClaro}
           secureTextEntry={clave && !visible}
           autoCapitalize={clave ? "none" : resto.autoCapitalize}
-          style={[estilos.entrada, style]}
+          className="flex-1 text-[15.5px] text-tinta py-0" style={style}
           {...resto}
           onFocus={(e) => {
             setFoco(true);
@@ -52,38 +52,10 @@ export const Campo = forwardRef<TextInput, Props>(function Campo({ etiqueta, ico
         ) : null}
       </View>
       {error ? (
-        <Text style={estilos.error} accessibilityLiveRegion="polite">
+        <Text className="text-peligro text-[13px] mt-[6px] ml-[18px]" accessibilityLiveRegion="polite">
           {error}
         </Text>
       ) : null}
     </View>
   );
-});
-
-const estilos = StyleSheet.create({
-  contenedor: { marginBottom: 14 },
-  caja: {
-    flexDirection: "row",
-    alignItems: "center",
-    height: 54,
-    paddingLeft: 6,
-    paddingRight: 16,
-    borderRadius: radios.pildora,
-    backgroundColor: colores.campo,
-    borderWidth: 1.5,
-    borderColor: "transparent",
-  },
-  foco: { borderColor: colores.carmesi, backgroundColor: colores.blanco },
-  conError: { borderColor: colores.peligro },
-  icono: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: colores.carmesiSuave,
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: 10,
-  },
-  entrada: { flex: 1, fontSize: 15.5, color: colores.tinta, paddingVertical: 0 },
-  error: { color: colores.peligro, fontSize: 13, marginTop: 6, marginLeft: 18 },
 });

@@ -29,3 +29,11 @@ test("el repartidor recoge solo cuando la cocina lo tiene listo (locales con enc
   assert.equal(puedeRecoger({ estado: "en_camino", restaurante_con_cocina: 0 }), false);
   assert.equal(puedeRecoger({ estado: "pendiente", restaurante_con_cocina: null }), false);
 });
+
+test("solo se cancela un pedido pendiente sin repartidor", async () => {
+  const { sePuedeCancelar } = await import("../src/utils/estadosPedido.ts");
+  assert.equal(sePuedeCancelar({ estado: "pendiente", repartidor_id: null }), true);
+  assert.equal(sePuedeCancelar({ estado: "pendiente", repartidor_id: 3 }), false);
+  assert.equal(sePuedeCancelar({ estado: "preparando" }), false);
+  assert.equal(sePuedeCancelar(null), false);
+});

@@ -41,3 +41,7 @@ export function puedeRecoger(p: { estado?: string | null; restaurante_con_cocina
   if (Number(p.restaurante_con_cocina) === 1 || p.restaurante_con_cocina === true) return estado === "listo_recojo";
   return ["confirmado", "preparando", "listo_recojo"].includes(estado);
 }
+
+/** El cliente puede cancelar mientras nadie tomó el pedido (igual que PUT /api/pedidos/:id/cancelar). */
+export const sePuedeCancelar = (p?: { estado?: string | null; repartidor_id?: number | null } | null) =>
+  !!p && p.estado === "pendiente" && !p.repartidor_id;

@@ -3,12 +3,12 @@ import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-rou
 import { useCallback, useEffect, useState } from "react";
 import { Image, Linking, Pressable, StyleSheet, Text, View } from "react-native";
 
-import { Aparece, Aviso, BotonDegradado, Cargando, ChipEstado, EstadoVacio, Hoja, IconoMarca, OpcionHoja, Pantalla, TituloSeccion } from "../componentes";
+import { Aparece, Aviso, BotonDegradado, Cargando, ChipEstado, DialogoApp, EstadoVacio, Hoja, IconoMarca, OpcionHoja, Pantalla, TituloSeccion, useToast } from "../componentes";
 import { API_URL } from "../servicios/BaseDeDatos";
 import { authHeaders } from "../stores/useAuthStore";
 import { imagenes } from "../tema/imagenes";
 import { colores, formatoMonto } from "../tema/tokens";
-import { infoEstado, pedidoActivo } from "../utils/estadosPedido";
+import { infoEstado, pedidoActivo, sePuedeCancelar } from "../utils/estadosPedido";
 import { textoExtras } from "../utils/extras";
 
 const PASOS_DELIVERY = ["Pedido recibido", "En la cocina", "En camino", "Entregado"];
@@ -28,6 +28,9 @@ export default function SeguimientoVista() {
   const router = useRouter();
   const [pedido, setPedido] = useState<any>(null);
   const [estado, setEstado] = useState<"cargando" | "listo" | "error" | "noExiste">("cargando");
+  const [preguntarCancelar, setPreguntarCancelar] = useState(false);
+  const [cancelando, setCancelando] = useState(false);
+  const toast = useToast((t) => t.mostrar);
 
   const cargar = useCallback(async () => {
     try {
@@ -65,6 +68,22 @@ export default function SeguimientoVista() {
   const items: any[] = pedido?.items ?? [];
   const fecha = pedido ? new Date(pedido.fecha_creacion) : null;
 
+  const cancelar = async () => {
+    setPreguntarCancelar(false);
+    setCancelando(true);
+    try {
+      const res = await fetch(`${API_URL}/pedidos/${id}/cancelar`, { method: "PUT", headers: authHeaders() });
+      const d = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(d?.message || "No se pudo cancelar el pedido.");
+      toast({ tipo: "exito", texto: "Cancelaste el pedido. No se te cobró nada." });
+    } catch (e) {
+      toast({ tipo: "error", texto: e instanceof Error ? e.message : "No se pudo cancelar el pedido." });
+    } finally {
+      setCancelando(false);
+      cargar();
+    }
+  };
+
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
@@ -77,6 +96,8 @@ export default function SeguimientoVista() {
         pie={
           pedido && pedido.estado === "entregado" && !pedido.resena ? (
             <BotonDegradado texto="Calificar pedido" icono="star-outline" onPress={() => router.push(`/calificar/${pedido.id}` as any)} />
+          ) : sePuedeCancelar(pedido) ? (
+            <BotonDegradado texto="Cancelar pedido" icono="close-circle-outline" secundario cargando={cancelando} onPress={() => setPreguntarCancelar(true)} />
           ) : pedido && !activo ? (
             <BotonDegradado texto="Volver a mis pedidos" icono="receipt-outline" secundario onPress={() => router.replace("/(client-tabs)/pedidos" as any)} />
           ) : undefined
@@ -192,6 +213,16 @@ export default function SeguimientoVista() {
           </>
         )}
       </Pantalla>
+      <DialogoApp
+        visible={preguntarCancelar}
+        icono="close-circle-outline"
+        titulo="¿Cancelar el pedido?"
+        mensaje="Todavía nadie lo tomó, así que no se te cobra nada. Si usaste un cupón, podrás usarlo otra vez."
+        textoAceptar="Sí, cancelar"
+        textoCancelar="No, seguir esperando"
+        onCancelar={() => setPreguntarCancelar(false)}
+        onAceptar={cancelar}
+      />
     </>
   );
 }

@@ -57,17 +57,17 @@ export default function RestauranteVista() {
           <>
             <Aparece>
               <Hoja relleno={14}>
-                <View style={estilos.datos}>
+                <View className="flex-row items-center">
                   <Dato icono="star" color={colores.aviso} valor={Number(r.calificacion || 0).toFixed(1)} texto="Calificación" />
-                  <View style={estilos.divisor} />
+                  <View className="h-[32px] bg-linea" style={estilos.divisor} />
                   <Dato icono="time-outline" valor={tiempo} texto="Entrega" />
-                  <View style={estilos.divisor} />
+                  <View className="h-[32px] bg-linea" style={estilos.divisor} />
                   <Dato icono="bicycle-outline" color={colores.exito} valor={envio ? formatoMonto(envio) : "Gratis"} texto="Envío" />
                 </View>
                 {r.direccion_texto ? (
-                  <View style={estilos.direccion}>
+                  <View className="flex-row items-center gap-[6px] mt-[12px] pt-[12px]" style={estilos.direccion}>
                     <Ionicons name="location-outline" size={16} color={colores.gris} />
-                    <Text style={estilos.direccionTexto} numberOfLines={1}>
+                    <Text className="flex-1 text-[13.5px] text-gris" numberOfLines={1}>
                       {r.direccion_texto}
                     </Text>
                   </View>
@@ -76,44 +76,44 @@ export default function RestauranteVista() {
             </Aparece>
 
             {cerrado ? (
-              <View style={{ marginTop: 14 }}>
+              <View className="mt-[14px]">
                 <Aviso tipo="aviso" texto="El restaurante está cerrado. Puedes ver el menú, pero no recibirá pedidos ahora." />
               </View>
             ) : null}
 
             {secciones.length > 2 ? (
-              <Aparece indice={1} style={{ marginTop: 16 }}>
+              <Aparece indice={1} className="mt-[16px]">
                 <Chips opciones={secciones.map((s) => ({ id: s, texto: s }))} valor={seccion} onCambio={setSeccion} desplazable />
               </Aparece>
             ) : null}
 
-            <View style={{ marginTop: 16 }}>
+            <View className="mt-[16px]">
               {productos.length === 0 ? (
                 <EstadoVacio icono="restaurant-outline" titulo="Menú vacío" mensaje="Este restaurante todavía no cargó sus platos." />
               ) : (
                 <Grilla>{productos.map((p, i) => (
-                  <Aparece key={p.id} indice={i} style={{ marginBottom: 12 }}>
+                  <Aparece key={p.id} indice={i} className="mb-[12px]">
                     <Hoja
                       relleno={12}
                       onPress={p.disponible ? () => router.push(`/producto/${p.id}` as any) : undefined}
                       etiqueta={`${p.nombre}, ${formatoMonto(p.precio)}${p.disponible ? "" : ", agotado"}`}
                     >
-                      <View style={[estilos.plato, !p.disponible && { opacity: 0.5 }]}>
-                        <View style={{ flex: 1 }}>
-                          <Text style={estilos.platoNombre} numberOfLines={2}>
+                      <View className="flex-row gap-[12px] items-center" style={!p.disponible && { opacity: 0.5 }}>
+                        <View className="flex-1">
+                          <Text className="text-[15.5px] font-extrabold text-tinta" numberOfLines={2}>
                             {p.nombre}
                           </Text>
                           {p.descripcion ? (
-                            <Text style={estilos.platoDesc} numberOfLines={2}>
+                            <Text className="text-[13px] text-gris mt-[3px] leading-[18px]" numberOfLines={2}>
                               {p.descripcion}
                             </Text>
                           ) : null}
-                          <Text style={estilos.platoPrecio}>{p.disponible ? formatoMonto(p.precio) : "Agotado"}</Text>
+                          <Text className="text-[15.5px] font-extrabold text-carmesi-oscuro mt-[6px]">{p.disponible ? formatoMonto(p.precio) : "Agotado"}</Text>
                         </View>
                         <View>
                           <MarcadorImagen valor={p.imagen} tipo="producto" nombre={`${p.nombre} ${p.descripcion}`} style={estilos.platoFoto} />
                           {p.disponible ? (
-                            <View style={estilos.mas}>
+                            <View className="absolute -right-[4px] -bottom-[4px] w-[32px] h-[32px] rounded-campo bg-carmesi items-center justify-center border-[2px] border-white">
                               <Ionicons name="add" size={18} color={colores.blanco} />
                             </View>
                           ) : null}
@@ -133,41 +133,18 @@ export default function RestauranteVista() {
 
 function Dato({ icono, valor, texto, color = colores.carmesi }: { icono: keyof typeof Ionicons.glyphMap; valor: string; texto: string; color?: string }) {
   return (
-    <View style={estilos.dato} accessible accessibilityLabel={`${texto}: ${valor}`}>
-      <View style={estilos.datoFila}>
+    <View className="flex-1 items-center" accessible accessibilityLabel={`${texto}: ${valor}`}>
+      <View className="flex-row items-center gap-[4px]">
         <Ionicons name={icono} size={16} color={color} />
-        <Text style={estilos.datoValor}>{valor}</Text>
+        <Text className="text-[15px] font-extrabold text-tinta">{valor}</Text>
       </View>
-      <Text style={estilos.datoTexto}>{texto}</Text>
+      <Text className="text-[12px] text-gris mt-[2px]">{texto}</Text>
     </View>
   );
 }
 
 const estilos = StyleSheet.create({
-  datos: { flexDirection: "row", alignItems: "center" },
-  dato: { flex: 1, alignItems: "center" },
-  datoFila: { flexDirection: "row", alignItems: "center", gap: 4 },
-  datoValor: { fontSize: 15, fontWeight: "800", color: colores.tinta },
-  datoTexto: { fontSize: 12, color: colores.gris, marginTop: 2 },
-  divisor: { width: StyleSheet.hairlineWidth, height: 32, backgroundColor: colores.linea },
-  direccion: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 12, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colores.linea },
-  direccionTexto: { flex: 1, fontSize: 13.5, color: colores.gris },
-  plato: { flexDirection: "row", gap: 12, alignItems: "center" },
-  platoNombre: { fontSize: 15.5, fontWeight: "800", color: colores.tinta },
-  platoDesc: { fontSize: 13, color: colores.gris, marginTop: 3, lineHeight: 18 },
-  platoPrecio: { fontSize: 15.5, fontWeight: "800", color: colores.carmesiOscuro, marginTop: 6 },
+  divisor: { width: StyleSheet.hairlineWidth },
+  direccion: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colores.linea },
   platoFoto: { width: 96, height: 96, borderRadius: radios.campo },
-  mas: {
-    position: "absolute",
-    right: -4,
-    bottom: -4,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: colores.carmesi,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 2,
-    borderColor: colores.blanco,
-  },
 });

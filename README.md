@@ -48,7 +48,14 @@ Repartidor: Pedidos disponibles ─► Aceptar ─► Ya lo recogí (en camino) 
 | Repartidor | Ve los pedidos disponibles con el estado de la cocina, los acepta y los avanza a `en_camino` y `entregado` (`PUT /api/pedidos/:id/aceptar` y `/estado`). En los locales con encargado (hoy todos) solo puede salir cuando la cocina marcó «listo para recoger»; mientras tanto ve «Esperando a la cocina». Las ganancias salen de los envíos entregados. |
 | Calificar | `POST /api/pedidos/:id/resena`: de 1 a 5 estrellas para el restaurante y el repartidor, con comentario. Actualiza los promedios. |
 | Cuenta | Favoritos, direcciones, tarjetas (crédito o débito y 4 últimos números, sin la red de pago), notificaciones, editar perfil y cambiar contraseña. |
-| Cupones | `POST /api/cupones/validar` reconoce tres códigos fijos (`WELCOME20`, `ENVIOFREE`, `SPEEDY5`); no lee la tabla `cupones`. |
+| Cupones y promociones | Tabla `cupones` (migración 025): `GET /api/cupones` (vigentes) y `POST /api/cupones/validar` con pedido mínimo. Pantalla Promociones con «Usar en mi carrito». |
+| Notificaciones | Avisos automáticos cuando el pedido cambia de estado (`backend/notificar.js`, respeta las preferencias). Filtros, agrupadas por fecha, deslizar para marcar o borrar con «Deshacer», insignia en el inicio. |
+| Historial | Buscador, filtros con conteo, ordenar por fecha o monto, agrupado por fecha, repetir pedido con los precios de hoy, compartir y reclamar. |
+| Estadísticas | Cliente: gasto por mes (barras) y por local (dona). Repartidor: ganancias de los últimos 7 días. Restaurante: ventas por día y platos más pedidos (`GET /api/restaurante/estadisticas`). Gráficos con `react-native-svg`. |
+| Ayuda y reclamos | Preguntas frecuentes en acordeón con buscador y temas. Reclamos de pedido (`/api/reclamos`, migración 024) con seguimiento recibido → en revisión → resuelto y respuesta de soporte. |
+| Preferencias | `/api/preferencias` (migración 024): avisos de pedidos y promociones, vibración y reducir animaciones, guardados en la cuenta. Acerca de con versión, términos y privacidad. |
+| Bienvenida | Onboarding de tres pasos la primera vez, con «Saltar». |
+| Celular y tablet | `useDisposicion` (ancho real con `useWindowDimensions`): desde 768 px el contenido se centra con ancho máximo de 960 px, las listas van en 2 o 3 columnas y las hojas, diálogos, toast y pestañas se centran. |
 | Interfaz | Tema propio (`src/tema/`), componentes al estilo de CrucePass (`src/componentes/`), estados de carga, error y vacío, `DialogoApp`/`HojaApp` en lugar de `Alert` y animaciones que respetan «reducir movimiento». |
 
 ## Arquitectura
@@ -182,8 +189,10 @@ Estado real, **no apto para producción**:
 ## Lo que todavía no existe
 
 - Tiempo real: el seguimiento consulta el estado cada 15 s. No hay WebSockets, GPS del repartidor ni mapa.
-- Cupones desde la base de datos (hoy son tres códigos fijos) y pagos reales (las tarjetas solo se guardan).
-- Notificaciones push: las notificaciones son filas de la base.
+- Pagos reales (las tarjetas solo se guardan). El servidor todavía acepta el descuento que calcula la app: falta que `POST /api/pedidos` reciba el código del cupón y calcule el descuento él mismo.
+- Notificaciones push: las notificaciones son filas de la base (se crean solas al cambiar el estado del pedido).
+- Un panel para que soporte responda los reclamos (hoy se cambia el estado en la base).
+- Tema oscuro y tamaño de texto propio de la app.
 - Pruebas de interfaz de la app (hoy solo se prueba la lógica pura), CI y guía de despliegue.
 
 ## Licencia

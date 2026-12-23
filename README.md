@@ -43,7 +43,7 @@ Repartidor: Pedidos disponibles ─► Aceptar ─► Ya lo recogí (en camino) 
 | Panel del restaurante | `/api/restaurante/*` (cuenta con `restaurantes.propietario_id`): pedidos del local por etapa, pasar a `preparando` y `listo_recojo`, rechazar, entregar los de retiro, abrir/cerrar el local y marcar platos agotados. |
 | Registro | `POST /api/registro`: cliente nuevo con contraseña de 8 o más caracteres con letras y números (bcrypt). |
 | Catálogo | Categorías, restaurantes y productos con extras (`/api/categorias`, `/api/restaurantes`, `/api/productos?categoria=`, `/api/productos/categorias`). Cada plato guarda su categoría en `productos.categoria` (migración 021) y Explorar la usa tal cual. Las imágenes son locales (`assets/images/…`). |
-| Pedidos | `POST /api/pedidos` con token. El servidor comprueba restaurante, platos (disponibles y con un precio no menor al de la base) y dirección, y calcula subtotal, envío, descuento y total. El carrito se guarda en el dispositivo. |
+| Pedidos | `POST /api/pedidos` con token. El servidor comprueba restaurante, platos (disponibles y con un precio no menor al de la base) y dirección, y calcula subtotal, envío, descuento y total. La app manda solo el código del cupón (`cupon`): el servidor revisa vigencia, pedido mínimo y usos, calcula el descuento sin pasar del subtotal (envío gratis descuenta el envío) e ignora cualquier `descuento` o `total` del cuerpo. El uso queda en `cupones_usuario`. El carrito se guarda en el dispositivo. |
 | Seguimiento | Estado real del pedido, actualizado cada 15 s, con línea de tiempo, repartidor y detalle. |
 | Repartidor | Ve los pedidos disponibles con el estado de la cocina, los acepta y los avanza a `en_camino` y `entregado` (`PUT /api/pedidos/:id/aceptar` y `/estado`). En los locales con encargado (hoy todos) solo puede salir cuando la cocina marcó «listo para recoger»; mientras tanto ve «Esperando a la cocina». Las ganancias salen de los envíos entregados. |
 | Calificar | `POST /api/pedidos/:id/resena`: de 1 a 5 estrellas para el restaurante y el repartidor, con comentario. Actualiza los promedios. |
@@ -189,7 +189,7 @@ Estado real, **no apto para producción**:
 ## Lo que todavía no existe
 
 - Tiempo real: el seguimiento consulta el estado cada 15 s. No hay WebSockets, GPS del repartidor ni mapa.
-- Pagos reales (las tarjetas solo se guardan). El servidor todavía acepta el descuento que calcula la app: falta que `POST /api/pedidos` reciba el código del cupón y calcule el descuento él mismo.
+- Pagos reales (las tarjetas solo se guardan).
 - Notificaciones push: las notificaciones son filas de la base (se crean solas al cambiar el estado del pedido).
 - Un panel para que soporte responda los reclamos (hoy se cambia el estado en la base).
 - Tema oscuro y tamaño de texto propio de la app.

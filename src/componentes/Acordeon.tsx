@@ -34,14 +34,14 @@ export function Acordeon({ titulo, abierto, onCambio, children, ultima }: Props)
         accessibilityState={{ expanded: abierto }}
         accessibilityLabel={titulo}
       >
-        <Text style={[estilos.titulo, abierto && { color: colores.carmesiOscuro }]}>{titulo}</Text>
+        <Text className="flex-1 text-[15.5px] font-bold text-tinta" style={abierto && { color: colores.carmesiOscuro }}>{titulo}</Text>
         <Animated.View style={{ transform: [{ rotate }] }}>
           <Ionicons name="chevron-down" size={18} color={abierto ? colores.carmesi : colores.gris} />
         </Animated.View>
       </Pressable>
       <Animated.View style={{ height, opacity: anim, overflow: "hidden" }} accessibilityElementsHidden={!abierto}>
         {/* Se mide fuera del flujo para conocer el alto final. */}
-        <View style={estilos.medida} onLayout={(e) => setAltoContenido(e.nativeEvent.layout.height)}>
+        <View className="absolute left-0 right-0 top-0 pb-[12px]" onLayout={(e) => setAltoContenido(e.nativeEvent.layout.height)}>
           {children}
         </View>
       </Animated.View>
@@ -53,6 +53,4 @@ const estilos = StyleSheet.create({
   caja: { paddingHorizontal: 12, paddingVertical: 4 },
   linea: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colores.linea },
   fila: { flexDirection: "row", alignItems: "center", minHeight: 52, gap: 10 },
-  titulo: { flex: 1, fontSize: 15.5, fontWeight: "700", color: colores.tinta },
-  medida: { position: "absolute", left: 0, right: 0, top: 0, paddingBottom: 12 },
 });

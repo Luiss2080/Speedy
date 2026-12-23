@@ -11,7 +11,7 @@ import { loginUsuario } from "../servicios/BaseDeDatos";
 import { guardarUsuarioRecordado, leerUsuarioRecordado } from "../servicios/usuarioRecordado";
 import { useAuthStore } from "../stores/useAuthStore";
 import { colores } from "../tema/tokens";
-import { type ErroresLogin as Errores, validarLogin } from "../utils/formularios";
+import { destinoPorRol, type ErroresLogin as Errores, validarLogin } from "../utils/formularios";
 
 
 /** Cuentas de la migración de demostración (ver docs/05_Credenciales.md), para entrar rápido al probar. */
@@ -20,6 +20,7 @@ const CUENTAS_DEMO: CuentaDemo[] = [
   { etiqueta: "Carla", detalle: "Cliente nueva", icono: "person-outline", email: "carla@gmail.com", clave: "Speedy2026" },
   { etiqueta: "Juan", detalle: "Repartidor", icono: "bicycle", email: "moto@gmail.com", clave: "Speedy2026" },
   { etiqueta: "Horno", detalle: "Restaurante", icono: "restaurant", email: "horno@gmail.com", clave: "Speedy2026" },
+  { etiqueta: "Sara", detalle: "Soporte", icono: "headset", email: "soporte@gmail.com", clave: "Speedy2026" },
 ];
 
 const vibrar = (tipo: "ok" | "error") => {
@@ -70,13 +71,11 @@ export default function LoginVista() {
     }
     await guardarUsuarioRecordado(recordar ? usuario.trim() : null);
     login(res.user, res.repartidor, res.token);
-    const destino =
-      res.user.rol === "repartidor" ? "/(driver-tabs)/" : res.user.rol === "restaurante" ? "/(restaurante-tabs)/cocina" : "/(client-tabs)/inicio";
-    router.replace(destino as any);
+    router.replace(destinoPorRol(res.user.rol) as never);
   };
 
   return (
-    <KeyboardAvoidingView className="flex-1 bg-white" behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView className="flex-1 bg-superficie" behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="grow" bounces={false}>
         <CabeceraLogin eslogan="Tu delivery, al instante" />
 
@@ -85,10 +84,10 @@ export default function LoginVista() {
             <View className="flex-row items-center mb-[20px]">
               <View className="w-[5px] h-[40px] rounded-[3px] bg-carmesi mr-[12px]" />
               <View>
-                <Text className="text-[22px] font-extrabold text-tinta" accessibilityRole="header">
+                <Text className="text-22 font-extrabold text-tinta" accessibilityRole="header">
                   Iniciar sesión
                 </Text>
-                <Text className="text-[14px] text-gris mt-[2px]">Entra para pedir, repartir o atender tu local</Text>
+                <Text className="text-14 text-gris mt-[2px]">Entra para pedir, repartir o atender tu local</Text>
               </View>
             </View>
 
@@ -136,7 +135,7 @@ export default function LoginVista() {
                 <View className={`w-[22px] h-[22px] rounded-[7px] border-[1.5px] items-center justify-center ${recordar ? 'bg-carmesi border-carmesi' : 'border-gris-claro'}`}>
                   {recordar ? <Ionicons name="checkmark" size={15} color={colores.blanco} /> : null}
                 </View>
-                <Text className="text-gris text-[14px]">Recordarme</Text>
+                <Text className="text-gris text-14">Recordarme</Text>
               </Pressable>
               <Pressable
                 hitSlop={8}
@@ -149,7 +148,7 @@ export default function LoginVista() {
                   })
                 }
               >
-                <Text className="text-carmesi-oscuro font-bold text-[14px]">¿Olvidaste tu contraseña?</Text>
+                <Text className="text-carmesi-oscuro font-bold text-14">¿Olvidaste tu contraseña?</Text>
               </Pressable>
             </View>
 
@@ -174,13 +173,13 @@ export default function LoginVista() {
             <BotonDegradado texto="Entrar" icono="log-in-outline" onPress={entrar} cargando={cargando} />
 
             <View className="flex-row justify-center mt-[18px] rounded-pildora">
-              <Text className="text-gris text-[14px]">¿No tienes cuenta?</Text>
+              <Text className="text-gris text-14">¿No tienes cuenta?</Text>
               <Pressable
                 hitSlop={8}
                 accessibilityRole="link"
                 onPress={() => router.push("/registro" as any)}
               >
-                <Text className="text-carmesi-oscuro font-bold text-[14px]"> Regístrate</Text>
+                <Text className="text-carmesi-oscuro font-bold text-14"> Regístrate</Text>
               </Pressable>
             </View>
           </Hoja>

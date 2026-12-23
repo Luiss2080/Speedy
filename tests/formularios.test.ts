@@ -57,3 +57,12 @@ test("qué falta para confirmar el pedido", () => {
   assert.match(faltaParaPedir({ ...listo, metodoPago: "Tarjeta" }) ?? "", /tarjeta/);
   assert.equal(faltaParaPedir({ ...listo, metodoPago: "Tarjeta", tarjeta: { id: 1 } }), null);
 });
+
+test("cada rol entra a su parte de la app", async () => {
+  const { destinoPorRol } = await import("../src/utils/formularios.ts");
+  assert.equal(destinoPorRol("cliente"), "/(client-tabs)/inicio");
+  assert.equal(destinoPorRol("repartidor"), "/(driver-tabs)/");
+  assert.equal(destinoPorRol("restaurante"), "/(restaurante-tabs)/cocina");
+  assert.equal(destinoPorRol("soporte"), "/(soporte-tabs)/bandeja");
+  assert.equal(destinoPorRol(undefined), "/(client-tabs)/inicio");
+});

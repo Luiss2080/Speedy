@@ -6,7 +6,7 @@ interface User {
   id: number;
   nombre: string;
   email?: string;
-  rol: "cliente" | "repartidor" | "admin" | "restaurante";
+  rol: "cliente" | "repartidor" | "admin" | "restaurante" | "soporte";
   avatar?: string;
   telefono?: string;
 }

@@ -42,3 +42,11 @@ export function faltaParaPedir(o: { cantidad: number; tipoServicio: string; dire
   if (o.metodoPago === "Tarjeta" && !o.tarjeta) return "Elige una tarjeta o cambia a efectivo.";
   return null;
 }
+
+/** Pantalla a la que entra cada rol después del login. */
+export function destinoPorRol(rol?: string | null): string {
+  if (rol === "repartidor") return "/(driver-tabs)/";
+  if (rol === "restaurante") return "/(restaurante-tabs)/cocina";
+  if (rol === "soporte" || rol === "admin") return "/(soporte-tabs)/bandeja";
+  return "/(client-tabs)/inicio";
+}

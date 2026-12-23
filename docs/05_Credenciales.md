@@ -34,7 +34,7 @@ Todos los locales tienen encargado (rol `restaurante`, contraseña `Speedy2026`)
 Como todos los locales tienen encargado, el repartidor solo puede salir con un pedido («Ya recogí el pedido») cuando la cocina lo marcó **Listo para recoger**. Mientras tanto, su botón dice «Esperando a la cocina».
 
 - El login acepta el correo o el nombre.
-- Cada cuenta entra a su parte de la app: cliente → Inicio, repartidor → Inicio del repartidor, restaurante → `/cocina`, soporte → `/reclamos-soporte`.
+- Cada cuenta entra a su parte de la app: cliente → Inicio, repartidor → Inicio del repartidor, restaurante → `/cocina`, soporte → `/bandeja` (reclamos).
 - Desde la app se pueden crear más cuentas de cliente con **Regístrate**. La contraseña nueva debe tener al menos 8 caracteres, con letras y números. Las cuentas de repartidor se crean en la base.
 - Para volver a este estado después de probar (borra pedidos, cuentas de prueba y tarjetas o direcciones agregadas): `cd backend && npm run demo:reiniciar`. Deja a Ana con 2 pedidos entregados (uno por calificar), una tarjeta de crédito terminada en 4242, la dirección «Casa», 2 favoritos y 2 notificaciones. Detalle en [03_Comandos.md](03_Comandos.md).
 - Cupones de prueba: `WELCOME20` (20 %), `SPEEDY5` (Bs 5) y `ENVIOFREE` (envío gratis).

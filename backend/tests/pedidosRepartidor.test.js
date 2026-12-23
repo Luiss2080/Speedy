@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const express = require("express");
 
 const { signToken } = require("../auth");
-const { createPedidosRepartidorRouter } = require("../routes/pedidosRepartidor");
+const { createPedidosRepartidorRouter, motivoRechazo } = require("../routes/pedidosRepartidor");
 
 // pool falso: responde según el SQL y registra las llamadas.
 function fakePool(handlers) {
@@ -41,7 +41,7 @@ const token = signToken({ id: 7 });
 const conPedido = (p) =>
   fakePool({
     "FROM repartidores WHERE usuario_id": () => [{ id: 3 }],
-    "FROM pedidos WHERE id": () => (p ? [p] : []),
+    "FROM pedidos p LEFT JOIN restaurantes": () => (p ? [p] : []),
   });
 
 describe("repartidor acepta un pedido", () => {
@@ -112,6 +112,32 @@ describe("repartidor avanza el estado", () => {
     assert.equal((await s.call("/api/pedidos/1/estado", { estado: "entregado" }, token)).status, 409);
     assert.equal((await s.call("/api/pedidos/1/estado", { estado: "pendiente" }, token)).status, 409);
     s.close();
+  });
+
+  test("local con encargado: solo se recoge cuando la cocina lo marcó listo", async () => {
+    for (const estado of ["confirmado", "preparando"]) {
+      const pool = conPedido({ id: 1, estado, repartidor_id: 3, con_cocina: 1 });
+      const s = await start(pool);
+      const r = await s.call("/api/pedidos/1/estado", { estado: "en_camino" }, token);
+      assert.equal(r.status, 409, estado);
+      assert.match(r.body.message, /listo para recoger/);
+      assert.ok(!pool.calls.some((c) => c.sql.startsWith("UPDATE pedidos")), "no debe cambiar el pedido");
+      s.close();
+    }
+    const pool = conPedido({ id: 1, estado: "listo_recojo", repartidor_id: 3, con_cocina: 1 });
+    const s = await start(pool);
+    const r = await s.call("/api/pedidos/1/estado", { estado: "en_camino" }, token);
+    assert.equal(r.status, 200);
+    assert.deepEqual(pool.calls.find((c) => c.sql.startsWith("UPDATE pedidos")).params, ["en_camino", 1]);
+    s.close();
+  });
+
+  test("motivoRechazo: reglas del paso siguiente", () => {
+    assert.equal(motivoRechazo({ estado: "preparando", con_cocina: 0 }, "en_camino"), null);
+    assert.match(motivoRechazo({ estado: "preparando", con_cocina: 1 }, "en_camino"), /cocina/);
+    assert.equal(motivoRechazo({ estado: "listo_recojo", con_cocina: 1 }, "en_camino"), null);
+    assert.equal(motivoRechazo({ estado: "en_camino", con_cocina: 1 }, "entregado"), null);
+    assert.match(motivoRechazo({ estado: "confirmado", con_cocina: 0 }, "entregado"), /No se puede pasar/);
   });
 
   test("pedido de otro repartidor: 403", async () => {

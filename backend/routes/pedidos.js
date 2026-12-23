@@ -10,6 +10,7 @@ const DETALLE_SQL = `
          r.direccion_texto AS restaurante_direccion,
          r.latitud AS restaurante_lat,
          r.longitud AS restaurante_lon,
+         (r.propietario_id IS NOT NULL) AS restaurante_con_cocina,
          rep.nombre AS repartidor_nombre,
          rep.telefono AS repartidor_telefono,
          rep.modelo_vehiculo AS repartidor_vehiculo,

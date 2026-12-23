@@ -12,6 +12,19 @@ const SIGUIENTE = {
   en_camino: "entregado",
 };
 
+/**
+ * Por qué el repartidor no puede pasar el pedido `p` a `estado` (null si puede).
+ * En los locales con encargado (restaurantes.propietario_id) solo se recoge cuando la cocina
+ * marcó «listo para recoger»; en los que no tienen, se puede recoger mientras se prepara.
+ */
+function motivoRechazo(p, estado) {
+  if (SIGUIENTE[p.estado] !== estado) return `No se puede pasar de ${p.estado} a ${estado}.`;
+  if (estado === "en_camino" && Number(p.con_cocina) === 1 && p.estado !== "listo_recojo") {
+    return "La cocina todavía no marcó el pedido como listo para recoger.";
+  }
+  return null;
+}
+
 // Acciones del repartidor sobre un pedido. `pool` es el de mysql2/promise (inyectable en pruebas).
 function createPedidosRepartidorRouter(pool) {
   const router = express.Router();
@@ -22,7 +35,12 @@ function createPedidosRepartidorRouter(pool) {
   }
 
   async function pedido(id) {
-    const [rows] = await pool.query("SELECT id, estado, conductor_id, repartidor_id FROM pedidos WHERE id = ?", [id]);
+    const [rows] = await pool.query(
+      `SELECT p.id, p.estado, p.conductor_id, p.repartidor_id, (r.propietario_id IS NOT NULL) AS con_cocina
+         FROM pedidos p LEFT JOIN restaurantes r ON r.id = p.restaurante_id
+        WHERE p.id = ?`,
+      [id],
+    );
     return rows[0] ?? null;
   }
 
@@ -62,9 +80,8 @@ function createPedidosRepartidorRouter(pool) {
       const p = await pedido(req.params.id);
       if (!p) return res.status(404).json({ success: false, message: "Pedido no encontrado." });
       if (p.repartidor_id !== yo) return res.status(403).json({ success: false, message: "Este pedido no es tuyo." });
-      if (SIGUIENTE[p.estado] !== estado) {
-        return res.status(409).json({ success: false, message: `No se puede pasar de ${p.estado} a ${estado}.` });
-      }
+      const motivo = motivoRechazo(p, estado);
+      if (motivo) return res.status(409).json({ success: false, message: motivo });
       if (estado === "entregado") {
         await pool.query("UPDATE pedidos SET estado = 'entregado', fecha_entrega_real = NOW() WHERE id = ?", [p.id]);
         await pool.query("UPDATE repartidores SET estado = 'disponible' WHERE id = ?", [yo]);
@@ -80,4 +97,4 @@ function createPedidosRepartidorRouter(pool) {
   return router;
 }
 
-module.exports = { createPedidosRepartidorRouter, SIGUIENTE, ACEPTABLES };
+module.exports = { createPedidosRepartidorRouter, SIGUIENTE, ACEPTABLES, motivoRechazo };

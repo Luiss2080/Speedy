@@ -4,10 +4,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useCarrito } from "../context/ContextoCarrito";
 import { useFavoritos } from "../context/ContextoFavoritos";
-import type { Producto } from "../modelos/tipos";
+import type { Producto, ProductoApi, Restaurante } from "../modelos/tipos";
 import { API_URL } from "../servicios/BaseDeDatos";
 import { idItemCarrito, precioConExtras } from "../utils/carrito";
-import type { ProductoApi, Restaurante } from "../modelos/tipos";
 
 export type ProductoDetalle = Producto & { restaurante_id?: number; disponible?: boolean };
 

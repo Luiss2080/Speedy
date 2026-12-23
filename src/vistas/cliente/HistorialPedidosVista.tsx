@@ -5,7 +5,7 @@ import { Pressable, Share, StyleSheet, Text, View } from "react-native";
 
 import { Aparece, Aviso, BotonDegradado, Campo, Cargando, ChipEstado, Chips, DialogoApp, EstadoVacio, Grilla, Hoja, HojaApp, MarcadorImagen, OpcionHoja, Pantalla, Pulsa, TituloSeccion, useToast } from "../../componentes";
 import { useCarrito } from "../../context/ContextoCarrito";
-import type { ItemCarrito } from "../../modelos/tipos";
+import type { ItemCarrito, PedidoApi } from "../../modelos/tipos";
 import { API_URL } from "../../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../../stores/useAuthStore";
 import { imagenes } from "../../tema/imagenes";
@@ -14,7 +14,6 @@ import { infoEstado, pedidoActivo } from "../../utils/estadosPedido";
 import { agruparPorFecha, normalizar, totalPedido } from "../../utils/listas";
 import { armarRepeticion } from "../../utils/repetir";
 import { useColores } from "../../tema/useColores";
-import type { PedidoApi } from "../../modelos/tipos";
 
 type Filtro = "todos" | "activos" | "entregados" | "cancelados";
 type Orden = "recientes" | "antiguos" | "mayor" | "menor";

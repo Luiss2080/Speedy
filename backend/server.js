@@ -10,6 +10,7 @@ const { createResenasRouter } = require("./routes/resenas");
 const { createPanelRestauranteRouter } = require("./routes/panelRestaurante");
 const { createCatalogoRouter } = require("./routes/catalogo");
 const { createSoporteRouter } = require("./routes/soporte");
+const { createCuponesRouter } = require("./routes/cupones");
 const { getJwtSecret } = require("./auth");
 
 getJwtSecret(); // falla al arrancar en produccion si falta JWT_SECRET
@@ -144,37 +145,8 @@ app.use("/api", createPanelRestauranteRouter(pool));
 app.use("/api", createSoporteRouter(pool));
 
 
-// 5.8. Validar Cupon
-app.post("/api/cupones/validar", async (req, res) => {
-  try {
-    const { codigo } = req.body;
-    // DEMO: cupones fijos en codigo (WELCOME20, ENVIOFREE, SPEEDY5); no lee la tabla `cupones`.
-    // Ver README ("Lo que todavia no existe").
-    const cupones = {
-      WELCOME20: {
-        descuento: 20,
-        tipo: "porcentaje",
-        descripcion: "20% Descuento Bienvenida",
-      },
-      ENVIOFREE: {
-        descuento: 100,
-        tipo: "envio_gratis",
-        descripcion: "Envío Gratis",
-      },
-      SPEEDY5: { descuento: 5, tipo: "monto_fijo", descripcion: "Bs 5 de descuento" },
-    };
-
-    if (cupones[codigo]) {
-      res.json({ success: true, ...cupones[codigo] });
-    } else {
-      res
-        .status(404)
-        .json({ success: false, message: "Cupón no válido o expirado" });
-    }
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
+// 5.8. Cupones (lista de promociones y validar): routes/cupones.js, desde la tabla `cupones`.
+app.use("/api", createCuponesRouter(pool));
 
 // Start Server
 if (require.main === module) {

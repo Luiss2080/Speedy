@@ -21,7 +21,7 @@
 
 Speedy es un **prototipo** de app de delivery: el cliente explora restaurantes y productos, arma un carrito, crea pedidos y guarda favoritos, direcciones y métodos de pago; el repartidor tiene su propio conjunto de pantallas. Consta de una app Expo (Expo Router) y un backend Express + MySQL en `backend/`. Todo el recorrido funciona contra la API: pedir, seguir, aceptar, entregar y calificar. Las rutas con datos de usuario piden token. **No es** una plataforma lista para producción (ver [limitaciones](#-lo-que-todavía-no-existe)).
 
-## 🎬 Vista rápida
+## Vista rápida
 
 No se incluyen capturas: la app necesita un emulador o dispositivo y una base MySQL con datos sembrados. Flujo principal tal como está implementado:
 
@@ -35,7 +35,7 @@ Restaurante: Nuevo ─► Preparar ─► Listo para recoger ─► (retiro: ent
 Repartidor: Pedidos disponibles ─► Aceptar ─► Ya lo recogí (en camino) ─► Entregado ─► Ganancias
 ```
 
-## ✨ Características
+## Características
 
 | Característica | Detalle |
 | --- | --- |
@@ -51,7 +51,7 @@ Repartidor: Pedidos disponibles ─► Aceptar ─► Ya lo recogí (en camino) 
 | Cupones | `POST /api/cupones/validar` reconoce tres códigos fijos (`WELCOME20`, `ENVIOFREE`, `SPEEDY5`); no lee la tabla `cupones`. |
 | Interfaz | Tema propio (`src/tema/`), componentes al estilo de CrucePass (`src/componentes/`), estados de carga, error y vacío, `DialogoApp`/`HojaApp` en lugar de `Alert` y animaciones que respetan «reducir movimiento». |
 
-## 🏗️ Arquitectura
+## Arquitectura
 
 ```mermaid
 flowchart LR
@@ -93,7 +93,7 @@ docs/               Documentación (estructura, comandos, esquema de BD, guía m
 ```
 </details>
 
-## 🚀 Inicio rápido
+## Inicio rápido
 
 | Requisito | Notas |
 | --- | --- |
@@ -157,7 +157,7 @@ La app busca la API en la IP de la computadora que sirve Metro, en el puerto 300
 | `CORS_ORIGINS` | Orígenes web permitidos (separados por comas) | `http://localhost:8081,http://localhost:19006` |
 </details>
 
-## 🧪 Pruebas
+## Pruebas
 
 ```bash
 cd backend && npm test     # 72 pruebas con node:test y un pool MySQL falso
@@ -170,7 +170,7 @@ Las pruebas cubren contraseñas y JWT, login, registro, perfil (con teléfono) y
 
 Las pruebas de la app (`tests/*.test.ts`) cubren los totales del carrito con extras y cupones, las validaciones de los formularios, el formato del dinero y de las tarjetas, los estados del pedido y las categorías de Explorar. Node 24 quita los tipos de TypeScript, así que no hace falta Jest ni tsx.
 
-## 🔒 Seguridad
+## Seguridad
 
 Estado real, **no apto para producción**:
 
@@ -179,14 +179,14 @@ Estado real, **no apto para producción**:
 - CORS limitado a los orígenes de `CORS_ORIGINS`; las apps nativas no envían `Origin`.
 - `backend/.env` no se versiona. Las migraciones 014, 016 y 022 dejan contraseñas de demo conocidas: no las apliques en producción.
 
-## 🚧 Lo que todavía no existe
+## Lo que todavía no existe
 
 - Tiempo real: el seguimiento consulta el estado cada 15 s. No hay WebSockets, GPS del repartidor ni mapa.
 - Cupones desde la base de datos (hoy son tres códigos fijos) y pagos reales (las tarjetas solo se guardan).
 - Notificaciones push: las notificaciones son filas de la base.
 - Pruebas de interfaz de la app (hoy solo se prueba la lógica pura), CI y guía de despliegue.
 
-## 📄 Licencia
+## Licencia
 
 [MIT](LICENSE).
 

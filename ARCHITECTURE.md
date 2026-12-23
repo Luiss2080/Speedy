@@ -6,8 +6,8 @@ Este documento explica cómo funcionan las partes de tu aplicación y cómo se c
 
 ```mermaid
 graph TD
-    User[📱 App en Celular] -->|1. Petición HTTP (Fetch)| API[🌐 API Backend (Node.js/Express)]
-    API -->|2. Consulta SQL| DB[(🗄️ Base de Datos MySQL)]
+    User[App en Celular] -->|1. Petición HTTP (Fetch)| API[API Backend (Node.js/Express)]
+    API -->|2. Consulta SQL| DB[(Base de Datos MySQL)]
     DB -->|3. Datos (Filas)| API
     API -->|4. Respuesta JSON| User
 ```

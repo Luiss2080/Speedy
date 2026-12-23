@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { colores } from "../tema/tokens";
 import { useReducirMovimiento } from "./useReducirMovimiento";
 
 type Props = {
@@ -37,38 +36,21 @@ export function HojaApp({ visible, titulo, subtitulo, onCerrar, children, pie }:
   const translateY = anim.interpolate({ inputRange: [0, 1], outputRange: [600, 0] });
   return (
     <Modal visible={montada} transparent animationType="none" onRequestClose={onCerrar}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <Animated.View style={[StyleSheet.absoluteFill, estilos.velo, { opacity: anim }]} />
-        <Pressable style={{ flex: 1 }} onPress={onCerrar} accessibilityLabel="Cerrar" accessibilityRole="button" />
-        <Animated.View style={[estilos.hoja, { paddingBottom: 16 + bottom, transform: [{ translateY }] }]}>
-          <View style={estilos.asa} />
-          <Text style={estilos.titulo} accessibilityRole="header">
+      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <Animated.View className="bg-[rgba(15,23,42,0.45)]" style={[StyleSheet.absoluteFill, { opacity: anim }]} />
+        <Pressable className="flex-1" onPress={onCerrar} accessibilityLabel="Cerrar" accessibilityRole="button" />
+        <Animated.View className="w-full max-w-[640px] self-center bg-white rounded-tl-[28px] rounded-tr-[28px] px-[20px] pt-[10px]" style={{ paddingBottom: 16 + bottom, transform: [{ translateY }] }}>
+          <View className="self-center w-[44px] h-[5px] rounded-[3px] bg-linea mb-[14px]" />
+          <Text className="text-[19px] font-extrabold text-tinta" accessibilityRole="header">
             {titulo}
           </Text>
-          {subtitulo ? <Text style={estilos.subtitulo}>{subtitulo}</Text> : null}
-          <ScrollView style={{ maxHeight: 460 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 12 }}>
+          {subtitulo ? <Text className="text-[14px] text-gris mt-[3px]">{subtitulo}</Text> : null}
+          <ScrollView className="max-h-[460px]" keyboardShouldPersistTaps="handled" contentContainerClassName="pt-[12px]">
             {children}
           </ScrollView>
-          {pie ? <View style={{ marginTop: 12, gap: 10 }}>{pie}</View> : null}
+          {pie ? <View className="mt-[12px] gap-[10px]">{pie}</View> : null}
         </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   );
 }
-
-const estilos = StyleSheet.create({
-  velo: { backgroundColor: "rgba(15,23,42,0.45)" },
-  hoja: {
-    width: "100%",
-    maxWidth: 640,
-    alignSelf: "center",
-    backgroundColor: colores.blanco,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    paddingHorizontal: 20,
-    paddingTop: 10,
-  },
-  asa: { alignSelf: "center", width: 44, height: 5, borderRadius: 3, backgroundColor: colores.linea, marginBottom: 14 },
-  titulo: { fontSize: 19, fontWeight: "800", color: colores.tinta },
-  subtitulo: { fontSize: 14, color: colores.gris, marginTop: 3 },
-});

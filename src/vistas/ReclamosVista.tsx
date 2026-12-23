@@ -120,7 +120,7 @@ export default function ReclamosVista() {
       <Pantalla
         etiqueta="Soporte"
         titulo="Mis reclamos"
-        subtitulo={abiertos ? `${abiertos} en curso` : "Te ayudamos con tus pedidos"}
+        subtitulo={abiertos ? `${abiertos} en curso · respuesta en menos de 24 h` : "Respuesta en menos de 24 h"}
         onAtras={() => router.back()}
         acciones={[{ icono: "add", etiqueta: "Nuevo reclamo", onPress: nuevo }]}
         alto={120}

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { KeyboardAvoidingView, Platform, View } from "react-native";
 
 import { Aparece, Aviso, BotonDegradado, Campo, DialogoApp, Hoja, OpcionHoja, Pantalla } from "../componentes";
+import { FilaCampos } from "../componentes/FilaCampos";
 import { actualizarPerfil } from "../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../stores/useAuthStore";
 import { type ErroresPerfil, validarPerfil } from "../utils/formularios";
@@ -49,6 +50,7 @@ export default function EditarPerfilVista() {
       >
         <Aparece>
           <Hoja relleno={20}>
+            <FilaCampos>
             <Campo
               etiqueta="Nombre"
               icono="person-outline"
@@ -74,6 +76,7 @@ export default function EditarPerfilVista() {
               textContentType="emailAddress"
               error={errores.email}
             />
+            </FilaCampos>
             <Campo
               etiqueta="Teléfono (opcional)"
               icono="call-outline"

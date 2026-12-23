@@ -1,4 +1,5 @@
 const express = require("express");
+const { verifyToken } = require("../auth");
 
 // Cupones de la tabla `cupones`: activos y dentro de sus fechas. La respuesta de /validar mantiene
 // la forma que usa la app ({ success, descuento, tipo, descripcion }).
@@ -79,6 +80,13 @@ function createCuponesRouter(pool) {
       );
       if (!rows.length) return res.status(404).json({ success: false, message: "Cupón no válido o expirado" });
       const c = aCupon(rows[0]);
+      // Con sesión se avisa antes de pedir si ya usó el cupón o si se agotó (el pedido lo vuelve a revisar).
+      const m = /^Bearer\s+(.+)$/i.exec(req.headers.authorization || "");
+      const usuarioId = m ? verifyToken(m[1]) : null;
+      if (usuarioId) {
+        const r = await buscarCuponParaUsuario(pool, codigo, usuarioId);
+        if (r.error) return res.status(r.status).json({ success: false, message: r.error });
+      }
       const subtotal = Number(req.body?.subtotal);
       if (Number.isFinite(subtotal) && subtotal < c.pedido_minimo) {
         return res.status(409).json({ success: false, message: `Este cupón es para pedidos desde Bs ${c.pedido_minimo.toFixed(2)}.` });

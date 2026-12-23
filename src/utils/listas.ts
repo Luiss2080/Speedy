@@ -82,3 +82,17 @@ export function resumenPedidos(pedidos: PedidoResumen[]) {
     entregados: validos.filter((p) => ["entregado", "completado"].includes((p.estado || "").toLowerCase())).length,
   };
 }
+
+const DIAS_CORTOS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+
+/** Completa los 7 últimos días (hoy al final) con lo que vino del servidor como { dia: "AAAA-MM-DD", monto }. */
+export function ultimos7Dias(dias: { dia: string; monto: number }[], hoy = new Date()): { etiqueta: string; valor: number }[] {
+  const salida: { etiqueta: string; valor: number }[] = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - i);
+    const clave = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const fila = dias.find((x) => x.dia === clave);
+    salida.push({ etiqueta: i === 0 ? "Hoy" : DIAS_CORTOS[d.getDay()], valor: fila ? Number(fila.monto) || 0 : 0 });
+  }
+  return salida;
+}

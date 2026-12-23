@@ -53,3 +53,10 @@ test("resumen: pedidos, gastado, promedio y entregados", () => {
   assert.deepEqual(resumenPedidos(pedidos), { pedidos: 3, gastado: 120.5, promedio: 40.17, entregados: 2 });
   assert.deepEqual(resumenPedidos([]), { pedidos: 0, gastado: 0, promedio: 0, entregados: 0 });
 });
+
+test("últimos 7 días: rellena con cero y hoy al final", async () => {
+  const { ultimos7Dias } = await import("../src/utils/listas.ts");
+  const d = ultimos7Dias([{ dia: "2026-12-23", monto: 77 }, { dia: "2026-12-20", monto: 10 }], new Date(2026, 11, 23, 9));
+  assert.deepEqual(d.map((x) => x.etiqueta), ["Jue", "Vie", "Sáb", "Dom", "Lun", "Mar", "Hoy"]);
+  assert.deepEqual(d.map((x) => x.valor), [0, 0, 0, 10, 0, 0, 77]);
+});

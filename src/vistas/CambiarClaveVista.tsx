@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Text, View, type TextInput } from "react-native";
 
 import { Aparece, Aviso, BotonDegradado, Campo, DialogoApp, Hoja, Pantalla } from "../componentes";
+import { FilaCampos } from "../componentes/FilaCampos";
 import { cambiarClave } from "../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../stores/useAuthStore";
 import { colores } from "../tema/tokens";
@@ -69,6 +70,7 @@ export default function CambiarClaveVista() {
               onSubmitEditing={() => refNueva.current?.focus()}
               error={errores.actual}
             />
+            <FilaCampos>
             <Campo
               ref={refNueva}
               etiqueta="Contraseña nueva"
@@ -99,6 +101,7 @@ export default function CambiarClaveVista() {
               onSubmitEditing={guardar}
               error={errores.confirmar}
             />
+            </FilaCampos>
           </Hoja>
         </Aparece>
 

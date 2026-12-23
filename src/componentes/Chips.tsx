@@ -1,7 +1,8 @@
 import type { ImageSourcePropType } from "react-native";
-import { Image, Pressable, ScrollView, StyleSheet, Text } from "react-native";
+import { Image, ScrollView, StyleSheet, Text } from "react-native";
 
 import { colores, radios } from "../tema/tokens";
+import { Pulsa } from "./Pulsa";
 
 type Props<T extends string> = {
   opciones: readonly { id: T; texto: string; imagen?: ImageSourcePropType }[];
@@ -16,8 +17,9 @@ export function Chips<T extends string>({ opciones, valor, onCambio, desplazable
   const chips = opciones.map((o) => {
     const activo = o.id === valor;
     return (
-      <Pressable
+      <Pulsa
         key={o.id}
+        escala={0.94}
         onPress={() => onCambio(o.id)}
         style={[estilos.chip, activo && estilos.activo]}
         accessibilityRole="button"
@@ -26,7 +28,7 @@ export function Chips<T extends string>({ opciones, valor, onCambio, desplazable
       >
         {o.imagen ? <Image source={o.imagen} style={estilos.imagen} /> : null}
         <Text style={[estilos.texto, activo && { color: colores.blanco }]}>{o.texto}</Text>
-      </Pressable>
+      </Pulsa>
     );
   });
   if (!desplazable) return <>{chips}</>;

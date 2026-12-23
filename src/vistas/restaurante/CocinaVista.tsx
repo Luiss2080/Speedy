@@ -3,20 +3,7 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import {
-  Aparece,
-  Aviso,
-  BotonDegradado,
-  Cargando,
-  ChipEstado,
-  DialogoApp,
-  EstadoVacio,
-  Hoja,
-  IconoMarca,
-  Pantalla,
-  TituloSeccion,
-  Interruptor,
-} from "../../componentes";
+import { Aparece, Aviso, BotonDegradado, Cargando, ChipEstado, DialogoApp, EstadoVacio, Grilla, Hoja, IconoMarca, Interruptor, Pantalla, TituloSeccion } from "../../componentes";
 import {
   panelAvanzar,
   panelEstadoLocal,
@@ -232,11 +219,11 @@ export default function CocinaVista() {
       ) : lista.length === 0 ? (
         <EstadoVacio icono={VACIOS[filtro].icono} imagen={imagenes.vacioPedidos} titulo={VACIOS[filtro].titulo} mensaje={VACIOS[filtro].mensaje} />
       ) : (
-        lista.map((p, i) => (
+        <Grilla>{lista.map((p, i) => (
           <Aparece key={p.id} indice={i} style={{ marginBottom: 12 }}>
             <TarjetaPedido p={p} ocupado={ocupado === p.id} onAvanzar={(e) => avanzar(p, e)} onRechazar={() => setRechazar(p)} />
           </Aparece>
-        ))
+        ))}</Grilla>
       )}
 
       <DialogoApp

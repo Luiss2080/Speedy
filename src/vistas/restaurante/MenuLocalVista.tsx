@@ -2,7 +2,7 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
 
-import { Aparece, Aviso, Cargando, EstadoVacio, Hoja, Pantalla, TituloSeccion, Interruptor } from "../../componentes";
+import { Aparece, Aviso, Cargando, EstadoVacio, Grilla, Hoja, Interruptor, Pantalla, TituloSeccion } from "../../componentes";
 import { panelDisponible, panelMenu } from "../../servicios/BaseDeDatos";
 import { authHeaders } from "../../stores/useAuthStore";
 import { fuenteImagen, imagenes } from "../../tema/imagenes";
@@ -79,7 +79,7 @@ export default function MenuLocalVista() {
         secciones.map(([seccion, lista], si) => (
           <View key={seccion}>
             <TituloSeccion titulo={seccion} />
-            {lista.map((p, i) => (
+            {<Grilla>{lista.map((p, i) => (
               <Aparece key={p.id} indice={si + i} style={{ marginBottom: 10 }}>
                 <Hoja relleno={10}>
                   <View style={estilos.fila}>
@@ -101,7 +101,7 @@ export default function MenuLocalVista() {
                   </View>
                 </Hoja>
               </Aparece>
-            ))}
+            ))}</Grilla>}
           </View>
         ))
       )}

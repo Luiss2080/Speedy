@@ -3,7 +3,7 @@ import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import { Aparece, Aviso, BotonDegradado, Cargando, Chips, EstadoVacio, Hoja, MarcadorImagen, Pantalla } from "../componentes";
+import { Aparece, Aviso, BotonDegradado, Cargando, Chips, EstadoVacio, Grilla, Hoja, MarcadorImagen, Pantalla } from "../componentes";
 import { useCarrito } from "../context/ContextoCarrito";
 import { useRestauranteControlador } from "../controladores/useRestauranteControlador";
 import { fuenteImagen } from "../tema/imagenes";
@@ -91,7 +91,7 @@ export default function RestauranteVista() {
               {productos.length === 0 ? (
                 <EstadoVacio icono="restaurant-outline" titulo="Menú vacío" mensaje="Este restaurante todavía no cargó sus platos." />
               ) : (
-                productos.map((p, i) => (
+                <Grilla>{productos.map((p, i) => (
                   <Aparece key={p.id} indice={i} style={{ marginBottom: 12 }}>
                     <Hoja
                       relleno={12}
@@ -121,7 +121,7 @@ export default function RestauranteVista() {
                       </View>
                     </Hoja>
                   </Aparece>
-                ))
+                ))}</Grilla>
               )}
             </View>
           </>

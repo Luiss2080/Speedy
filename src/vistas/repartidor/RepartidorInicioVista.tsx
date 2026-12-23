@@ -3,20 +3,7 @@ import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import {
-  AccesoRapido,
-  Aparece,
-  Aviso,
-  BotonDegradado,
-  Cargando,
-  ChipEstado,
-  EstadoVacio,
-  Hoja,
-  IconoMarca,
-  Pantalla,
-  TituloSeccion,
-  Interruptor,
-} from "../../componentes";
+import { AccesoRapido, Aparece, Aviso, BotonDegradado, Cargando, ChipEstado, EstadoVacio, Grilla, Hoja, IconoMarca, Interruptor, Pantalla, TituloSeccion } from "../../componentes";
 import { API_URL } from "../../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../../stores/useAuthStore";
 import { colores, formatoMonto, radios } from "../../tema/tokens";
@@ -117,7 +104,7 @@ export default function RepartidorInicioVista() {
       ) : pedidos.length === 0 ? (
         <EstadoVacio icono="cafe-outline" imagen={imagenes.buscandoPedidos} titulo="Buscando pedidos cerca de ti" mensaje="Tira hacia abajo para actualizar." />
       ) : (
-        pedidos.map((p, i) => (
+        <Grilla>{pedidos.map((p, i) => (
           <Aparece key={p.id} indice={i} style={{ marginBottom: 12 }}>
             <Hoja relleno={16}>
               <View style={estilos.filaPedido}>
@@ -142,7 +129,7 @@ export default function RepartidorInicioVista() {
               </View>
             </Hoja>
           </Aparece>
-        ))
+        ))}</Grilla>
       )}
     </Pantalla>
   );

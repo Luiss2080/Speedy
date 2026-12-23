@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRef, type ReactNode } from "react";
 import { Animated, PanResponder, Pressable, StyleSheet, Text, View } from "react-native";
 
-import { colores, radios } from "../tema/tokens";
+import { colores } from "../tema/tokens";
 import { useReducirMovimiento } from "./useReducirMovimiento";
 
 export type AccionDeslizar = { icono: keyof typeof Ionicons.glyphMap; texto: string; color: string; onPress: () => void };
@@ -38,9 +38,9 @@ export function FilaDeslizable({ children, acciones }: { children: ReactNode; ac
   ).current;
 
   return (
-    <View style={estilos.raiz}>
+    <View className="rounded-tarjeta overflow-hidden">
       {/* Las acciones se ven solo al deslizar (cerrada, el rojo asomaría por las esquinas redondeadas). */}
-      <Animated.View style={[estilos.fondo, { width: total + 24, opacity: x.interpolate({ inputRange: [-24, 0], outputRange: [1, 0], extrapolate: "clamp" }) }]}>
+      <Animated.View className="absolute right-0 top-0 bottom-0 flex-row justify-end pl-[24px] bg-fondo" style={{ width: total + 24, opacity: x.interpolate({ inputRange: [-24, 0], outputRange: [1, 0], extrapolate: "clamp" }) }}>
         {acciones.map((a) => (
           <Pressable
             key={a.texto}
@@ -48,12 +48,12 @@ export function FilaDeslizable({ children, acciones }: { children: ReactNode; ac
               ir(0);
               a.onPress();
             }}
-            style={[estilos.accion, { backgroundColor: a.color }]}
+            className="items-center justify-center gap-[4px]" style={[estilos.accion, { backgroundColor: a.color }]}
             accessibilityRole="button"
             accessibilityLabel={a.texto}
           >
             <Ionicons name={a.icono} size={22} color={colores.blanco} />
-            <Text style={estilos.accionTexto}>{a.texto}</Text>
+            <Text className="text-white text-[12px] font-extrabold">{a.texto}</Text>
           </Pressable>
         ))}
       </Animated.View>
@@ -65,8 +65,5 @@ export function FilaDeslizable({ children, acciones }: { children: ReactNode; ac
 }
 
 const estilos = StyleSheet.create({
-  raiz: { borderRadius: radios.tarjeta, overflow: "hidden" },
-  fondo: { position: "absolute", right: 0, top: 0, bottom: 0, flexDirection: "row", justifyContent: "flex-end", paddingLeft: 24, backgroundColor: colores.fondo },
-  accion: { width: ANCHO_ACCION, alignItems: "center", justifyContent: "center", gap: 4 },
-  accionTexto: { color: colores.blanco, fontSize: 12, fontWeight: "800" },
+  accion: { width: ANCHO_ACCION },
 });

@@ -11,10 +11,14 @@ type Props = Omit<PressableProps, "style" | "children"> & {
   escala?: number;
   /** Estilo del área tocable (por ejemplo flex: 1 dentro de una fila). */
   estiloBoton?: StyleProp<ViewStyle>;
+  /** Clases de NativeWind (Tailwind) del contenido que se achica. */
+  className?: string;
+  /** Clases de NativeWind del área tocable. */
+  claseBoton?: string;
 };
 
 /** Botón que se achica un poco al presionarlo (como Pulsa en CrucePass). */
-export function Pulsa({ children, style, escala = animacion.escalaPulsada, onPressIn, onPressOut, disabled, estiloBoton, ...resto }: Props) {
+export function Pulsa({ children, style, escala = animacion.escalaPulsada, onPressIn, onPressOut, disabled, estiloBoton, className, claseBoton, ...resto }: Props) {
   const reducir = useReducirMovimiento();
   const valor = useRef(new Animated.Value(1)).current;
   const ir = (a: number) =>
@@ -24,6 +28,7 @@ export function Pulsa({ children, style, escala = animacion.escalaPulsada, onPre
     <Pressable
       accessibilityRole="button"
       disabled={disabled}
+      className={claseBoton}
       style={estiloBoton}
       accessibilityState={{ disabled: !!disabled }}
       onPressIn={(e) => {
@@ -36,7 +41,7 @@ export function Pulsa({ children, style, escala = animacion.escalaPulsada, onPre
       }}
       {...resto}
     >
-      <Animated.View style={[style, { transform: [{ scale: valor }] }]}>{children}</Animated.View>
+      <Animated.View className={className} style={[style, { transform: [{ scale: valor }] }]}>{children}</Animated.View>
     </Pressable>
   );
 }

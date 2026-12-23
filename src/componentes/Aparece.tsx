@@ -11,10 +11,12 @@ type Props = {
   /** Distancia en px desde la que sube al aparecer. */
   desplazamiento?: number;
   style?: StyleProp<ViewStyle>;
+  /** Clases de NativeWind (Tailwind) para el contenedor. */
+  className?: string;
 };
 
 /** Entrada con fundido y deslizamiento hacia arriba (como Aparece en CrucePass). */
-export function Aparece({ children, indice = 0, desplazamiento = 16, style }: Props) {
+export function Aparece({ children, indice = 0, desplazamiento = 16, style, className }: Props) {
   const reducir = useReducirMovimiento();
   const progreso = useRef(new Animated.Value(0)).current;
 
@@ -30,5 +32,5 @@ export function Aparece({ children, indice = 0, desplazamiento = 16, style }: Pr
   }, [progreso, indice, reducir]);
 
   const translateY = progreso.interpolate({ inputRange: [0, 1], outputRange: [reducir ? 0 : desplazamiento, 0] });
-  return <Animated.View style={[style, { opacity: progreso, transform: [{ translateY }] }]}>{children}</Animated.View>;
+  return <Animated.View className={className} style={[style, { opacity: progreso, transform: [{ translateY }] }]}>{children}</Animated.View>;
 }

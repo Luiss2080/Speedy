@@ -89,7 +89,7 @@ describe("panel del restaurante", () => {
     let s = await start(pool);
     let r = await s.call("PUT", "/api/restaurante/pedidos/10/estado", { estado: "preparando" }, token);
     assert.equal(r.status, 200);
-    assert.deepEqual(pool.calls.find((c) => c.sql.startsWith("UPDATE pedidos SET estado")).params, ["preparando", 10]);
+    assert.deepEqual(pool.calls.find((c) => c.sql.startsWith("UPDATE pedidos SET estado")).params, ["preparando", 10, "pendiente"]);
     // Después del cambio se busca al cliente para avisarle (notificar.js).
     assert.match(pool.calls.at(-1).sql, /preferencias_usuario/);
     s.close();
@@ -109,6 +109,24 @@ describe("panel del restaurante", () => {
     s.close();
     s = await start(conPedido(null));
     assert.equal((await s.call("PUT", "/api/restaurante/pedidos/10/estado", { estado: "preparando" }, token)).status, 404);
+    s.close();
+  });
+
+  test("rechazar un pedido que ya tenía repartidor lo deja libre; si cambió mientras tanto: 409", async () => {
+    const pool = conPedido({ id: 10, estado: "confirmado", restaurante_id: 2, tipo_servicio: "delivery", repartidor_id: 3 });
+    let s = await start(pool);
+    assert.equal((await s.call("PUT", "/api/restaurante/pedidos/10/estado", { estado: "cancelado" }, token)).status, 200);
+    const libre = pool.calls.find((c) => c.sql.includes("UPDATE repartidores"));
+    assert.deepEqual(libre.params, [3]);
+    s.close();
+    s = await start(
+      fakePool({
+        "FROM restaurantes WHERE propietario_id": () => [MI_LOCAL],
+        "FROM pedidos WHERE id": () => [{ id: 10, estado: "pendiente", restaurante_id: 2 }],
+        "UPDATE pedidos": () => ({ affectedRows: 0 }),
+      }),
+    );
+    assert.equal((await s.call("PUT", "/api/restaurante/pedidos/10/estado", { estado: "preparando" }, token)).status, 409);
     s.close();
   });
 

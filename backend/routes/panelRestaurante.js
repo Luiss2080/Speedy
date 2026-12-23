@@ -114,7 +114,7 @@ function createPanelRestauranteRouter(pool) {
   router.put("/restaurante/pedidos/:id/estado", requireAuth, conRestaurante, async (req, res) => {
     try {
       const { estado } = req.body || {};
-      const [rows] = await pool.query("SELECT id, estado, restaurante_id, tipo_servicio FROM pedidos WHERE id = ?", [req.params.id]);
+      const [rows] = await pool.query("SELECT id, estado, restaurante_id, tipo_servicio, repartidor_id FROM pedidos WHERE id = ?", [req.params.id]);
       const p = rows[0];
       if (!p) return res.status(404).json({ success: false, message: "Pedido no encontrado." });
       if (p.restaurante_id !== req.restaurante.id) return res.status(403).json({ success: false, message: "Este pedido no es de tu local." });
@@ -125,10 +125,15 @@ function createPanelRestauranteRouter(pool) {
       if (estado === "entregado" && p.tipo_servicio !== "retiro") {
         return res.status(409).json({ success: false, message: "Los pedidos a domicilio los entrega el repartidor." });
       }
-      if (estado === "entregado") {
-        await pool.query("UPDATE pedidos SET estado = 'entregado', fecha_entrega_real = NOW() WHERE id = ?", [p.id]);
-      } else {
-        await pool.query("UPDATE pedidos SET estado = ? WHERE id = ?", [estado, p.id]);
+      // Solo cambia si sigue en el estado leído (el repartidor o el cliente pudieron moverlo mientras tanto).
+      const [r] =
+        estado === "entregado"
+          ? await pool.query("UPDATE pedidos SET estado = 'entregado', fecha_entrega_real = NOW() WHERE id = ? AND estado = ?", [p.id, p.estado])
+          : await pool.query("UPDATE pedidos SET estado = ? WHERE id = ? AND estado = ?", [estado, p.id, p.estado]);
+      if (!r || !r.affectedRows) return res.status(409).json({ success: false, message: "El pedido cambió mientras tanto. Vuelve a cargarlo." });
+      // Si el local rechaza un pedido que ya tenía repartidor, el repartidor queda libre otra vez.
+      if (estado === "cancelado" && p.repartidor_id) {
+        await pool.query("UPDATE repartidores SET estado = 'disponible' WHERE id = ?", [p.repartidor_id]);
       }
       await avisarCambioPedido(pool, p.id, estado);
       res.json({ success: true, id: p.id, estado });

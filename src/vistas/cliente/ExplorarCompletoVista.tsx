@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Aparece, Aviso, Cargando, Chips, EstadoVacio, Hoja, MarcadorImagen, Pantalla, useDisposicion } from "../../componentes";
 import { useExplorarControlador } from "../../controladores/useExplorarControlador";
 import { comida, imagenes } from "../../tema/imagenes";
-import { colores, formatoMonto, radios, sombra } from "../../tema/tokens";
+import { colores, formatoMonto, sombra } from "../../tema/tokens";
 
 // Foto de cada chip: la de la categoría o la de un plato típico.
 const IMAGEN_CATEGORIA: Record<string, string> = {
@@ -53,10 +53,10 @@ export default function ExplorarCompletoVista() {
       }}
     >
       <Aparece>
-        <View style={estilos.buscador}>
+        <View className="flex-row items-center gap-[10px] h-[54px] px-[18px] rounded-pildora bg-white" style={sombra}>
           <Ionicons name="search" size={20} color={colores.gris} />
           <TextInput
-            style={estilos.buscadorTexto}
+            className="flex-1 text-[15.5px] text-tinta py-0"
             placeholder="Busca un plato"
             placeholderTextColor={colores.grisClaro}
             value={busqueda}
@@ -72,11 +72,11 @@ export default function ExplorarCompletoVista() {
         </View>
       </Aparece>
 
-      <Aparece indice={1} style={{ marginTop: 14 }}>
+      <Aparece indice={1} className="mt-[14px]">
         <Chips opciones={opciones} valor={categoriaActiva} onCambio={setCategoriaActiva} desplazable />
       </Aparece>
 
-      <View style={{ marginTop: 16 }}>
+      <View className="mt-[16px]">
         {estado === "cargando" ? (
           <Cargando texto="Cargando platos…" />
         ) : estado === "error" ? (
@@ -93,21 +93,21 @@ export default function ExplorarCompletoVista() {
             }}
           />
         ) : (
-          <View style={estilos.grilla}>
+          <View className="flex-row flex-wrap justify-between gap-y-[14px]">
             {filtrados.map((p, i) => (
-              <Aparece key={p.id} indice={i} style={[estilos.celda, { width: celda }]}>
+              <Aparece key={p.id} indice={i} className="w-[48%]" style={{ width: celda }}>
                 <Hoja relleno={0} onPress={() => router.push(`/producto/${p.id}` as any)} etiqueta={`${p.nombre}, ${formatoMonto(p.precio)}`}>
                   <MarcadorImagen valor={p.imagen} tipo="producto" nombre={`${p.nombre} ${p.descripcion}`} style={estilos.foto} />
-                  <View style={estilos.chip}>
-                    <Text style={estilos.chipTexto}>{p.categoria}</Text>
+                  <View className="absolute top-[10px] left-[10px] bg-white rounded-pildora px-[9px] py-[3px]">
+                    <Text className="text-[11.5px] font-extrabold text-carmesi-oscuro">{p.categoria}</Text>
                   </View>
-                  <View style={{ padding: 12 }}>
-                    <Text style={estilos.nombre} numberOfLines={2}>
+                  <View className="p-[12px]">
+                    <Text className="text-[14.5px] font-bold text-tinta min-h-[38px]" numberOfLines={2}>
                       {p.nombre}
                     </Text>
-                    <View style={estilos.filaPrecio}>
-                      <Text style={estilos.precio}>{formatoMonto(p.precio)}</Text>
-                      <View style={estilos.mas}>
+                    <View className="flex-row items-center justify-between mt-[6px]">
+                      <Text className="text-[15.5px] font-extrabold text-carmesi-oscuro">{formatoMonto(p.precio)}</Text>
+                      <View className="w-[30px] h-[30px] rounded-[15px] bg-carmesi items-center justify-center">
                         <Ionicons name="add" size={18} color={colores.blanco} />
                       </View>
                     </View>
@@ -123,24 +123,5 @@ export default function ExplorarCompletoVista() {
 }
 
 const estilos = StyleSheet.create({
-  buscador: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    height: 54,
-    paddingHorizontal: 18,
-    borderRadius: radios.pildora,
-    backgroundColor: colores.blanco,
-    ...sombra,
-  },
-  buscadorTexto: { flex: 1, fontSize: 15.5, color: colores.tinta, paddingVertical: 0 },
-  grilla: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 14 },
-  celda: { width: "48%" },
   foto: { width: "100%", height: 118, borderTopLeftRadius: 24, borderTopRightRadius: 24 },
-  chip: { position: "absolute", top: 10, left: 10, backgroundColor: colores.blanco, borderRadius: radios.pildora, paddingHorizontal: 9, paddingVertical: 3 },
-  chipTexto: { fontSize: 11.5, fontWeight: "800", color: colores.carmesiOscuro },
-  nombre: { fontSize: 14.5, fontWeight: "700", color: colores.tinta, minHeight: 38 },
-  filaPrecio: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 6 },
-  precio: { fontSize: 15.5, fontWeight: "800", color: colores.carmesiOscuro },
-  mas: { width: 30, height: 30, borderRadius: 15, backgroundColor: colores.carmesi, alignItems: "center", justifyContent: "center" },
 });

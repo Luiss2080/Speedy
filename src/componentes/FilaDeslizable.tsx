@@ -39,7 +39,8 @@ export function FilaDeslizable({ children, acciones }: { children: ReactNode; ac
 
   return (
     <View style={estilos.raiz}>
-      <View style={[estilos.fondo, { width: total + 24 }]}>
+      {/* Las acciones se ven solo al deslizar (cerrada, el rojo asomaría por las esquinas redondeadas). */}
+      <Animated.View style={[estilos.fondo, { width: total + 24, opacity: x.interpolate({ inputRange: [-24, 0], outputRange: [1, 0], extrapolate: "clamp" }) }]}>
         {acciones.map((a) => (
           <Pressable
             key={a.texto}
@@ -55,7 +56,7 @@ export function FilaDeslizable({ children, acciones }: { children: ReactNode; ac
             <Text style={estilos.accionTexto}>{a.texto}</Text>
           </Pressable>
         ))}
-      </View>
+      </Animated.View>
       <Animated.View style={{ transform: [{ translateX: x }] }} {...gesto.panHandlers}>
         {children}
       </Animated.View>

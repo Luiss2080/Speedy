@@ -4,4 +4,5 @@ const { withNativeWind } = require("nativewind/metro");
 const config = getDefaultConfig(__dirname);
 
 // NativeWind compila global.css (Tailwind) para web y teléfono.
-module.exports = withNativeWind(config, { input: "./global.css" });
+// inlineRem: false deja el rem vivo en el teléfono: la opción «Tamaño del texto» lo cambia en caliente.
+module.exports = withNativeWind(config, { input: "./global.css", inlineRem: false });

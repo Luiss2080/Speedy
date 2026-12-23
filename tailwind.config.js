@@ -1,6 +1,8 @@
 /**
  * Tokens de diseño de Speedy (fórmula CrucePass) para NativeWind.
- * Son los mismos valores de src/tema/tokens.ts: cambiar un color es tocar los dos archivos.
+ * Los colores que cambian con el tema oscuro son variables CSS definidas en global.css
+ * (claro en :root, oscuro en .dark:root); src/tema/tokens.ts tiene los mismos valores para
+ * los íconos (useColores). Cambiar un color es tocar los dos archivos.
  * @type {import('tailwindcss').Config}
  */
 const { hairlineWidth } = require("nativewind/theme");
@@ -9,27 +11,40 @@ const { hairlineWidth } = require("nativewind/theme");
 const os = process.env.NATIVEWIND_OS;
 const linea = os && os !== "web" ? hairlineWidth() : "1px";
 
+/** Color que sale de una variable de global.css («R G B»), con soporte de opacidad (bg-tinta/10). */
+const variable = (nombre) => `rgb(var(--${nombre}) / <alpha-value>)`;
+
+// Tamaños de texto en rem: «text-15» mide 15 px con el texto normal y crece con la opción
+// «Tamaño del texto» de Preferencias (src/tema/textoEscalado.ts cambia el rem).
+const TAMANOS = [10.5, 11, 11.5, 12, 12.5, 13, 13.5, 14, 14.5, 15, 15.5, 16, 16.5, 17, 18, 19, 20, 21, 22, 26, 32];
+const INTERLINEAS = [18, 19, 20, 21, 22, 23];
+const enRem = (lista) => Object.fromEntries(lista.map((px) => [String(px), `${px / 16}rem`]));
+
 module.exports = {
-  darkMode: "class", // la app no tiene modo oscuro; así NativeWind no sigue el tema del sistema
+  // Tema oscuro por clase: Preferencias elige Claro, Oscuro o Sistema (src/tema/tema.ts).
+  darkMode: "class",
   content: ["./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
   presets: [require("nativewind/preset")],
   theme: {
     extend: {
       colors: {
         // Marca: naranja → carmesí
-        carmesi: { DEFAULT: "#E11D48", oscuro: "#C21833", suave: "#FFE4E8" },
+        carmesi: { DEFAULT: "#E11D48", oscuro: variable("carmesi-oscuro"), suave: variable("carmesi-suave") },
         naranja: { DEFAULT: "#FF7A18", claro: "#FFB37A" },
-        // Texto y superficies
-        tinta: { DEFAULT: "#1E293B", fuerte: "#0F172A" },
-        gris: { DEFAULT: "#64748B", claro: "#94A3B8" },
-        linea: "#DCE3E9",
-        fondo: "#F1F4F7",
-        campo: "#F3F4F6",
+        // Texto y superficies (cambian en el tema oscuro)
+        tinta: { DEFAULT: variable("tinta"), fuerte: variable("tinta-fuerte") },
+        gris: { DEFAULT: variable("gris"), claro: variable("gris-claro") },
+        linea: variable("linea"),
+        fondo: variable("fondo"),
+        campo: variable("campo"),
+        superficie: variable("superficie"),
         // Estados
         exito: "#10B981",
         aviso: "#F59E0B",
         peligro: "#EF4444",
       },
+      fontSize: enRem(TAMANOS),
+      lineHeight: enRem(INTERLINEAS),
       borderRadius: {
         tarjeta: "24px",
         boton: "18px",

@@ -1,3 +1,31 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Paleta de Speedy en «R G B» para tailwind.config.js. Los valores claros son los de
+   src/tema/tokens.ts (colores) y los oscuros los de coloresOscuros. */
+:root {
+  --tinta: 30 41 59;
+  --tinta-fuerte: 15 23 42;
+  --gris: 100 116 139;
+  --gris-claro: 148 163 184;
+  --linea: 220 227 233;
+  --fondo: 241 244 247;
+  --campo: 243 244 246;
+  --superficie: 255 255 255;
+  --carmesi-oscuro: 194 24 51;
+  --carmesi-suave: 255 228 232;
+}
+
+.dark:root {
+  --tinta: 229 233 240;
+  --tinta-fuerte: 248 250 252;
+  --gris: 163 174 192;
+  --gris-claro: 125 139 160;
+  --linea: 42 54 72;
+  --fondo: 11 18 32;
+  --campo: 30 41 59;
+  --superficie: 21 30 46;
+  --carmesi-oscuro: 251 113 133;
+  --carmesi-suave: 58 22 33;
+}

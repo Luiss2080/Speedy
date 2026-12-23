@@ -30,7 +30,8 @@ type Props = {
 export function EncabezadoApp({ etiqueta, titulo, subtitulo, avatar, acciones = [], onAtras, imagen, alto = 150, children }: Props) {
   const { top } = useSafeAreaInsets();
   return (
-    <View style={{ height: top + alto }}>
+    // minHeight en vez de height: con el texto agrandado (Preferencias) la cabecera crece y la hoja no tapa el subtítulo.
+    <View style={{ minHeight: top + alto, paddingBottom: 44 }}>
       <LinearGradient colors={degradadoMarca} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       {imagen ? (
         <>

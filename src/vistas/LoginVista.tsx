@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, type TextInput } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View, type TextInput } from "react-native";
 
 import { Aparece, Aviso, BotonDegradado, Campo, CuentasDemo, DialogoApp, Hoja, type CuentaDemo } from "../componentes";
 import { CabeceraLogin } from "../componentes/login/CabeceraLogin";
@@ -10,7 +10,7 @@ import { PieLogin } from "../componentes/login/PieLogin";
 import { loginUsuario } from "../servicios/BaseDeDatos";
 import { guardarUsuarioRecordado, leerUsuarioRecordado } from "../servicios/usuarioRecordado";
 import { useAuthStore } from "../stores/useAuthStore";
-import { colores, radios } from "../tema/tokens";
+import { colores } from "../tema/tokens";
 import { type ErroresLogin as Errores, validarLogin } from "../utils/formularios";
 
 
@@ -76,19 +76,19 @@ export default function LoginVista() {
   };
 
   return (
-    <KeyboardAvoidingView style={estilos.raiz} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }} bounces={false}>
+    <KeyboardAvoidingView className="flex-1 bg-white" behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="grow" bounces={false}>
         <CabeceraLogin eslogan="Tu delivery, al instante" />
 
-        <Aparece indice={1} style={estilos.contenido}>
+        <Aparece indice={1} className="px-[20px] -mt-[12px]">
           <Hoja relleno={22}>
-            <View style={estilos.tituloFila}>
-              <View style={estilos.barra} />
+            <View className="flex-row items-center mb-[20px]">
+              <View className="w-[5px] h-[40px] rounded-[3px] bg-carmesi mr-[12px]" />
               <View>
-                <Text style={estilos.titulo} accessibilityRole="header">
+                <Text className="text-[22px] font-extrabold text-tinta" accessibilityRole="header">
                   Iniciar sesión
                 </Text>
-                <Text style={estilos.subtitulo}>Entra para pedir, repartir o atender tu local</Text>
+                <Text className="text-[14px] text-gris mt-[2px]">Entra para pedir, repartir o atender tu local</Text>
               </View>
             </View>
 
@@ -124,19 +124,19 @@ export default function LoginVista() {
               error={errores.clave}
             />
 
-            <View style={estilos.opciones}>
+            <View className="flex-row items-center justify-between mb-[18px] mt-[2px]">
               <Pressable
-                style={estilos.recordar}
+                className="flex-row items-center gap-[8px]"
                 onPress={() => setRecordar((r) => !r)}
                 hitSlop={8}
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: recordar }}
                 accessibilityLabel="Recordarme"
               >
-                <View style={[estilos.casilla, recordar && estilos.casillaMarcada]}>
+                <View className={`w-[22px] h-[22px] rounded-[7px] border-[1.5px] items-center justify-center ${recordar ? 'bg-carmesi border-carmesi' : 'border-gris-claro'}`}>
                   {recordar ? <Ionicons name="checkmark" size={15} color={colores.blanco} /> : null}
                 </View>
-                <Text style={estilos.textoOpcion}>Recordarme</Text>
+                <Text className="text-gris text-[14px]">Recordarme</Text>
               </Pressable>
               <Pressable
                 hitSlop={8}
@@ -149,12 +149,12 @@ export default function LoginVista() {
                   })
                 }
               >
-                <Text style={estilos.enlace}>¿Olvidaste tu contraseña?</Text>
+                <Text className="text-carmesi-oscuro font-bold text-[14px]">¿Olvidaste tu contraseña?</Text>
               </Pressable>
             </View>
 
             {errorServidor ? (
-              <View style={{ marginBottom: 14 }}>
+              <View className="mb-[14px]">
                 <Aviso tipo="error" texto={errorServidor} />
               </View>
             ) : null}
@@ -173,20 +173,20 @@ export default function LoginVista() {
 
             <BotonDegradado texto="Entrar" icono="log-in-outline" onPress={entrar} cargando={cargando} />
 
-            <View style={estilos.registro}>
-              <Text style={estilos.textoOpcion}>¿No tienes cuenta?</Text>
+            <View className="flex-row justify-center mt-[18px] rounded-pildora">
+              <Text className="text-gris text-[14px]">¿No tienes cuenta?</Text>
               <Pressable
                 hitSlop={8}
                 accessibilityRole="link"
                 onPress={() => router.push("/registro" as any)}
               >
-                <Text style={estilos.enlace}> Regístrate</Text>
+                <Text className="text-carmesi-oscuro font-bold text-[14px]"> Regístrate</Text>
               </Pressable>
             </View>
           </Hoja>
         </Aparece>
 
-        <View style={{ flex: 1 }} />
+        <View className="flex-1" />
         <PieLogin texto="Pide fácil, pide con Speedy" />
       </ScrollView>
 
@@ -201,27 +201,3 @@ export default function LoginVista() {
     </KeyboardAvoidingView>
   );
 }
-
-const estilos = StyleSheet.create({
-  raiz: { flex: 1, backgroundColor: colores.blanco },
-  contenido: { paddingHorizontal: 20, marginTop: -12 },
-  tituloFila: { flexDirection: "row", alignItems: "center", marginBottom: 20 },
-  barra: { width: 5, height: 40, borderRadius: 3, backgroundColor: colores.carmesi, marginRight: 12 },
-  titulo: { fontSize: 22, fontWeight: "800", color: colores.tinta },
-  subtitulo: { fontSize: 14, color: colores.gris, marginTop: 2 },
-  opciones: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18, marginTop: 2 },
-  recordar: { flexDirection: "row", alignItems: "center", gap: 8 },
-  casilla: {
-    width: 22,
-    height: 22,
-    borderRadius: 7,
-    borderWidth: 1.5,
-    borderColor: colores.grisClaro,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  casillaMarcada: { backgroundColor: colores.carmesi, borderColor: colores.carmesi },
-  textoOpcion: { color: colores.gris, fontSize: 14 },
-  enlace: { color: colores.carmesiOscuro, fontWeight: "700", fontSize: 14 },
-  registro: { flexDirection: "row", justifyContent: "center", marginTop: 18, borderRadius: radios.pildora },
-});

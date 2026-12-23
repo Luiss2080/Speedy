@@ -41,7 +41,8 @@ export const useAuthStore = create<AuthState>()(
       login: (userData, repartidorData, token) =>
         set({
           user: userData,
-          repartidorInfo: repartidorData || null,
+          // Igual con los datos del repartidor: editar el perfil no debe borrarlos.
+          repartidorInfo: repartidorData === undefined ? get().repartidorInfo : repartidorData,
           isAuthenticated: true,
           token: token ?? get().token,
         }),

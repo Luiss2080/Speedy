@@ -71,34 +71,26 @@ La organización de carpetas debe seguir estrictamente el patrón **Modelo-Vista
 
 ```
 Speedy/
-├── app/                  # (CONTROLADOR DE RUTAS) Define la navegación
-│   ├── (tabs)/           # Pantallas principales con barra inferior
-│   ├── _layout.tsx       # Configuración global de navegación
-│   └── index.tsx         # Pantalla de Login inicial
+├── app/                  # (RUTAS) Expo Router
+│   ├── (client-tabs)/    # Cliente: Inicio, Explorar, Pedidos, Perfil
+│   ├── (driver-tabs)/    # Repartidor: Inicio, Ganancias, Perfil
+│   ├── (restaurante-tabs)/ # Encargado: Pedidos de la cocina, Menú, Perfil
+│   ├── (soporte-tabs)/   # Soporte: Reclamos, Perfil
+│   ├── _layout.tsx       # Contextos, tema, tamaño de texto y toast
+│   └── index.tsx         # Login
 │
 ├── src/
-│   ├── modelos/          # (MODELO) Interfaces TypeScript (Tipos de datos)
-│   │   ├── Usuario.ts
-│   │   └── Producto.ts
-│   │
-│   ├── vistas/           # (VISTA) Componentes visuales (UI pura)
-│   │   ├── DashboardVista.tsx
-│   │   ├── ExplorarVista.tsx
-│   │   └── PerfilVista.tsx
-│   │
-│   ├── controladores/    # (CONTROLADOR/SERVICIOS) Lógica de negocio y Datos
-│   │   └── BaseDeDatos.ts # Gestión de llamadas a la API
-│   │
-│   └── estilos/          # Estilos separados para limpieza
-│       ├── GlobalEstilos.ts
-│       └── DashboardEstilos.ts
+│   ├── modelos/tipos.ts  # (MODELO) Tipos, también de la API
+│   ├── vistas/           # (VISTA) Pantallas
+│   ├── componentes/      # Componentes base
+│   ├── controladores/    # (CONTROLADOR) Hooks de cada pantalla
+│   ├── servicios/BaseDeDatos.ts # Llamadas a la API
+│   ├── tema/             # Paleta clara y oscura, apariencia, imágenes
+│   └── utils/            # Lógica pura con pruebas
 │
-├── backend/              # API INTERMEDIA
-│   ├── server.js         # Lógica del servidor
-│   └── .env              # Credenciales DB
-│
-└── database/             # ARTEFACTOS SQL
-    └── mysql_setup.sql   # Script de creación de tablas
+├── tests/                # Pruebas de la app
+├── backend/              # API Express + MySQL (routes/, migrations/, tests/)
+└── database/             # Primera versión (sin uso; la base sale de backend/migrations)
 ```
 
 ---

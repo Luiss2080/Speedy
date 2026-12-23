@@ -13,6 +13,7 @@ import { formatoMonto, radios, sombra } from "../../tema/tokens";
 import { saludoPorHora } from "../../utils/saludo";
 import { fuenteImagen, imagenes } from "../../tema/imagenes";
 import { useColores } from "../../tema/useColores";
+import type { Categoria, Restaurante } from "../../modelos/tipos";
 
 const PROMOS = [
   { etiqueta: "HOY", titulo: "Envío gratis", detalle: "En tu primer pedido", icono: "motorcycle", colores: ["#FF7A18", "#E11D48"] as const, imagen: imagenes.bannerPromo1 },
@@ -34,8 +35,8 @@ export default function ClienteHomeVista() {
     if (user) cargarPreferencias();
   }, [user, cargarPreferencias]);
 
-  const [categorias, setCategorias] = useState<any[]>([]);
-  const [restaurantes, setRestaurantes] = useState<any[]>([]);
+  const [categorias, setCategorias] = useState<Categoria[]>([]);
+  const [restaurantes, setRestaurantes] = useState<Restaurante[]>([]);
   const [estado, setEstado] = useState<"cargando" | "listo" | "error">("cargando");
   const [recargando, setRecargando] = useState(false);
   const [busqueda, setBusqueda] = useState("");
@@ -211,9 +212,9 @@ export default function ClienteHomeVista() {
   );
 }
 
-function TarjetaRestaurante({ r, onPress }: { r: any; onPress: () => void }) {
+function TarjetaRestaurante({ r, onPress }: { r: Restaurante; onPress: () => void }) {
   const colores = useColores();
-  const envio = parseFloat(r.costo_envio_base);
+  const envio = Number(r.costo_envio_base);
   const tiempo = r.tiempo_estimado_min ? `${r.tiempo_estimado_min}-${r.tiempo_estimado_max} min` : r.tiempo_estimado;
   return (
     <Hoja relleno={0} onPress={onPress} etiqueta={`${r.nombre}. ${tiempo ?? ""}`}>

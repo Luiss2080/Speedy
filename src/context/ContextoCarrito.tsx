@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
-import { ItemCarrito } from "../modelos/tipos";
+import type { CuponAplicado, Direccion, ItemCarrito, Restaurante } from "../modelos/tipos";
 import { API_URL } from "../servicios/BaseDeDatos";
 import { authHeaders } from "../stores/useAuthStore";
 import { descuentoCupon, limitarCantidad, redondear, subtotalCarrito } from "../utils/carrito";
@@ -17,8 +17,8 @@ type ContextoCarritoType = {
   setMetodoPago: (m: string) => void;
   notas: string;
   setNotas: (n: string) => void;
-  direccionEntrega: any;
-  setDireccionEntrega: (d: any) => void;
+  direccionEntrega: Direccion | null;
+  setDireccionEntrega: (d: Direccion | null) => void;
   tipoServicio: "delivery" | "retiro";
   setTipoServicio: (t: "delivery" | "retiro") => void;
   costoEnvio: number;
@@ -29,7 +29,7 @@ type ContextoCarritoType = {
     direccionId: number,
     tipoServicio: string,
   ) => void;
-  cupon: any;
+  cupon: CuponAplicado | null;
   subTotal: number;
   descuento: number;
   aplicarCupon: (codigo: string) => Promise<boolean>;
@@ -68,14 +68,14 @@ export const CarritoProvider = ({
 
   const [metodoPago, setMetodoPago] = useState("Efectivo");
   const [notas, setNotas] = useState("");
-  const [direccionEntrega, setDireccionEntrega] = useState<any>(null);
+  const [direccionEntrega, setDireccionEntrega] = useState<Direccion | null>(null);
   const [tipoServicio, setTipoServicio] = useState<"delivery" | "retiro">(
     "delivery",
   );
   const [costoEnvio, setCostoEnvio] = useState(0);
   const [envioBase, setEnvioBase] = useState(0);
   /* Coupon State */
-  const [cupon, setCupon] = useState<any>(null);
+  const [cupon, setCupon] = useState<CuponAplicado | null>(null);
 
   // ... (existing helper)
 
@@ -93,7 +93,7 @@ export const CarritoProvider = ({
     try {
       const res = await fetch(`${API_URL}/restaurantes`);
       const lista = res.ok ? await res.json() : [];
-      const r = (Array.isArray(lista) ? lista : []).find((x: any) => x.id === restauranteId);
+      const r = (Array.isArray(lista) ? lista : []).find((x: Restaurante) => x.id === restauranteId);
       const base = Number(r?.costo_envio_base) || 0;
       setEnvioBase(base);
       setCostoEnvio(cupon && cupon.tipo === "envio_gratis" ? 0 : base);

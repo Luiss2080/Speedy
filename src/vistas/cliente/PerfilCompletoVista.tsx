@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { useRouter, type Href } from "expo-router";
 
 import { Aparece, Hoja, OpcionHoja, Pantalla, TituloSeccion } from "../../componentes";
 import { useCarrito } from "../../context/ContextoCarrito";
@@ -12,7 +12,7 @@ export default function PerfilCompletoVista() {
   const { user } = useAuthStore();
   const { favoritos } = useFavoritos();
   const { cantidadItems } = useCarrito();
-  const ir = (ruta: string) => () => router.push(ruta as any);
+  const ir = (ruta: Href) => () => router.push(ruta);
 
   return (
     <Pantalla

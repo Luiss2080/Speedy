@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 import { Producto } from "../modelos/tipos";
 import { API_URL } from "../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../stores/useAuthStore";
+import type { ProductoApi } from "../modelos/tipos";
 
 type FavoritoItem = {
   id: string;
@@ -13,7 +14,7 @@ type FavoritoItem = {
 
 type ContextoFavoritosType = {
   favoritos: FavoritoItem[];
-  toggleFavorito: (producto: Producto) => void;
+  toggleFavorito: (producto: Pick<Producto, "id" | "nombre" | "imagen" | "precio">) => void;
   esFavorito: (id: string) => boolean;
 };
 
@@ -45,11 +46,11 @@ export const FavoritosProvider = ({
       const data = await res.json();
       if (Array.isArray(data)) {
         setFavoritos(
-          data.map((p: any) => ({
+          data.map((p: ProductoApi) => ({
             id: String(p.id), // la app compara ids como texto
             nombre: p.nombre,
-            imagen: p.imagen,
-            precio: p.precio,
+            imagen: p.imagen ?? "",
+            precio: Number(p.precio) || 0,
             rating: 4.5,
           })),
         );
@@ -59,7 +60,7 @@ export const FavoritosProvider = ({
     }
   };
 
-  const toggleFavorito = async (producto: Producto) => {
+  const toggleFavorito = async (producto: Pick<Producto, "id" | "nombre" | "imagen" | "precio">) => {
     if (!user) return; // Guard clause
     const esFav = favoritos.some((fav) => fav.id === producto.id);
 

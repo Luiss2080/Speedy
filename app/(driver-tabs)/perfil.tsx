@@ -1,14 +1,14 @@
 import { useRouter } from "expo-router";
 
 import { Aparece, Hoja, OpcionHoja, Pantalla, TituloSeccion } from "../../src/componentes";
-import { useAuthStore } from "../../src/stores/useAuthStore";
+import { useAuthStore, type RepartidorInfo } from "../../src/stores/useAuthStore";
 import { imagenes } from "../../src/tema/imagenes";
 import { CerrarSesion, DatosCuenta, VersionApp } from "../../src/vistas/comun/MenuCuenta";
 
 export default function DriverPerfil() {
   const router = useRouter();
   const { user, repartidorInfo } = useAuthStore();
-  const info: any = repartidorInfo || {};
+  const info: Partial<RepartidorInfo> = repartidorInfo ?? {};
   const tipo = info.tipo_vehiculo ? String(info.tipo_vehiculo).charAt(0).toUpperCase() + String(info.tipo_vehiculo).slice(1) : "";
   const vehiculo = [tipo, info.modelo_vehiculo].filter(Boolean).join(" · ");
 

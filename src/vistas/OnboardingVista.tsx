@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
-import { Animated, Image, Pressable, Text, useWindowDimensions, View, type ImageSourcePropType } from "react-native";
+import { Animated, Image, Pressable, Text, useWindowDimensions, View, type ImageSourcePropType, type ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BotonDegradado, useReducirMovimiento } from "../componentes";
@@ -24,7 +24,7 @@ export default function OnboardingVista() {
   const { width, height } = useWindowDimensions();
   const { top, bottom } = useSafeAreaInsets();
   const x = useRef(new Animated.Value(0)).current;
-  const lista = useRef<any>(null);
+  const lista = useRef<ScrollView>(null);
   const [paso, setPaso] = useState(0);
   const tamImagen = Math.min(width * 0.72, height * 0.42, 380);
 

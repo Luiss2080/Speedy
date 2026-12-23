@@ -14,6 +14,7 @@ import { infoEstado, pedidoActivo } from "../../utils/estadosPedido";
 import { agruparPorFecha, normalizar, totalPedido } from "../../utils/listas";
 import { armarRepeticion } from "../../utils/repetir";
 import { useColores } from "../../tema/useColores";
+import type { PedidoApi } from "../../modelos/tipos";
 
 type Filtro = "todos" | "activos" | "entregados" | "cancelados";
 type Orden = "recientes" | "antiguos" | "mayor" | "menor";
@@ -25,9 +26,9 @@ const ORDENES: { id: Orden; texto: string; icono: keyof typeof Ionicons.glyphMap
   { id: "menor", texto: "Menor monto", icono: "trending-down-outline" },
 ];
 
-const fechaDe = (p: any) => new Date(p.fecha_creacion).getTime() || 0;
+const fechaDe = (p: PedidoApi) => new Date(p.fecha_creacion).getTime() || 0;
 
-const coincideFiltro = (p: any, f: Filtro) => {
+const coincideFiltro = (p: PedidoApi, f: Filtro) => {
   const paso = infoEstado(p.estado).paso;
   if (f === "activos") return pedidoActivo(p.estado);
   if (f === "entregados") return paso === 3;
@@ -40,7 +41,7 @@ export default function HistorialPedidosVista() {
   const { user } = useAuthStore();
   const carrito = useCarrito();
   const toast = useToast((s) => s.mostrar);
-  const [pedidos, setPedidos] = useState<any[]>([]);
+  const [pedidos, setPedidos] = useState<PedidoApi[]>([]);
   const [estado, setEstado] = useState<"cargando" | "listo" | "error">("cargando");
   const [filtro, setFiltro] = useState<Filtro>("todos");
   const [orden, setOrden] = useState<Orden>("recientes");
@@ -73,7 +74,7 @@ export default function HistorialPedidosVista() {
     const lista = pedidos.filter(
       (p) => coincideFiltro(p, filtro) && (!q || normalizar(`${p.restaurante_nombre || ""} ${p.codigo_seguimiento || ""} ${p.id}`).includes(q)),
     );
-    const ordenar: Record<Orden, (a: any, b: any) => number> = {
+    const ordenar: Record<Orden, (a: PedidoApi, b: PedidoApi) => number> = {
       recientes: (a, b) => fechaDe(b) - fechaDe(a),
       antiguos: (a, b) => fechaDe(a) - fechaDe(b),
       mayor: (a, b) => totalPedido(b) - totalPedido(a),
@@ -112,7 +113,7 @@ export default function HistorialPedidosVista() {
     router.push("/carrito");
   };
 
-  const repetir = async (p: any) => {
+  const repetir = async (p: PedidoApi) => {
     setMenu(null);
     setRepitiendo(p.id);
     try {
@@ -141,7 +142,7 @@ export default function HistorialPedidosVista() {
     }
   };
 
-  const compartir = async (p: any) => {
+  const compartir = async (p: PedidoApi) => {
     setMenu(null);
     const texto = `Mi pedido #${p.codigo_seguimiento || p.id} de ${p.restaurante_nombre || "Speedy"}: ${infoEstado(p.estado).texto.toLowerCase()}, total ${formatoMonto(totalPedido(p))}. Pedido con Speedy.`;
     try {
@@ -254,7 +255,7 @@ export default function HistorialPedidosVista() {
               detalle="Haz un reclamo sobre este pedido"
               onPress={() => {
                 setMenu(null);
-                router.push({ pathname: "/perfil/reclamos", params: { pedido: String(menu.id) } } as any);
+                router.push({ pathname: "/perfil/reclamos", params: { pedido: String(menu.id) } });
               }}
             />
             <OpcionHoja icono="share-social-outline" titulo="Compartir" onPress={() => compartir(menu)} ultima />
@@ -304,7 +305,7 @@ function TarjetaPedido({
   onMenu,
   onRepetir,
 }: {
-  p: any;
+  p: PedidoApi;
   indice: number;
   repitiendo: boolean;
   onAbrir: () => void;
@@ -329,7 +330,7 @@ function TarjetaPedido({
             className="flex-row items-center gap-[12px]"
             accessibilityLabel={`Pedido ${p.codigo_seguimiento || p.id} de ${p.restaurante_nombre || "restaurante"}`}
           >
-            <MarcadorImagen valor={p.restaurante_logo} tipo="portada" nombre={p.restaurante_nombre} style={estilos.logo} />
+            <MarcadorImagen valor={p.restaurante_logo} tipo="portada" nombre={p.restaurante_nombre ?? undefined} style={estilos.logo} />
             <View className="flex-1">
               <Text className="text-16 font-extrabold text-tinta" numberOfLines={1}>
                 {p.restaurante_nombre || "Restaurante"}

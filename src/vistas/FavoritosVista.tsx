@@ -48,7 +48,7 @@ export default function FavoritosVista() {
                 </Hoja>
                 {/* El corazón va fuera de la tarjeta pulsable: un botón dentro de otro no es válido en web. */}
                 <Pressable
-                  onPress={() => toggleFavorito({ id: f.id, nombre: f.nombre, imagen: f.imagen, precio: f.precio } as any)}
+                  onPress={() => toggleFavorito({ id: f.id, nombre: f.nombre, imagen: f.imagen, precio: f.precio })}
                   className="absolute top-[10px] right-[10px] w-[34px] h-[34px] rounded-[17px] bg-superficie items-center justify-center"
                   hitSlop={8}
                   accessibilityRole="button"

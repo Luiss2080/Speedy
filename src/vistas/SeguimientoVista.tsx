@@ -10,6 +10,7 @@ import { imagenes } from "../tema/imagenes";
 import { colores, formatoMonto } from "../tema/tokens";
 import { infoEstado, pedidoActivo, sePuedeCancelar } from "../utils/estadosPedido";
 import { textoExtras } from "../utils/extras";
+import type { PedidoApi } from "../modelos/tipos";
 
 const PASOS_DELIVERY = ["Pedido recibido", "En la cocina", "En camino", "Entregado"];
 const PASOS_RETIRO = ["Pedido recibido", "En la cocina", "Listo para recoger", "Entregado"];
@@ -26,7 +27,7 @@ export function ilustracionDe(paso: number, estado?: string) {
 export default function SeguimientoVista() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const [pedido, setPedido] = useState<any>(null);
+  const [pedido, setPedido] = useState<PedidoApi | null>(null);
   const [estado, setEstado] = useState<"cargando" | "listo" | "error" | "noExiste">("cargando");
   const [preguntarCancelar, setPreguntarCancelar] = useState(false);
   const [cancelando, setCancelando] = useState(false);
@@ -65,7 +66,7 @@ export default function SeguimientoVista() {
   const info = infoEstado(pedido?.estado);
   const retiro = pedido?.tipo_servicio === "retiro";
   const pasos = retiro ? PASOS_RETIRO : PASOS_DELIVERY;
-  const items: any[] = pedido?.items ?? [];
+  const items = pedido?.items ?? [];
   const fecha = pedido ? new Date(pedido.fecha_creacion) : null;
 
   const cancelar = async () => {
@@ -90,7 +91,7 @@ export default function SeguimientoVista() {
       <Pantalla
         etiqueta={pedido ? `Pedido #${pedido.codigo_seguimiento || pedido.id}` : "Seguimiento"}
         titulo={pedido ? info.texto : estado === "cargando" ? "Cargando…" : "Tu pedido"}
-        subtitulo={pedido?.restaurante_nombre}
+        subtitulo={pedido?.restaurante_nombre ?? undefined}
         onAtras={() => (router.canGoBack() ? router.back() : router.replace("/(client-tabs)/pedidos"))}
         alto={130}
         pie={

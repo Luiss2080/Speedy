@@ -9,6 +9,7 @@ import { API_URL, calificarPedido } from "../servicios/BaseDeDatos";
 import { authHeaders } from "../stores/useAuthStore";
 import { imagenes } from "../tema/imagenes";
 import { useColores } from "../tema/useColores";
+import type { PedidoApi } from "../modelos/tipos";
 
 const TEXTO = ["", "Muy mal", "Mal", "Normal", "Bien", "¡Excelente!"];
 
@@ -39,7 +40,7 @@ export default function CalificarVista() {
   const colores = useColores();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const [pedido, setPedido] = useState<any>(null);
+  const [pedido, setPedido] = useState<PedidoApi | null>(null);
   const [estado, setEstado] = useState<"cargando" | "listo" | "error">("cargando");
   const [estrellas, setEstrellas] = useState(0);
   const [estrellasRep, setEstrellasRep] = useState(0);
@@ -89,7 +90,7 @@ export default function CalificarVista() {
       <Pantalla
         etiqueta={pedido ? `Pedido #${pedido.codigo_seguimiento || pedido.id}` : "Tu opinión"}
         titulo="Calificar pedido"
-        subtitulo={pedido?.restaurante_nombre}
+        subtitulo={pedido?.restaurante_nombre ?? undefined}
         onAtras={() => router.back()}
         alto={130}
         pie={puede ? <BotonDegradado texto="Enviar calificación" icono="send-outline" onPress={enviar} cargando={enviando} deshabilitado={!estrellas} /> : undefined}

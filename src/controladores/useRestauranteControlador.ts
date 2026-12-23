@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { API_URL } from "../servicios/BaseDeDatos";
 import { categoriaDe } from "../utils/catalogo";
+import type { ProductoApi } from "../modelos/tipos";
 
 export type Restaurante = {
   id: number;
@@ -49,12 +50,12 @@ export const useRestauranteControlador = () => {
       const prods = await pRes.json();
       setRestaurante(r);
       setProductos(
-        (Array.isArray(prods) ? prods : []).map((p: any) => ({
+        (Array.isArray(prods) ? prods : []).map((p: ProductoApi) => ({
           id: String(p.id),
           nombre: p.nombre,
           descripcion: p.descripcion || "",
           precio: Number(p.precio) || 0,
-          imagen: p.imagen,
+          imagen: p.imagen ?? null,
           seccion: p.categoria_interna?.trim() || categoriaDe(p),
           disponible: p.disponible === undefined ? true : !!Number(p.disponible),
         })),

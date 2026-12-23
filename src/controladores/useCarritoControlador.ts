@@ -9,13 +9,14 @@ import { redondear } from "../utils/carrito";
 import { faltaParaPedir } from "../utils/formularios";
 import { metodoPagoTarjeta } from "../utils/tarjetas";
 
+import type { Tarjeta } from "../modelos/tipos";
 
 export const useCarritoControlador = () => {
   const router = useRouter();
   const { user } = useAuthStore();
   const ctx = useContext(ContextoCarrito)!;
   const { items, total, costoEnvio, direccionEntrega, tipoServicio, cotizarEnvio, limpiarCarrito, actualizarCantidad, removerItem, metodoPago, notas } = ctx;
-  const [tarjeta, setTarjeta] = useState<any>(null);
+  const [tarjeta, setTarjeta] = useState<Tarjeta | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

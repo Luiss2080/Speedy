@@ -11,10 +11,15 @@ interface User {
   telefono?: string;
 }
 
-interface RepartidorInfo {
+/** Fila de `repartidores` que devuelve el login de un repartidor. */
+export interface RepartidorInfo {
   id: number;
   estado: string;
-  // Add more fields as needed
+  tipo_vehiculo?: string | null;
+  modelo_vehiculo?: string | null;
+  placa_vehiculo?: string | null;
+  foto_perfil?: string | null;
+  calificacion_promedio?: number | string | null;
 }
 
 interface AuthState {

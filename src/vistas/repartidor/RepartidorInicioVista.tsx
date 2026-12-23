@@ -9,12 +9,13 @@ import { authHeaders, useAuthStore } from "../../stores/useAuthStore";
 import { colores, formatoMonto } from "../../tema/tokens";
 import { saludoPorHora } from "../../utils/saludo";
 import { imagenes } from "../../tema/imagenes";
+import type { PedidoApi } from "../../modelos/tipos";
 
 export default function RepartidorInicioVista() {
   const router = useRouter();
   const { user } = useAuthStore();
   const [conectado, setConectado] = useState(true);
-  const [pedidos, setPedidos] = useState<any[]>([]);
+  const [pedidos, setPedidos] = useState<PedidoApi[]>([]);
   const [estado, setEstado] = useState<"cargando" | "listo" | "error">("cargando");
   const [recargando, setRecargando] = useState(false);
 
@@ -43,7 +44,7 @@ export default function RepartidorInicioVista() {
   };
 
   const nombre = (user?.nombre || "").split(" ")[0] || "repartidor";
-  const totalDisponible = pedidos.reduce((s, p) => s + (parseFloat(p.total_final) || 0), 0);
+  const totalDisponible = pedidos.reduce((s, p) => s + (Number(p.total_final) || 0), 0);
 
   return (
     <Pantalla
@@ -114,7 +115,7 @@ export default function RepartidorInicioVista() {
                     {p.restaurante_nombre || "Restaurante"}
                   </Text>
                 </View>
-                <Text className="text-18 font-extrabold text-carmesi-oscuro">{formatoMonto(parseFloat(p.total_final) || 0)}</Text>
+                <Text className="text-18 font-extrabold text-carmesi-oscuro">{formatoMonto(Number(p.total_final) || 0)}</Text>
               </View>
               {/* Cómo va la cocina: así el repartidor sabe si el pedido ya está listo para recoger. */}
               <View className="flex-row mt-[8px]">
@@ -124,7 +125,7 @@ export default function RepartidorInicioVista() {
                 <BotonDegradado
                   texto="Ver y aceptar"
                   icono="checkmark-circle-outline"
-                  onPress={() => router.push({ pathname: "/repartidor/pedido", params: { id: String(p.id) } } as any)}
+                  onPress={() => router.push({ pathname: "/repartidor/pedido", params: { id: String(p.id) } })}
                 />
               </View>
             </Hoja>

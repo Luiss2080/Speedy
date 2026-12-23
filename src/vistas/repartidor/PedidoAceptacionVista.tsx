@@ -21,7 +21,7 @@ export default function PedidoAceptacionVista() {
   const [error, setError] = useState<string | null>(null);
 
   const disponible = p && ["pendiente", "confirmado"].includes(p.estado);
-  const items: any[] = p?.items ?? [];
+  const items = p?.items ?? [];
   const unidades = items.reduce((s, i) => s + (Number(i.cantidad) || 0), 0);
 
   const aceptar = async () => {
@@ -34,7 +34,7 @@ export default function PedidoAceptacionVista() {
       setError(r.message || "No se pudo aceptar el pedido.");
       return;
     }
-    router.replace({ pathname: "/repartidor/entrega", params: { id: String(id) } } as any);
+    router.replace({ pathname: "/repartidor/entrega", params: { id: String(id) } });
   };
 
   return (

@@ -12,6 +12,7 @@ import { imagenes } from "../../tema/imagenes";
 import { formatoMonto } from "../../tema/tokens";
 import { puedeRecoger } from "../../utils/estadosPedido";
 import { useColores } from "../../tema/useColores";
+import type { PedidoApi } from "../../modelos/tipos";
 
 const EN_CURSO = ["confirmado", "preparando", "listo_recojo", "en_camino"];
 
@@ -40,7 +41,7 @@ export default function EntregaActivaVista() {
     }
     fetch(`${API_URL}/pedidos`, { headers: authHeaders() })
       .then((r) => (r.ok ? r.json() : []))
-      .then((l) => setId(String((Array.isArray(l) ? l : []).find((p: any) => EN_CURSO.includes(p.estado))?.id ?? "") || null))
+      .then((l) => setId(String((Array.isArray(l) ? l : []).find((p: PedidoApi) => EN_CURSO.includes(p.estado))?.id ?? "") || null))
       .catch(() => setId(null))
       .finally(() => setBuscando(false));
   }, [params.id, repartidorInfo?.id]);
@@ -91,7 +92,7 @@ export default function EntregaActivaVista() {
       <Pantalla
         etiqueta={p ? `Pedido #${p.codigo_seguimiento || p.id}` : "Entrega"}
         titulo={!p ? (buscando || estado === "cargando" ? "Cargando…" : "Sin entrega") : enCamino ? "Rumbo al cliente" : "Ve a recoger"}
-        subtitulo={p ? (enCamino ? p.direccion_entrega_titulo || "Entrega" : p.restaurante_nombre) : undefined}
+        subtitulo={p ? (enCamino ? p.direccion_entrega_titulo || "Entrega" : p.restaurante_nombre ?? undefined) : undefined}
         imagen={imagenes.cabeceraRepartidor}
         onAtras={() => router.back()}
         alto={150}
@@ -170,7 +171,7 @@ export default function EntregaActivaVista() {
             <TituloSeccion titulo="Pedido" />
             <Aparece indice={2}>
               <Hoja relleno={16}>
-                {(p.items ?? []).map((it: any) => (
+                {(p.items ?? []).map((it) => (
                   <View key={it.id} className="flex-row items-center gap-[8px] py-[4px]">
                     <Text className="w-[30px] text-15 font-extrabold text-carmesi-oscuro">{it.cantidad}×</Text>
                     <Text className="flex-1 text-15 text-tinta">{it.nombre_producto_snapshot || "Plato"}</Text>

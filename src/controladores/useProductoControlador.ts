@@ -7,6 +7,7 @@ import { useFavoritos } from "../context/ContextoFavoritos";
 import type { Producto } from "../modelos/tipos";
 import { API_URL } from "../servicios/BaseDeDatos";
 import { idItemCarrito, precioConExtras } from "../utils/carrito";
+import type { ProductoApi, Restaurante } from "../modelos/tipos";
 
 export type ProductoDetalle = Producto & { restaurante_id?: number; disponible?: boolean };
 
@@ -31,23 +32,26 @@ export const useProductoControlador = () => {
         return;
       }
       if (!res.ok) throw new Error(String(res.status));
-      const d = await res.json();
+      const d: ProductoApi = await res.json();
       let restaurante = "Restaurante";
       try {
         const rr = await fetch(`${API_URL}/restaurantes`);
         const lista = rr.ok ? await rr.json() : [];
-        restaurante = (Array.isArray(lista) ? lista : []).find((r: any) => r.id === d.restaurante_id)?.nombre || restaurante;
+        restaurante = (Array.isArray(lista) ? lista : []).find((r: Restaurante) => r.id === d.restaurante_id)?.nombre || restaurante;
       } catch {
         // El nombre del restaurante es opcional.
       }
       setProducto({
         ...d,
         id: String(d.id),
+        descripcion: d.descripcion ?? "",
+        imagen: d.imagen ?? "",
+        categoria: d.categoria ?? undefined,
         precio: Number(d.precio) || 0,
         restaurante,
         disponible: d.disponible === undefined ? true : !!Number(d.disponible),
         tiempoPreparacion: d.tiempo_preparacion_min ? `${d.tiempo_preparacion_min} min` : undefined,
-        extrasDisponibles: (d.extrasDisponibles || []).map((e: any) => ({ ...e, precio: Number(e.precio) || 0 })),
+        extrasDisponibles: (d.extrasDisponibles || []).map((e) => ({ ...e, precio: Number(e.precio) || 0 })),
       });
       setEstado("listo");
     } catch {

@@ -1,5 +1,6 @@
 import Constants from "expo-constants";
 import { Platform } from "react-native";
+import type { Categoria, Restaurante } from "../modelos/tipos";
 
 // URL del backend. Se puede fijar con EXPO_PUBLIC_API_URL (por ejemplo http://192.168.1.15:3100/api)
 // o cambiar solo el puerto con EXPO_PUBLIC_API_PORT (3000 por defecto). Sin ellas se usa la IP de
@@ -27,13 +28,13 @@ const fetchWithTimeout = async (
   try {
     const response = await fetch(url, {
       ...options,
-      signal: controller.signal as any, // Type cast for RN compatibility
+      signal: controller.signal,
     });
     clearTimeout(id);
     return response;
-  } catch (err: any) {
+  } catch (err) {
     clearTimeout(id);
-    if (err.name === "AbortError") {
+    if (err instanceof Error && err.name === "AbortError") {
       throw new Error("Timeout: El servidor tardó mucho en responder");
     }
     throw err;
@@ -163,7 +164,7 @@ export const cambiarClave = async (
 };
 
 /** Categorías y restaurantes del Inicio. A diferencia de getCategorias/getRestaurantes, lanza error si falla. */
-export const cargarInicio = async (): Promise<{ categorias: any[]; restaurantes: any[] }> => {
+export const cargarInicio = async (): Promise<{ categorias: Categoria[]; restaurantes: Restaurante[] }> => {
   const [rc, rr] = await Promise.all([
     fetchWithTimeout(`${API_URL}/categorias`, {}, 8000),
     fetchWithTimeout(`${API_URL}/restaurantes`, {}, 8000),

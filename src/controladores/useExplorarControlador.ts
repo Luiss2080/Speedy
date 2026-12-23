@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { API_URL } from "../servicios/BaseDeDatos";
 import { categoriaDe, categoriasConPlatos, filtrarPlatos } from "../utils/catalogo";
+import type { ProductoApi } from "../modelos/tipos";
 
 export type ProductoExplorar = {
   id: string;
@@ -25,13 +26,13 @@ export const useExplorarControlador = () => {
       if (!res.ok) throw new Error(String(res.status));
       const data = await res.json();
       setProductos(
-        (Array.isArray(data) ? data : []).map((p: any) => ({
+        (Array.isArray(data) ? data : []).map((p: ProductoApi) => ({
           id: String(p.id),
           nombre: p.nombre,
           descripcion: p.descripcion || "",
           precio: Number(p.precio) || 0,
           categoria: categoriaDe(p),
-          imagen: p.imagen,
+          imagen: p.imagen ?? null,
           restauranteId: p.restaurante_id,
         })),
       );

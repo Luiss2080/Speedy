@@ -2,10 +2,11 @@ import { useCallback, useEffect, useState } from "react";
 
 import { API_URL } from "../servicios/BaseDeDatos";
 import { authHeaders } from "../stores/useAuthStore";
+import type { PedidoApi } from "../modelos/tipos";
 
 /** Carga un pedido por id para las pantallas del repartidor. */
 export function usePedidoRepartidor(id?: string | number | null) {
-  const [pedido, setPedido] = useState<any>(null);
+  const [pedido, setPedido] = useState<PedidoApi | null>(null);
   const [estado, setEstado] = useState<"cargando" | "listo" | "error" | "noExiste">(id ? "cargando" : "noExiste");
 
   const cargar = useCallback(async () => {

@@ -11,13 +11,14 @@ import { imagenes } from "../tema/imagenes";
 import { formatoMonto } from "../tema/tokens";
 import { textoTarjeta } from "../utils/tarjetas";
 import { useColores } from "../tema/useColores";
+import type { Tarjeta } from "../modelos/tipos";
 
 export default function CarritoVista() {
   const colores = useColores();
   const c = useCarritoControlador();
   const { router } = c;
   const { user } = useAuthStore();
-  const [tarjetas, setTarjetas] = useState<any[]>([]);
+  const [tarjetas, setTarjetas] = useState<Tarjeta[]>([]);
   const [verTarjetas, setVerTarjetas] = useState(false);
   const [preguntarVaciar, setPreguntarVaciar] = useState(false);
   const [preguntarPedir, setPreguntarPedir] = useState(false);
@@ -33,7 +34,7 @@ export default function CarritoVista() {
       .then((d) => {
         const lista = Array.isArray(d) ? d : [];
         setTarjetas(lista);
-        if (lista.length && !c.tarjeta && c.metodoPago === "Tarjeta") c.setTarjeta(lista.find((t: any) => t.es_principal) || lista[0]);
+        if (lista.length && !c.tarjeta && c.metodoPago === "Tarjeta") c.setTarjeta(lista.find((t: Tarjeta) => t.es_principal) || lista[0]);
       })
       .catch(() => setTarjetas([]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -152,7 +153,7 @@ export default function CarritoVista() {
                   <OpcionHoja
                     icono="location-outline"
                     titulo={c.direccionEntrega?.titulo || "Elegir dirección"}
-                    detalle={c.direccionEntrega?.direccion || c.direccionEntrega?.direccion_texto || "¿A dónde te lo llevamos?"}
+                    detalle={c.direccionEntrega?.direccion || "¿A dónde te lo llevamos?"}
                     onPress={() => router.push("/perfil/direcciones?modo=seleccion")}
                   />
                 ) : (
@@ -246,7 +247,7 @@ export default function CarritoVista() {
             key={t.id}
             icono="card-outline"
             titulo={textoTarjeta(t)}
-            detalle={t.titular || "Tarjeta guardada"}
+            detalle="Guardada en tu cuenta"
             derecha={c.metodoPago === "Tarjeta" && c.tarjeta?.id === t.id ? <Ionicons name="checkmark-circle" size={22} color={colores.carmesi} /> : undefined}
             onPress={() => {
               c.setMetodoPago("Tarjeta");

@@ -189,7 +189,7 @@ export default function DireccionesVista() {
       >
         <View className="flex-row gap-[8px] mb-[14px]">
           {ETIQUETAS.map((t) => {
-            const activo = t === "Otra" ? !ETIQUETAS.slice(0, 2).includes(titulo as any) : titulo === t;
+            const activo = t === "Otra" ? !(["Casa", "Trabajo"] as string[]).includes(titulo) : titulo === t;
             return (
               <Pressable
                 key={t}

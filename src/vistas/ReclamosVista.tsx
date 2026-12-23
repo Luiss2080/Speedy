@@ -9,6 +9,7 @@ import { authHeaders, useAuthStore } from "../stores/useAuthStore";
 import { imagenes } from "../tema/imagenes";
 import { LARGO_MAXIMO, MOTIVOS, PASOS_RECLAMO, pasoReclamo, textoMotivo, validarReclamo, type Motivo } from "../utils/reclamos";
 import { useColores } from "../tema/useColores";
+import type { PedidoApi } from "../modelos/tipos";
 
 type Reclamo = {
   id: number;
@@ -35,7 +36,7 @@ export default function ReclamosVista() {
   const { user } = useAuthStore();
   const toast = useToast((s) => s.mostrar);
   const [reclamos, setReclamos] = useState<Reclamo[]>([]);
-  const [pedidos, setPedidos] = useState<any[]>([]);
+  const [pedidos, setPedidos] = useState<PedidoApi[]>([]);
   const [estado, setEstado] = useState<"cargando" | "listo" | "error">("cargando");
   const [recargando, setRecargando] = useState(false);
 
@@ -100,8 +101,8 @@ export default function ReclamosVista() {
       setPedidoElegido("ninguno");
       toast({ tipo: "exito", texto: `Reclamo #${data.id} enviado. Te avisamos cuando lo revisemos.` });
       await cargar();
-    } catch (err: any) {
-      setError(err?.message || "No pudimos enviar tu reclamo.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No pudimos enviar tu reclamo.");
     } finally {
       setEnviando(false);
     }

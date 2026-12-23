@@ -105,7 +105,7 @@ Speedy/
 
 ## 4. Conectividad Dinámica (QR Expo)
 
-Para permitir que el celular se conecte al backend (tu PC) sin configurar manualmente la IP cada vez, se debe implementar la siguiente lógica en `src/controladores/BaseDeDatos.ts`.
+Para permitir que el celular se conecte al backend (tu PC) sin configurar manualmente la IP cada vez, se usa la siguiente lógica, ya implementada en `src/servicios/BaseDeDatos.ts` (además acepta `EXPO_PUBLIC_API_URL` y `EXPO_PUBLIC_API_PORT`).
 
 **Lógica de Detección Automática de IP:**
 Utiliza `expo-constants` para leer la IP del host donde corre el Metro Bundler.
@@ -137,17 +137,20 @@ export const API_URL = getApiUrl();
 ## 5. Diseño y Estética (Estándar Speedy)
 
 - **Paleta de Colores**:
-  - Primario: Gradiente Rojo (`#9f1239`, `#C21833`, `#e11d48`).
-  - Fondos: Blanco puro o paneles semitransparentes sobre gradientes.
+  - Primario: carmesí `#E11D48` y degradado de marca naranja → carmesí (`src/tema/tokens.ts`, `tailwind.config.js`).
+  - Fondos: `fondo` `#F1F4F7` con hojas blancas; en tema oscuro, `#0B1220` con superficies `#151E2E` (variables de `global.css`).
+  - Tema Claro / Oscuro / Sistema y tamaño del texto en Preferencias.
 - **Responsividad**:
-  - Todas las vistas raíz deben usar `SafeAreaView`.
-  - Formularios deben usar `KeyboardAvoidingView`.
+  - [x] Las vistas raíz respetan el área segura: `Pantalla` y `EncabezadoApp` usan `useSafeAreaInsets` (equivale a `SafeAreaView` y funciona igual en web).
+  - [x] Formularios con `KeyboardAvoidingView` (Login, Registro, Editar perfil, Cambiar clave, `HojaApp` y `Pantalla`).
+  - [x] Celular y tablet: ancho máximo de 960 px y listas en 2 o 3 columnas desde 768 px (`useDisposicion`).
+  - [x] Íconos vectoriales, sin emojis.
 
 ---
 
 ## 6. Pasos para Iniciar el Desarrollo
 
-1.  **Base de Datos**: Importar `database/mysql_setup.sql` en phpMyAdmin.
+1.  **Base de Datos**: crear la base `speedy` en MySQL y, en `backend/`, ejecutar `node migrate.js` y `npm run demo:reiniciar` (la carpeta `database/` es de la primera versión y ya no se usa).
 2.  **Backend**: En una terminal, ir a `backend/` y ejecutar `npm run dev`.
 3.  **Frontend**: En otra terminal, en la raíz, ejecutar `npx expo start`.
 4.  **Prueba**: Escanear el código QR con Expo Go. La app detectará automáticamente el backend.

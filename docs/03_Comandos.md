@@ -34,6 +34,21 @@ npx tsc --noEmit
 
 _Ejecuta el compilador de TypeScript para buscar errores sin generar archivos._
 
-## resetear Base de Datos
+## Reiniciar la base de demostración
 
-La base de datos se inicializa en `initDB` (BaseDeDatos.ts). Para resetearla completamente, puede ser necesario limpiar los datos de la app en el dispositivo o emulador.
+```bash
+cd backend && npm run demo:reiniciar
+```
+
+_Deja la base local `speedy` con solo los datos de demostración (ver [05_Credenciales.md](05_Credenciales.md)). Primero aplica las migraciones pendientes. Luego borra las cuentas que no son de la demo (las que crea el registro al probar) y todos los pedidos, reseñas, tarjetas, direcciones, favoritos y notificaciones. Después vuelve a crear los de la demo: Ana con la dirección «Casa», una tarjeta de crédito 4242, 2 favoritos, 2 notificaciones y 2 pedidos entregados (el de Parrilla Brava ya calificado y el del Café Grano de Oro por calificar). Por último devuelve todas las contraseñas a `Speedy2026`, abre los locales, repone los platos agotados y recalcula las calificaciones._
+
+_Es idempotente: correrlo dos veces deja lo mismo. Se niega a correr con `NODE_ENV=production`. Lee la conexión de `backend/.env`._
+
+## Pruebas
+
+```bash
+npm test                 # pruebas de la app (lógica pura, node --test con tsx)
+cd backend && npm test   # pruebas del backend (node --test y un pool MySQL falso)
+npx tsc --noEmit
+npx expo lint
+```

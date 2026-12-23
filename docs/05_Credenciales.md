@@ -6,7 +6,7 @@ En desarrollo (`__DEV__`), el login muestra la fila **«Acceso rápido de prueba
 
 | Rol | Correo | Contraseña | Datos extra |
 | --- | --- | --- | --- |
-| Cliente | `cliente@gmail.com` | `Speedy2026` | Nombre «Ana Cliente», dirección «Casa» (Av. América 1234), 2 notificaciones y 2 favoritos |
+| Cliente | `cliente@gmail.com` | `Speedy2026` | Nombre «Ana Cliente», dirección «Casa» (Av. América 1234), tarjeta de crédito •••• 4242, 2 pedidos entregados, 2 notificaciones y 2 favoritos |
 | Cliente | `carla@gmail.com` | `Speedy2026` | Nombre «Carla Nueva», sin direcciones ni pedidos (para ver los estados vacíos) |
 | Repartidor | `moto@gmail.com` | `Speedy2026` | Nombre «Juan Moto», moto urbana de 150 cc (la migración 019 quita la marca) |
 | Restaurante | `horno@gmail.com` | `Speedy2026` | Nombre «Marco Horno», encargado del **Horno Napolitano**: panel con los pedidos del local (nuevos, en cocina, listos), abrir/cerrar el local y marcar platos agotados |
@@ -35,6 +35,7 @@ Como todos los locales tienen encargado, el repartidor solo puede salir con un p
 - El login acepta el correo o el nombre.
 - Cada cuenta entra a su parte de la app: cliente → Inicio, repartidor → Inicio del repartidor, restaurante → `/cocina`.
 - Desde la app se pueden crear más cuentas de cliente con **Regístrate**. La contraseña nueva debe tener al menos 8 caracteres, con letras y números. Las cuentas de repartidor se crean en la base.
+- Para volver a este estado después de probar (borra pedidos, cuentas de prueba y tarjetas o direcciones agregadas): `cd backend && npm run demo:reiniciar`. Deja a Ana con 2 pedidos entregados (uno por calificar), una tarjeta de crédito terminada en 4242, la dirección «Casa», 2 favoritos y 2 notificaciones. Detalle en [03_Comandos.md](03_Comandos.md).
 - Cupones de prueba: `WELCOME20` (20 %), `SPEEDY5` (Bs 5) y `ENVIOFREE` (envío gratis).
 
 > Solo para desarrollo local. No ejecutes las migraciones 014, 016 y 022 en una base de producción: dejan contraseñas conocidas.

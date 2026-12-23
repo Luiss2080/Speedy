@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Aparece, Aviso, BotonDegradado, Cargando, EstadoVacio, Hoja, Pantalla, TituloSeccion } from "../componentes";
 import { useProductoControlador } from "../controladores/useProductoControlador";
 import { fuenteImagen } from "../tema/imagenes";
-import { colores, formatoMonto, radios } from "../tema/tokens";
+import { colores, formatoMonto } from "../tema/tokens";
 
 export default function ProductoVista() {
   const router = useRouter();
@@ -30,13 +30,13 @@ export default function ProductoVista() {
         solape={36}
         pie={
           p && p.disponible ? (
-            <View style={estilos.pie}>
-              <View style={estilos.contador} accessibilityLabel={`Cantidad: ${c.cantidad}`}>
+            <View className="flex-row items-center gap-[12px]">
+              <View className="flex-row items-center gap-[6px] bg-carmesi-suave rounded-pildora p-[4px]" accessibilityLabel={`Cantidad: ${c.cantidad}`}>
                 <BotonCantidad icono="remove" etiqueta="Uno menos" onPress={c.decrementarCantidad} deshabilitado={c.cantidad <= 1} />
-                <Text style={estilos.cantidad}>{c.cantidad}</Text>
+                <Text className="min-w-[24px] text-center text-[17px] font-extrabold text-tinta">{c.cantidad}</Text>
                 <BotonCantidad icono="add" etiqueta="Uno más" onPress={c.incrementarCantidad} />
               </View>
-              <View style={{ flex: 1 }}>
+              <View className="flex-1">
                 <BotonDegradado texto={`Agregar · ${formatoMonto(c.total)}`} icono="bag-add-outline" onPress={c.agregarAlCarrito} />
               </View>
             </View>
@@ -53,14 +53,14 @@ export default function ProductoVista() {
           <>
             <Aparece>
               <Hoja relleno={16}>
-                {p.descripcion ? <Text style={estilos.descripcion}>{p.descripcion}</Text> : null}
-                <View style={estilos.etiquetas}>
+                {p.descripcion ? <Text className="text-[15px] text-tinta leading-[22px]">{p.descripcion}</Text> : null}
+                <View className="flex-row flex-wrap gap-[8px] mt-[12px]">
                   {p.tiempoPreparacion ? <Etiqueta icono="time-outline" texto={p.tiempoPreparacion} /> : null}
                   {p.calorias ? <Etiqueta icono="flame-outline" texto={`${p.calorias} kcal`} /> : null}
                   <Etiqueta icono="pricetag-outline" texto={formatoMonto(p.precio)} />
                 </View>
                 {!p.disponible ? (
-                  <View style={{ marginTop: 12 }}>
+                  <View className="mt-[12px]">
                     <Aviso tipo="aviso" texto="Este plato está agotado por ahora." />
                   </View>
                 ) : null}
@@ -83,11 +83,11 @@ export default function ProductoVista() {
                           accessibilityState={{ checked: marcado }}
                           accessibilityLabel={`${e.nombre}${e.precio ? `, más ${formatoMonto(e.precio)}` : ""}`}
                         >
-                          <View style={[estilos.casilla, marcado && estilos.casillaMarcada]}>
+                          <View className={`w-[24px] h-[24px] rounded-[8px] border-[2px] items-center justify-center ${marcado ? 'bg-carmesi border-carmesi' : 'border-linea'}`}>
                             {marcado ? <Ionicons name="checkmark" size={16} color={colores.blanco} /> : null}
                           </View>
-                          <Text style={estilos.extraNombre}>{e.nombre}</Text>
-                          <Text style={estilos.extraPrecio}>{e.precio ? `+${formatoMonto(e.precio)}` : "Gratis"}</Text>
+                          <Text className="flex-1 text-[15px] text-tinta font-semibold">{e.nombre}</Text>
+                          <Text className="text-[14px] font-bold text-gris">{e.precio ? `+${formatoMonto(e.precio)}` : "Gratis"}</Text>
                         </Pressable>
                       );
                     })}
@@ -100,7 +100,7 @@ export default function ProductoVista() {
             <Aparece indice={2}>
               <Hoja relleno={14}>
                 <TextInput
-                  style={estilos.notas}
+                  className="min-h-[80px] text-[15px] text-tinta bg-campo rounded-campo p-[12px]" style={estilos.notas}
                   placeholder="Por ejemplo: sin cebolla, salsa aparte…"
                   placeholderTextColor={colores.grisClaro}
                   multiline
@@ -109,7 +109,7 @@ export default function ProductoVista() {
                   onChangeText={c.setInstrucciones}
                   accessibilityLabel="Indicaciones para la cocina"
                 />
-                <Text style={estilos.contadorTexto}>{c.instrucciones.length}/200</Text>
+                <Text className="self-end text-[12px] text-gris-claro mt-[6px]">{c.instrucciones.length}/200</Text>
               </Hoja>
             </Aparece>
           </>
@@ -121,9 +121,9 @@ export default function ProductoVista() {
 
 function Etiqueta({ icono, texto }: { icono: keyof typeof Ionicons.glyphMap; texto: string }) {
   return (
-    <View style={estilos.etiqueta}>
+    <View className="flex-row items-center gap-[4px] bg-carmesi-suave rounded-pildora px-[10px] py-[5px]">
       <Ionicons name={icono} size={14} color={colores.carmesiOscuro} />
-      <Text style={estilos.etiquetaTexto}>{texto}</Text>
+      <Text className="text-[13px] font-bold text-carmesi-oscuro">{texto}</Text>
     </View>
   );
 }
@@ -133,7 +133,7 @@ function BotonCantidad({ icono, etiqueta, onPress, deshabilitado }: { icono: "ad
     <Pressable
       onPress={onPress}
       disabled={deshabilitado}
-      style={[estilos.botonCantidad, deshabilitado && { opacity: 0.4 }]}
+      className="w-[40px] h-[40px] rounded-[20px] bg-white items-center justify-center" style={deshabilitado && { opacity: 0.4 }}
       hitSlop={6}
       accessibilityRole="button"
       accessibilityLabel={etiqueta}
@@ -144,20 +144,7 @@ function BotonCantidad({ icono, etiqueta, onPress, deshabilitado }: { icono: "ad
 }
 
 const estilos = StyleSheet.create({
-  descripcion: { fontSize: 15, color: colores.tinta, lineHeight: 22 },
-  etiquetas: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
-  etiqueta: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: colores.carmesiSuave, borderRadius: radios.pildora, paddingHorizontal: 10, paddingVertical: 5 },
-  etiquetaTexto: { fontSize: 13, fontWeight: "700", color: colores.carmesiOscuro },
   extra: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52, paddingHorizontal: 8 },
   linea: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colores.linea },
-  casilla: { width: 24, height: 24, borderRadius: 8, borderWidth: 2, borderColor: colores.linea, alignItems: "center", justifyContent: "center" },
-  casillaMarcada: { backgroundColor: colores.carmesi, borderColor: colores.carmesi },
-  extraNombre: { flex: 1, fontSize: 15, color: colores.tinta, fontWeight: "600" },
-  extraPrecio: { fontSize: 14, fontWeight: "700", color: colores.gris },
-  notas: { minHeight: 80, fontSize: 15, color: colores.tinta, textAlignVertical: "top", backgroundColor: colores.campo, borderRadius: radios.campo, padding: 12 },
-  contadorTexto: { alignSelf: "flex-end", fontSize: 12, color: colores.grisClaro, marginTop: 6 },
-  pie: { flexDirection: "row", alignItems: "center", gap: 12 },
-  contador: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: colores.carmesiSuave, borderRadius: radios.pildora, padding: 4 },
-  botonCantidad: { width: 40, height: 40, borderRadius: 20, backgroundColor: colores.blanco, alignItems: "center", justifyContent: "center" },
-  cantidad: { minWidth: 24, textAlign: "center", fontSize: 17, fontWeight: "800", color: colores.tinta },
+  notas: { textAlignVertical: "top" },
 });

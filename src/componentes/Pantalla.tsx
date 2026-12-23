@@ -24,7 +24,7 @@ type Props = React.ComponentProps<typeof EncabezadoApp> & {
 export function Pantalla({ children, pie, solape = 28, recargando, onRecargar, ...cabecera }: Props) {
   const { bottom } = useSafeAreaInsets();
   return (
-    <View style={estilos.raiz}>
+    <View className="flex-1 bg-fondo">
       <ScrollView
         contentContainerStyle={{ paddingBottom: (pie ? 16 : 32) + bottom }}
         keyboardShouldPersistTaps="handled"
@@ -36,13 +36,13 @@ export function Pantalla({ children, pie, solape = 28, recargando, onRecargar, .
       >
         <EncabezadoApp {...cabecera} />
         {/* En tablet el contenido queda centrado con un ancho máximo. */}
-        <View style={[estilos.hoja, { marginTop: -solape, zIndex: 1 }]}>
-          <View style={estilos.centro}>{children}</View>
+        <View className="bg-fondo rounded-tl-[28px] rounded-tr-[28px] px-[20px] pt-[20px] min-h-[400px]" style={{ marginTop: -solape, zIndex: 1 }}>
+          <View className="w-full self-center" style={estilos.centro}>{children}</View>
         </View>
       </ScrollView>
       {pie ? (
-        <View style={[estilos.pie, { paddingBottom: 12 + bottom }]}>
-          <View style={estilos.centro}>{pie}</View>
+        <View className="px-[20px] pt-[12px] bg-white" style={[estilos.pie, { paddingBottom: 12 + bottom }]}>
+          <View className="w-full self-center" style={estilos.centro}>{pie}</View>
         </View>
       ) : null}
     </View>
@@ -50,21 +50,6 @@ export function Pantalla({ children, pie, solape = 28, recargando, onRecargar, .
 }
 
 const estilos = StyleSheet.create({
-  raiz: { flex: 1, backgroundColor: colores.fondo },
-  hoja: {
-    backgroundColor: colores.fondo,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    minHeight: 400,
-  },
-  centro: { width: "100%", maxWidth: ANCHO_MAXIMO, alignSelf: "center" },
-  pie: {
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    backgroundColor: colores.blanco,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colores.linea,
-  },
+  centro: { maxWidth: ANCHO_MAXIMO },
+  pie: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colores.linea },
 });

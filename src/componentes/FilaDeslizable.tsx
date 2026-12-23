@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRef, type ReactNode } from "react";
-import { Animated, PanResponder, Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, PanResponder, Pressable, Text, View } from "react-native";
 
 import { colores } from "../tema/tokens";
 import { useReducirMovimiento } from "./useReducirMovimiento";
@@ -48,7 +48,7 @@ export function FilaDeslizable({ children, acciones }: { children: ReactNode; ac
               ir(0);
               a.onPress();
             }}
-            className="items-center justify-center gap-[4px]" style={[estilos.accion, { backgroundColor: a.color }]}
+            className="items-center justify-center gap-[4px]" style={{ width: ANCHO_ACCION, backgroundColor: a.color }}
             accessibilityRole="button"
             accessibilityLabel={a.texto}
           >
@@ -63,7 +63,3 @@ export function FilaDeslizable({ children, acciones }: { children: ReactNode; ac
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  accion: { width: ANCHO_ACCION },
-});

@@ -2,7 +2,7 @@ import { useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { API_URL } from "../servicios/BaseDeDatos";
-import { categoriaDe } from "./useExplorarControlador";
+import { categoriaDe } from "../utils/catalogo";
 
 export type Restaurante = {
   id: number;

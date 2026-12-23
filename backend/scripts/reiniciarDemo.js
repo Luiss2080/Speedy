@@ -23,6 +23,7 @@ const CUENTAS = [
   { email: "cliente@gmail.com", nombre: "Ana Cliente", rol: "cliente", telefono: "70012345" },
   { email: "moto@gmail.com", nombre: "Juan Moto", rol: "repartidor", telefono: "70054321" },
   { email: "carla@gmail.com", nombre: "Carla Nueva", rol: "cliente", telefono: "70000003" },
+  { email: "soporte@gmail.com", nombre: "Sara Soporte", rol: "soporte", telefono: "70000030" },
   { email: "horno@gmail.com", nombre: "Marco Horno", rol: "restaurante", telefono: "70000004", local: "Horno Napolitano" },
   { email: "parrilla@gmail.com", nombre: "Rosa Parrilla", rol: "restaurante", telefono: "70000011", local: "Parrilla Brava" },
   { email: "crocante@gmail.com", nombre: "Diego Crocante", rol: "restaurante", telefono: "70000012", local: "Pollo Crocante" },

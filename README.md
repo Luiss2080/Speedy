@@ -27,9 +27,11 @@ No se incluyen capturas: la app necesita un emulador o dispositivo y una base My
 
 ```text
 Login / Registro ──► rol cliente ─────► Inicio · Explorar · Pedidos · Perfil
-                 └─► rol repartidor ──► Inicio · Ganancias · Perfil
+                 ├─► rol repartidor ──► Inicio · Ganancias · Perfil
+                 └─► rol restaurante ─► Pedidos (cocina) · Menú · Perfil
 
 Cliente:    Restaurante ─► Producto ─► Carrito ─► (cupón) ─► Hacer pedido ─► Seguimiento ─► Calificar
+Restaurante: Nuevo ─► Preparar ─► Listo para recoger ─► (retiro: entregado en el local)
 Repartidor: Pedidos disponibles ─► Aceptar ─► Ya lo recogí (en camino) ─► Entregado ─► Ganancias
 ```
 
@@ -37,12 +39,13 @@ Repartidor: Pedidos disponibles ─► Aceptar ─► Ya lo recogí (en camino) 
 
 | Característica | Detalle |
 | --- | --- |
-| Dos roles | Tras el login se abre `app/(client-tabs)` o `app/(driver-tabs)` según `usuarios.rol` (`cliente` / `repartidor`). |
+| Tres roles | Tras el login se abre `app/(client-tabs)`, `app/(driver-tabs)` o `app/(restaurante-tabs)` según `usuarios.rol` (`cliente` / `repartidor` / `restaurante`). |
+| Panel del restaurante | `/api/restaurante/*` (cuenta con `restaurantes.propietario_id`): pedidos del local por etapa, pasar a `preparando` y `listo_recojo`, rechazar, entregar los de retiro, abrir/cerrar el local y marcar platos agotados. |
 | Registro | `POST /api/registro`: cliente nuevo con contraseña de 8 o más caracteres con letras y números (bcrypt). |
 | Catálogo | Categorías, restaurantes y productos con extras (`/api/categorias`, `/api/restaurantes`, `/api/productos`). Las imágenes son locales (`assets/images/…`). |
-| Pedidos | `POST /api/pedidos` con token. El servidor comprueba restaurante, platos y dirección, y calcula subtotal, envío, descuento y total. |
+| Pedidos | `POST /api/pedidos` con token. El servidor comprueba restaurante, platos (disponibles y con un precio no menor al de la base) y dirección, y calcula subtotal, envío, descuento y total. El carrito se guarda en el dispositivo. |
 | Seguimiento | Estado real del pedido, actualizado cada 15 s, con línea de tiempo, repartidor y detalle. |
-| Repartidor | Ve los pedidos disponibles, los acepta y los avanza a `en_camino` y `entregado` (`PUT /api/pedidos/:id/aceptar` y `/estado`). Las ganancias salen de los envíos entregados. |
+| Repartidor | Ve los pedidos disponibles con el estado de la cocina, los acepta y los avanza a `en_camino` y `entregado` (`PUT /api/pedidos/:id/aceptar` y `/estado`). Las ganancias salen de los envíos entregados. |
 | Calificar | `POST /api/pedidos/:id/resena`: de 1 a 5 estrellas para el restaurante y el repartidor, con comentario. Actualiza los promedios. |
 | Cuenta | Favoritos, direcciones, tarjetas (marca y 4 últimos números), notificaciones, editar perfil y cambiar contraseña. |
 | Cupones | `POST /api/cupones/validar` reconoce tres códigos fijos (`WELCOME20`, `ENVIOFREE`, `SPEEDY5`); no lee la tabla `cupones`. |
@@ -121,7 +124,20 @@ docs/               Documentación (estructura, comandos, esquema de BD, guía m
    cd backend && npm start     # API en http://0.0.0.0:3000
    npx expo start              # desde la raíz; también npm run android | ios | web
    ```
-5. Entra con las cuentas de [docs/05_Credenciales.md](docs/05_Credenciales.md): `cliente@gmail.com` o `moto@gmail.com`, contraseña `Speedy2026`.
+5. Entra con las cuentas de [docs/05_Credenciales.md](docs/05_Credenciales.md) (`cliente@gmail.com`, `carla@gmail.com`, `moto@gmail.com` o `horno@gmail.com`, contraseña `Speedy2026`). En desarrollo, la fila **«Acceso rápido de prueba»** del login las rellena con un toque.
+
+### Ver la app en el navegador (sin emulador)
+
+Toda la app funciona con React Native Web. Con la API en otro puerto (por ejemplo 3200) y Expo web en el 8084:
+
+```bash
+cd backend && PORT=3200 CORS_ORIGINS=http://localhost:8084 npm start
+EXPO_PUBLIC_API_PORT=3200 npx expo start --web --port 8084   # abre http://localhost:8084
+```
+
+- `babel.config.js` activa `unstable_transformImportMeta`: sin eso la página queda en blanco («Cannot use 'import.meta' outside a module», por `zustand/middleware`).
+- No arranques Expo con `CI=1` mientras editas: en ese modo Metro no vigila los archivos y sigue sirviendo el código viejo.
+- Para ver el tamaño de un teléfono, usa las herramientas de desarrollo del navegador (412 × 915).
 
 La app busca la API en la IP de la computadora que sirve Metro, en el puerto 3000. Si la API corre en otro puerto o en otra máquina, arranca Expo con `EXPO_PUBLIC_API_PORT=3100` o con `EXPO_PUBLIC_API_URL=http://192.168.1.15:3100/api`.
 
@@ -142,12 +158,12 @@ La app busca la API en la IP de la computadora que sirve Metro, en el puerto 300
 ## 🧪 Pruebas
 
 ```bash
-cd backend && npm test     # 46 pruebas con node:test y un pool MySQL falso
+cd backend && npm test     # 56 pruebas con node:test y un pool MySQL falso
 npx tsc --noEmit           # tipos de la app
 npm run lint               # expo lint
 ```
 
-Las pruebas cubren contraseñas y JWT, login, registro, perfil y cambio de contraseña, rutas de la cuenta, pedidos, rutas del repartidor y reseñas. También revisan que las consultas solo usen columnas del esquema, que las claves de imagen existan y que no haya marcas reales. La app todavía no tiene pruebas propias.
+Las pruebas cubren contraseñas y JWT, login, registro, perfil (con teléfono) y cambio de contraseña, rutas de la cuenta, pedidos (incluido el precio mínimo de cada plato), rutas del repartidor, el panel del restaurante y reseñas. También revisan que las consultas solo usen columnas del esquema, que las claves de imagen existan y que no haya marcas reales. La app todavía no tiene pruebas propias.
 
 ## 🔒 Seguridad
 
@@ -156,12 +172,12 @@ Estado real, **no apto para producción**:
 - Contraseñas con bcrypt (8 o más caracteres con letras y números para las nuevas). Las cuentas antiguas en texto plano se aceptan una vez y se vuelven a guardar con hash. `POST /api/login` y `POST /api/registro` devuelven un JWT (HS256, 12 h) firmado con `JWT_SECRET`.
 - Piden token y toman el usuario del token, no del cuerpo ni de la URL: perfil, cambio de contraseña, favoritos, direcciones, tarjetas, notificaciones, pedidos (crear, listar y detalle), acciones del repartidor y reseñas. Catálogo y cupones son públicos.
 - CORS limitado a los orígenes de `CORS_ORIGINS`; las apps nativas no envían `Origin`.
-- `backend/.env` no se versiona. La migración 014 deja contraseñas de demo conocidas: no la apliques en producción.
+- `backend/.env` no se versiona. Las migraciones 014 y 016 dejan contraseñas de demo conocidas: no la apliques en producción.
 
 ## 🚧 Lo que todavía no existe
 
 - Tiempo real: el seguimiento consulta el estado cada 15 s. No hay WebSockets, GPS del repartidor ni mapa.
-- Panel del restaurante: nadie pasa el pedido por `preparando` o `listo_recojo`; el repartidor lo acepta y lo lleva.
+- Solo el Horno Napolitano tiene encargado de demostración; en los demás locales nadie marca `preparando` / `listo_recojo` y el repartidor puede recoger igual (no se bloquea el flujo).
 - Cupones desde la base de datos (hoy son tres códigos fijos) y pagos reales (las tarjetas solo se guardan).
 - Notificaciones push: las notificaciones son filas de la base.
 - Pruebas de la app (Jest), CI y guía de despliegue.

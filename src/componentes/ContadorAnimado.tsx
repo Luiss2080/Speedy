@@ -9,10 +9,12 @@ type Props = {
   formato?: (n: number) => string;
   duracion?: number;
   style?: StyleProp<TextStyle>;
+  /** Clases de NativeWind (Tailwind) del texto. */
+  className?: string;
 };
 
 /** Número que sube desde 0 (o desde el valor anterior) hasta el nuevo, como los montos de CrucePass. */
-export function ContadorAnimado({ valor, formato = (n) => String(Math.round(n)), duracion = 900, style }: Props) {
+export function ContadorAnimado({ valor, formato = (n) => String(Math.round(n)), duracion = 900, style, className }: Props) {
   const reducir = useReducirMovimiento();
   const anim = useRef(new Animated.Value(0)).current;
   const [mostrado, setMostrado] = useState(reducir ? valor : 0);
@@ -33,7 +35,7 @@ export function ContadorAnimado({ valor, formato = (n) => String(Math.round(n)),
   }, [anim, valor, duracion, reducir]);
 
   return (
-    <Text style={style} accessibilityLabel={formato(valor)}>
+    <Text className={className} style={style} accessibilityLabel={formato(valor)}>
       {formato(mostrado)}
     </Text>
   );

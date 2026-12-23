@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -47,6 +47,7 @@ const hora = (f: string) => {
 
 /** Panel del restaurante: los pedidos del local por etapa y el botón para avanzar cada uno. */
 export default function CocinaVista() {
+  const router = useRouter();
   const { user } = useAuthStore();
   const [pedidos, setPedidos] = useState<PedidoCocina[]>([]);
   const [local, setLocal] = useState<{ nombre: string; estado: string; imagen_portada?: string } | null>(null);
@@ -143,7 +144,10 @@ export default function CocinaVista() {
       titulo={local?.nombre || "Mi restaurante"}
       subtitulo={user?.nombre ? `Encargado: ${user.nombre}` : undefined}
       avatar={{ inicial: local?.nombre || user?.nombre }}
-      acciones={[{ icono: "refresh", etiqueta: "Actualizar pedidos", onPress: recargar }]}
+      acciones={[
+        { icono: "stats-chart-outline", etiqueta: "Ventas del local", onPress: () => router.push("/panel/ventas" as any) },
+        { icono: "refresh", etiqueta: "Actualizar pedidos", onPress: recargar },
+      ]}
       imagen={local?.imagen_portada ? fuenteImagen(local.imagen_portada, "portada", local.nombre) : imagenes.cabeceraInicio}
       alto={160}
       solape={44}

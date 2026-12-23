@@ -1,8 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { colores } from "../tema/tokens";
+import { Pulsa } from "./Pulsa";
 
 type Props = {
   icono: keyof typeof Ionicons.glyphMap;
@@ -21,12 +22,14 @@ type Props = {
 export function OpcionHoja({ icono, titulo, detalle, onPress, peligro, derecha, ultima }: Props) {
   const color = peligro ? colores.peligro : colores.carmesi;
   return (
-    <Pressable
+    <Pulsa
       onPress={onPress}
       disabled={!onPress}
+      escala={0.98}
+      accessibilityState={{}}
       accessibilityRole={onPress ? "button" : undefined}
       accessibilityLabel={detalle ? `${titulo}. ${detalle}` : titulo}
-      style={({ pressed }) => [estilos.fila, !ultima && estilos.linea, pressed && { opacity: 0.6 }]}
+      style={[estilos.fila, !ultima && estilos.linea]}
     >
       <View style={[estilos.icono, { backgroundColor: peligro ? "#FEE2E2" : colores.carmesiSuave }]}>
         <Ionicons name={icono} size={20} color={color} />
@@ -40,7 +43,7 @@ export function OpcionHoja({ icono, titulo, detalle, onPress, peligro, derecha, 
         ) : null}
       </View>
       {derecha ?? (onPress ? <Ionicons name="chevron-forward" size={18} color={colores.grisClaro} /> : null)}
-    </Pressable>
+    </Pulsa>
   );
 }
 

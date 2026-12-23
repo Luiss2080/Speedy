@@ -124,14 +124,14 @@ export default function EntregaActivaVista() {
             <Aparece>
               <Hoja relleno={16}>
                 <Image source={enCamino ? imagenes.pedidoEnCamino : imagenes.pedidoConfirmado} style={estilos.ilustracion} resizeMode="contain" accessibilityElementsHidden />
-                <View style={estilos.pasos}>
+                <View className="flex-row items-center mt-[12px]">
                   <Paso texto="Recoger" hecho={enCamino || p.estado === "entregado"} ahora={!enCamino && p.estado !== "entregado"} />
-                  <View style={estilos.raya} />
+                  <View className="flex-1 h-[2px] bg-linea mx-[8px] mb-[22px]" />
                   <Paso texto="Entregar" hecho={p.estado === "entregado"} ahora={enCamino} />
                 </View>
                 {!enCamino && p.estado !== "entregado" ? (
-                  <View style={estilos.cocina}>
-                    <Text style={estilos.cocinaTexto}>
+                  <View className="flex-row items-center justify-between gap-[8px] mt-[14px] pt-[12px]" style={estilos.cocina}>
+                    <Text className="flex-1 text-[13px] text-gris">
                       {p.estado === "listo_recojo"
                         ? "La cocina ya lo tiene listo."
                         : p.estado === "preparando"
@@ -169,20 +169,20 @@ export default function EntregaActivaVista() {
             <Aparece indice={2}>
               <Hoja relleno={16}>
                 {(p.items ?? []).map((it: any) => (
-                  <View key={it.id} style={estilos.item}>
-                    <Text style={estilos.cantidad}>{it.cantidad}×</Text>
-                    <Text style={estilos.nombre}>{it.nombre_producto_snapshot || "Plato"}</Text>
+                  <View key={it.id} className="flex-row items-center gap-[8px] py-[4px]">
+                    <Text className="w-[30px] text-[15px] font-extrabold text-carmesi-oscuro">{it.cantidad}×</Text>
+                    <Text className="flex-1 text-[15px] text-tinta">{it.nombre_producto_snapshot || "Plato"}</Text>
                   </View>
                 ))}
-                <View style={estilos.separador} />
-                <View style={estilos.item}>
-                  <Text style={[estilos.nombre, { color: colores.gris }]}>Tu ganancia</Text>
-                  <Text style={estilos.ganancia}>{formatoMonto(Number(p.costo_envio) || 0)}</Text>
+                <View className="bg-linea my-[10px]" style={estilos.separador} />
+                <View className="flex-row items-center gap-[8px] py-[4px]">
+                  <Text className="flex-1 text-[15px] text-tinta" style={{ color: colores.gris }}>Tu ganancia</Text>
+                  <Text className="text-[17px] font-extrabold text-exito">{formatoMonto(Number(p.costo_envio) || 0)}</Text>
                 </View>
               </Hoja>
             </Aparece>
             {error ? (
-              <View style={{ marginTop: 14 }}>
+              <View className="mt-[14px]">
                 <Aviso tipo="error" texto={error} />
               </View>
             ) : null}
@@ -217,27 +217,17 @@ export default function EntregaActivaVista() {
 
 function Paso({ texto, hecho, ahora }: { texto: string; hecho?: boolean; ahora?: boolean }) {
   return (
-    <View style={estilos.paso} accessible accessibilityLabel={`${texto}${hecho ? ", listo" : ahora ? ", ahora" : ""}`}>
-      <View style={[estilos.punto, hecho && { backgroundColor: colores.exito }, ahora && { backgroundColor: colores.carmesi }]}>
+    <View className="items-center gap-[6px]" accessible accessibilityLabel={`${texto}${hecho ? ", listo" : ahora ? ", ahora" : ""}`}>
+      <View className="w-[28px] h-[28px] rounded-[14px] bg-linea items-center justify-center" style={[hecho && { backgroundColor: colores.exito }, ahora && { backgroundColor: colores.carmesi }]}>
         <Ionicons name={hecho ? "checkmark" : ahora ? "ellipse" : "ellipse-outline"} size={14} color={colores.blanco} />
       </View>
-      <Text style={[estilos.pasoTexto, (hecho || ahora) && { color: colores.tinta }]}>{texto}</Text>
+      <Text className="text-[13.5px] font-extrabold text-gris-claro" style={(hecho || ahora) && { color: colores.tinta }}>{texto}</Text>
     </View>
   );
 }
 
 const estilos = StyleSheet.create({
-  cocina: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 14, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colores.linea },
-  cocinaTexto: { flex: 1, fontSize: 13, color: colores.gris },
+  cocina: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colores.linea },
   ilustracion: { width: "100%", height: 160 },
-  pasos: { flexDirection: "row", alignItems: "center", marginTop: 12 },
-  paso: { alignItems: "center", gap: 6 },
-  punto: { width: 28, height: 28, borderRadius: 14, backgroundColor: colores.linea, alignItems: "center", justifyContent: "center" },
-  pasoTexto: { fontSize: 13.5, fontWeight: "800", color: colores.grisClaro },
-  raya: { flex: 1, height: 2, backgroundColor: colores.linea, marginHorizontal: 8, marginBottom: 22 },
-  item: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4 },
-  cantidad: { width: 30, fontSize: 15, fontWeight: "800", color: colores.carmesiOscuro },
-  nombre: { flex: 1, fontSize: 15, color: colores.tinta },
-  ganancia: { fontSize: 17, fontWeight: "800", color: colores.exito },
-  separador: { height: StyleSheet.hairlineWidth, backgroundColor: colores.linea, marginVertical: 10 },
+  separador: { height: StyleSheet.hairlineWidth },
 });

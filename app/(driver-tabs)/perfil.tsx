@@ -45,7 +45,7 @@ export default function DriverPerfil() {
         </Hoja>
       </Aparece>
 
-      <Aparece indice={3} style={{ marginTop: 16 }}>
+      <Aparece indice={3} className="mt-[16px]">
         <CerrarSesion />
       </Aparece>
       <VersionApp />

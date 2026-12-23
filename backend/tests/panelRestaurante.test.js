@@ -116,3 +116,28 @@ describe("panel del restaurante", () => {
     s.close();
   });
 });
+
+describe("encargados de los locales (migraciones 016 y 022)", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const leer = (f) => fs.readFileSync(path.join(__dirname, "..", "migrations", f), "utf8");
+  const locales = [...leer("018_direcciones_restaurantes.sql").matchAll(/SELECT '([^']+)'(?: AS nombre)?, '[^']+'/g)].map((m) => m[1]);
+  const sql022 = leer("022_encargados_restaurantes.sql");
+  const conEncargado = new Set([
+    "Horno Napolitano", // 016
+    ...[...sql022.matchAll(/SELECT '([^']+)'(?:\s+AS local)?,\s+'[a-z]+@gmail\.com'(?: AS email)?\s*$/gm)].map((m) => m[1]),
+  ]);
+
+  test("cada local de la demostración tiene una cuenta de encargado", () => {
+    assert.equal(locales.length, 12);
+    for (const l of locales) assert.ok(conEncargado.has(l), `${l} no tiene encargado`);
+  });
+
+  test("las cuentas nuevas son de rol restaurante, con correos distintos y la contraseña de la demo", () => {
+    const correos = [...sql022.matchAll(/'([a-z]+@gmail\.com)'/g)].map((m) => m[1]);
+    assert.equal(new Set(correos).size, 11);
+    assert.match(sql022, /'restaurante'/);
+    assert.match(sql022, /\$2b\$10\$\/Amz7tf81WEqf45f6NWYG\.ywmYgclaeBMIGV\.Sc25QjNQNUyGJFBK/);
+    assert.match(sql022, /WHERE r\.propietario_id IS NULL/);
+  });
+});

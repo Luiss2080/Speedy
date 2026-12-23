@@ -8,6 +8,7 @@ const { createCuentaRouter } = require("./routes/cuenta");
 const { createPedidosRouter } = require("./routes/pedidos");
 const { createResenasRouter } = require("./routes/resenas");
 const { createPanelRestauranteRouter } = require("./routes/panelRestaurante");
+const { createCatalogoRouter } = require("./routes/catalogo");
 const { getJwtSecret } = require("./auth");
 
 getJwtSecret(); // falla al arrancar en produccion si falta JWT_SECRET
@@ -77,24 +78,9 @@ app.get("/api/restaurantes", async (req, res) => {
   }
 });
 
-// 3. Productos (Todos o por Restaurante)
-app.get("/api/productos", async (req, res) => {
-  try {
-    const { restaurante_id } = req.query;
-    let query = "SELECT * FROM productos";
-    let params = [];
-
-    if (restaurante_id) {
-      query += " WHERE restaurante_id = ?";
-      params.push(restaurante_id);
-    }
-
-    const [rows] = await pool.query(query, params);
-    res.json(rows);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
+// 3. Lista de productos (?restaurante_id=, ?categoria=) y sus categorías: routes/catalogo.js.
+// Va antes de /api/productos/:id para que «categorias» no se tome como un id.
+app.use("/api", createCatalogoRouter(pool));
 
 // 3.1 Producto Individual (Con Opciones/Extras Reales)
 app.get("/api/productos/:id", async (req, res) => {

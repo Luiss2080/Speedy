@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import { Aparece, Aviso, BotonDegradado, Campo, Cargando, EstadoVacio, Hoja, HojaApp, IconoMarca, Pantalla, Grilla } from "../componentes";
 import { useCarrito } from "../context/ContextoCarrito";
@@ -122,7 +122,7 @@ export default function DireccionesVista() {
             const activa = seleccion && direccionEntrega?.id === d.id;
             return (
               <Aparece key={d.id} indice={i} className="mb-[12px]">
-                <Hoja relleno={14} onPress={seleccion ? () => elegir(d) : undefined} etiqueta={`${d.titulo}: ${d.direccion}`} style={activa ? estilos.activa : undefined}>
+                <Hoja relleno={14} onPress={seleccion ? () => elegir(d) : undefined} etiqueta={`${d.titulo}: ${d.direccion}`} className={activa ? "border-[2px] border-carmesi" : undefined}>
                   <View className="flex-row items-center gap-[12px]">
                     <IconoMarca icono={iconoDe(d.titulo)} tam={44} />
                     <View className="flex-1">
@@ -173,7 +173,3 @@ export default function DireccionesVista() {
     </>
   );
 }
-
-const estilos = StyleSheet.create({
-  activa: { borderWidth: 2, borderColor: colores.carmesi },
-});

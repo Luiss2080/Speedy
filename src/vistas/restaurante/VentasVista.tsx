@@ -1,12 +1,12 @@
 import { Stack, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { Aparece, Aviso, ContadorAnimado, Esqueleto, GraficoBarras, GraficoDona, Hoja, Pantalla, TituloSeccion } from "../../componentes";
 import { API_URL } from "../../servicios/BaseDeDatos";
 import { authHeaders } from "../../stores/useAuthStore";
 import { imagenes } from "../../tema/imagenes";
-import { colores, formatoMonto } from "../../tema/tokens";
+import { formatoMonto } from "../../tema/tokens";
 import { ultimos7Dias } from "../../utils/listas";
 
 type Datos = { dias: { dia: string; pedidos: number; monto: number }[]; platos: { nombre: string; cantidad: number; monto: number }[] };
@@ -67,7 +67,7 @@ export default function VentasVista() {
             <Aparece>
               <Hoja esquina>
                 <Text className="text-[14px] text-gris">Vendido en 7 días</Text>
-                <ContadorAnimado valor={total} formato={(n) => formatoMonto(n)} style={estilos.monto} />
+                <ContadorAnimado valor={total} formato={(n) => formatoMonto(n)} className="text-[32px] font-extrabold text-tinta mt-[2px]" />
                 <Text className="text-[13.5px] text-gris mt-[4px]">
                   {pedidos} {pedidos === 1 ? "pedido" : "pedidos"} · promedio {formatoMonto(pedidos ? total / pedidos : 0)}
                 </Text>
@@ -101,7 +101,3 @@ export default function VentasVista() {
     </>
   );
 }
-
-const estilos = StyleSheet.create({
-  monto: { fontSize: 32, fontWeight: "800", color: colores.tinta, marginTop: 2 },
-});

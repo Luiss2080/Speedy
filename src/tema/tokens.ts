@@ -77,16 +77,18 @@ export function formatoMonto(valor: number, moneda = "Bs"): string {
   return `${signo}${moneda} ${Math.abs(n).toFixed(2)}`;
 }
 
-/** Tamaños y pesos de texto (en CrucePass: títulos 20–24 en 800, cuerpo 14–15.5). */
-export const tipografia = {
-  titulo: { fontSize: 24, fontWeight: "800" as const, color: colores.tinta },
-  subtitulo: { fontSize: 18, fontWeight: "700" as const, color: colores.tinta },
-  seccion: { fontSize: 17, fontWeight: "800" as const, color: colores.tinta },
-  cuerpo: { fontSize: 15, fontWeight: "400" as const, color: colores.tinta },
-  detalle: { fontSize: 13, fontWeight: "400" as const, color: colores.gris },
-  boton: { fontSize: 16, fontWeight: "700" as const, color: colores.blanco },
-  monto: { fontSize: 28, fontWeight: "800" as const, color: colores.tinta },
-} as const;
-
 /** Duraciones de las animaciones de entrada y pulsación. */
 export const animacion = { entrada: 380, escalon: 70, pulsacion: 110, escalaPulsada: 0.97 } as const;
+
+/** Tonos de los avisos y etiquetas de estado, en claro y en oscuro (en oscuro, fondo translúcido y texto claro). */
+export type NombreTono = "neutro" | "verde" | "rojo" | "ambar" | "azul";
+const TONOS: Record<NombreTono, { claro: { color: string; fondo: string }; oscuro: { color: string; fondo: string } }> = {
+  neutro: { claro: { color: colores.tinta, fondo: "#EDF1F4" }, oscuro: { color: coloresOscuros.tinta, fondo: coloresOscuros.campo } },
+  verde: { claro: { color: "#047857", fondo: "#D1FAE5" }, oscuro: { color: "#6EE7B7", fondo: "rgba(16, 185, 129, 0.18)" } },
+  rojo: { claro: { color: "#B91C1C", fondo: "#FEE2E2" }, oscuro: { color: "#FCA5A5", fondo: "rgba(239, 68, 68, 0.18)" } },
+  ambar: { claro: { color: "#B45309", fondo: "#FEF3C7" }, oscuro: { color: "#FCD34D", fondo: "rgba(245, 158, 11, 0.18)" } },
+  azul: { claro: { color: "#1D4ED8", fondo: "#DBEAFE" }, oscuro: { color: "#93C5FD", fondo: "rgba(59, 130, 246, 0.2)" } },
+};
+
+/** Color de texto e ícono y fondo de un tono, según el tema. */
+export const tono = (nombre: NombreTono, oscuro: boolean) => TONOS[nombre][oscuro ? "oscuro" : "claro"];

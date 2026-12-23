@@ -7,11 +7,13 @@ const {
   verifyPassword,
 } = require("../auth");
 const { problemasClave } = require("../reglasClave");
+const { crearLimite } = require("../limiteIntentos");
 
 const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 // Login y perfil de usuario. `pool` es el pool de mysql2/promise (inyectable para tests).
-function createAuthRouter(pool) {
+// `limite` cuenta los intentos fallidos de login (se puede pasar uno propio en las pruebas).
+function createAuthRouter(pool, { limite = crearLimite() } = {}) {
   const router = express.Router();
 
   router.post("/login", async (req, res) => {
@@ -21,6 +23,16 @@ function createAuthRouter(pool) {
         return res
           .status(400)
           .json({ success: false, message: "Datos incompletos" });
+      }
+      const ip = req.ip || req.socket?.remoteAddress || "?";
+      const espera = limite.espera(ip, usuario);
+      if (espera > 0) {
+        res.set("Retry-After", String(espera));
+        return res.status(429).json({
+          success: false,
+          message: `Demasiados intentos. Vuelve a probar en ${Math.ceil(espera / 60)} min.`,
+          espera,
+        });
       }
 
       // Busca por nombre O email y verifica la clave en el servidor (ya no va en el WHERE).
@@ -40,10 +52,13 @@ function createAuthRouter(pool) {
         }
       }
       if (!user) {
+        limite.fallo(ip, usuario);
         return res
           .status(401)
           .json({ success: false, message: "Usuario o contraseña incorrectos." });
       }
+
+      limite.exito(ip, usuario);
 
       // Upgrade-on-login: las cuentas en texto plano se re-guardan con bcrypt.
       if (needsUpgrade) {

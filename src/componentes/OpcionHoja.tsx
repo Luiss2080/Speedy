@@ -31,13 +31,13 @@ export function OpcionHoja({ icono, titulo, detalle, onPress, peligro, derecha, 
       accessibilityLabel={detalle ? `${titulo}. ${detalle}` : titulo}
       style={[estilos.fila, !ultima && estilos.linea]}
     >
-      <View style={[estilos.icono, { backgroundColor: peligro ? "#FEE2E2" : colores.carmesiSuave }]}>
+      <View className="w-[40px] h-[40px] rounded-[14px] items-center justify-center" style={{ backgroundColor: peligro ? "#FEE2E2" : colores.carmesiSuave }}>
         <Ionicons name={icono} size={20} color={color} />
       </View>
-      <View style={{ flex: 1 }}>
-        <Text style={[estilos.titulo, peligro && { color: colores.peligro }]}>{titulo}</Text>
+      <View className="flex-1">
+        <Text className="text-[15.5px] font-bold text-tinta" style={peligro && { color: colores.peligro }}>{titulo}</Text>
         {detalle ? (
-          <Text style={estilos.detalle} numberOfLines={2}>
+          <Text className="text-[13px] text-gris mt-[1px]" numberOfLines={2}>
             {detalle}
           </Text>
         ) : null}
@@ -50,7 +50,4 @@ export function OpcionHoja({ icono, titulo, detalle, onPress, peligro, derecha, 
 const estilos = StyleSheet.create({
   fila: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, minHeight: 56 },
   linea: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colores.linea },
-  icono: { width: 40, height: 40, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-  titulo: { fontSize: 15.5, fontWeight: "700", color: colores.tinta },
-  detalle: { fontSize: 13, color: colores.gris, marginTop: 1 },
 });

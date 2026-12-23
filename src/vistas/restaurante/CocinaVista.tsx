@@ -4,17 +4,10 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { Aparece, Aviso, BotonDegradado, Cargando, ChipEstado, DialogoApp, EstadoVacio, Grilla, Hoja, IconoMarca, Interruptor, Pantalla, TituloSeccion } from "../../componentes";
-import {
-  panelAvanzar,
-  panelEstadoLocal,
-  panelPedidos,
-  panelResumen,
-  type EstadoCocina,
-  type PedidoCocina,
-} from "../../servicios/BaseDeDatos";
+import { panelAvanzar, panelEstadoLocal, panelPedidos, panelResumen, type EstadoCocina, type PedidoCocina } from "../../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../../stores/useAuthStore";
 import { fuenteImagen, imagenes } from "../../tema/imagenes";
-import { colores, formatoMonto, radios } from "../../tema/tokens";
+import { colores, formatoMonto } from "../../tema/tokens";
 
 type Filtro = "nuevos" | "cocina" | "listos" | "historial";
 
@@ -156,11 +149,11 @@ export default function CocinaVista() {
     >
       <Aparece>
         <Hoja esquina relleno={18}>
-          <View style={estilos.filaEstado}>
+          <View className="flex-row items-center gap-[12px]">
             <IconoMarca icono={abierto ? "storefront" : "moon-outline"} tam={52} oscuro={!abierto} />
-            <View style={{ flex: 1 }}>
-              <Text style={estilos.estadoTitulo}>{abierto ? "Local abierto" : "Local cerrado"}</Text>
-              <Text style={estilos.estadoDetalle}>
+            <View className="flex-1">
+              <Text className="text-[18px] font-extrabold text-tinta">{abierto ? "Local abierto" : "Local cerrado"}</Text>
+              <Text className="text-[13.5px] text-gris mt-[2px]">
                 {abierto ? "Los clientes pueden hacer pedidos." : "No recibes pedidos nuevos."}
               </Text>
             </View>
@@ -171,7 +164,7 @@ export default function CocinaVista() {
               accessibilityLabel="Local abierto"
             />
           </View>
-          <View style={estilos.datos}>
+          <View className="flex-row gap-[8px] mt-[16px]">
             <Dato icono="receipt-outline" valor={String(porGrupo.nuevos.length)} texto="Nuevos" />
             <Dato icono="flame-outline" valor={String(porGrupo.cocina.length)} texto="En cocina" />
             <Dato icono="cash-outline" valor={formatoMonto(ventasHoy)} texto="Ventas hoy" />
@@ -181,7 +174,7 @@ export default function CocinaVista() {
 
       <TituloSeccion titulo="Pedidos" />
       {/* Segmentos de igual ancho: los cuatro caben en una fila (con chips sueltos el último bajaba de línea). */}
-      <View style={estilos.segmentos} accessibilityRole="tablist">
+      <View className="flex-row gap-[6px] mb-[14px] bg-white rounded-pildora p-[4px]" accessibilityRole="tablist">
         {FILTROS.map((f) => {
           const activo = f.id === filtro;
           const n = porGrupo[f.id].length;
@@ -192,17 +185,17 @@ export default function CocinaVista() {
                 setFiltro(f.id);
                 setAviso(null);
               }}
-              style={[estilos.segmento, activo && estilos.segmentoActivo]}
+              className={`flex-1 h-[38px] rounded-pildora flex-row items-center justify-center gap-[5px] ${activo ? 'bg-carmesi' : ''}`}
               accessibilityRole="tab"
               accessibilityState={{ selected: activo }}
               accessibilityLabel={`${f.texto}: ${n}`}
             >
-              <Text style={[estilos.segmentoTexto, activo && { color: colores.blanco }]} numberOfLines={1}>
+              <Text className="text-[13px] font-extrabold text-tinta" style={activo && { color: colores.blanco }} numberOfLines={1}>
                 {f.texto}
               </Text>
               {f.id !== "historial" && n > 0 ? (
-                <View style={[estilos.burbuja, activo && { backgroundColor: colores.blanco }]}>
-                  <Text style={[estilos.burbujaTexto, activo && { color: colores.carmesi }]}>{n}</Text>
+                <View className="min-w-[18px] h-[18px] rounded-[9px] bg-carmesi items-center justify-center px-[4px]" style={activo && { backgroundColor: colores.blanco }}>
+                  <Text className="text-[11px] font-extrabold text-white" style={activo && { color: colores.carmesi }}>{n}</Text>
                 </View>
               ) : null}
             </Pressable>
@@ -211,7 +204,7 @@ export default function CocinaVista() {
       </View>
 
       {aviso ? (
-        <View style={{ marginBottom: 12 }}>
+        <View className="mb-[12px]">
           <Aviso tipo={aviso.tipo} texto={aviso.texto} />
         </View>
       ) : null}
@@ -224,7 +217,7 @@ export default function CocinaVista() {
         <EstadoVacio icono={VACIOS[filtro].icono} imagen={imagenes.vacioPedidos} titulo={VACIOS[filtro].titulo} mensaje={VACIOS[filtro].mensaje} />
       ) : (
         <Grilla>{lista.map((p, i) => (
-          <Aparece key={p.id} indice={i} style={{ marginBottom: 12 }}>
+          <Aparece key={p.id} indice={i} className="mb-[12px]">
             <TarjetaPedido p={p} ocupado={ocupado === p.id} onAvanzar={(e) => avanzar(p, e)} onRechazar={() => setRechazar(p)} />
           </Aparece>
         ))}</Grilla>
@@ -262,23 +255,23 @@ function TarjetaPedido({
   const retiro = p.tipo_servicio === "retiro";
   return (
     <Hoja relleno={16}>
-      <View style={estilos.cabeza}>
-        <View style={{ flex: 1 }}>
-          <Text style={estilos.numero}>Pedido #{p.id}</Text>
-          <Text style={estilos.detalle} numberOfLines={1}>
+      <View className="flex-row items-center gap-[10px]">
+        <View className="flex-1">
+          <Text className="text-[16.5px] font-extrabold text-tinta">Pedido #{p.id}</Text>
+          <Text className="text-[13px] text-gris mt-[2px]" numberOfLines={1}>
             {p.cliente_nombre} · {hora(p.fecha_creacion)}
           </Text>
         </View>
         <ChipEstado estado={p.estado} />
       </View>
 
-      <View style={estilos.items}>
+      <View className="mt-[12px] gap-[6px]">
         {(p.items || []).map((it, i) => (
-          <View key={i} style={estilos.item}>
-            <View style={estilos.cantidad}>
-              <Text style={estilos.cantidadTexto}>{it.cantidad}×</Text>
+          <View key={i} className="flex-row items-center gap-[10px]">
+            <View className="min-w-[34px] h-[26px] rounded-pildora bg-carmesi-suave items-center justify-center px-[6px]">
+              <Text className="text-[13px] font-extrabold text-carmesi-oscuro">{it.cantidad}×</Text>
             </View>
-            <Text style={estilos.itemNombre} numberOfLines={1}>
+            <Text className="flex-1 text-[14.5px] text-tinta font-semibold" numberOfLines={1}>
               {it.nombre}
             </Text>
           </View>
@@ -286,45 +279,45 @@ function TarjetaPedido({
       </View>
 
       {p.notas ? (
-        <View style={estilos.nota}>
+        <View className="flex-row gap-[6px] mt-[10px] bg-[#FFF4EC] rounded-[14px] p-[10px]">
           <Ionicons name="chatbubble-ellipses-outline" size={15} color={colores.carmesiOscuro} />
-          <Text style={estilos.notaTexto}>{p.notas}</Text>
+          <Text className="flex-1 text-[13px] text-tinta">{p.notas}</Text>
         </View>
       ) : null}
 
-      <View style={estilos.pie}>
-        <View style={estilos.servicio}>
+      <View className="flex-row items-center mt-[12px] pt-[12px]" style={estilos.pie}>
+        <View className="flex-1 flex-row items-center gap-[6px]">
           <Ionicons name={retiro ? "storefront-outline" : "bicycle-outline"} size={15} color={colores.gris} />
-          <Text style={estilos.servicioTexto}>
+          <Text className="text-[13px] text-gris">
             {retiro ? "Retira en el local" : p.repartidor_nombre ? `Repartidor: ${p.repartidor_nombre}` : "A domicilio · sin repartidor"}
           </Text>
         </View>
-        <Text style={estilos.monto}>{formatoMonto(Number(p.total_final) || 0)}</Text>
+        <Text className="text-[17px] font-extrabold text-carmesi-oscuro">{formatoMonto(Number(p.total_final) || 0)}</Text>
       </View>
 
       {grupoDe(p.estado) === "nuevos" ? (
-        <View style={estilos.botones}>
-          <View style={{ flex: 1 }}>
+        <View className="flex-row gap-[10px] mt-[14px]">
+          <View className="flex-1">
             <BotonDegradado texto="Rechazar" secundario onPress={onRechazar} deshabilitado={ocupado} />
           </View>
-          <View style={{ flex: 1.4 }}>
+          <View className="flex-[1.4]">
             <BotonDegradado texto="Preparar" icono="flame-outline" onPress={() => onAvanzar("preparando")} cargando={ocupado} />
           </View>
         </View>
       ) : p.estado === "preparando" ? (
-        <View style={estilos.botones}>
-          <View style={{ flex: 1 }}>
+        <View className="flex-row gap-[10px] mt-[14px]">
+          <View className="flex-1">
             <BotonDegradado texto="Marcar como listo" icono="bag-check-outline" onPress={() => onAvanzar("listo_recojo")} cargando={ocupado} />
           </View>
         </View>
       ) : p.estado === "listo_recojo" && retiro ? (
-        <View style={estilos.botones}>
-          <View style={{ flex: 1 }}>
+        <View className="flex-row gap-[10px] mt-[14px]">
+          <View className="flex-1">
             <BotonDegradado texto="Entregado al cliente" icono="checkmark-done-outline" onPress={() => onAvanzar("entregado")} cargando={ocupado} />
           </View>
         </View>
       ) : p.estado === "listo_recojo" ? (
-        <Text style={estilos.espera}>Esperando que el repartidor lo recoja.</Text>
+        <Text className="mt-[12px] text-[13px] text-gris italic">Esperando que el repartidor lo recoja.</Text>
       ) : null}
     </Hoja>
   );
@@ -332,44 +325,16 @@ function TarjetaPedido({
 
 function Dato({ icono, valor, texto }: { icono: keyof typeof Ionicons.glyphMap; valor: string; texto: string }) {
   return (
-    <View style={estilos.dato}>
+    <View className="flex-1 bg-fondo rounded-boton px-[10px] py-[10px] gap-[2px]">
       <Ionicons name={icono} size={18} color={colores.carmesi} />
-      <Text style={estilos.datoValor} numberOfLines={1} adjustsFontSizeToFit>
+      <Text className="text-[16px] font-extrabold text-tinta" numberOfLines={1} adjustsFontSizeToFit>
         {valor}
       </Text>
-      <Text style={estilos.datoTexto}>{texto}</Text>
+      <Text className="text-[12px] text-gris">{texto}</Text>
     </View>
   );
 }
 
 const estilos = StyleSheet.create({
-  filaEstado: { flexDirection: "row", alignItems: "center", gap: 12 },
-  estadoTitulo: { fontSize: 18, fontWeight: "800", color: colores.tinta },
-  estadoDetalle: { fontSize: 13.5, color: colores.gris, marginTop: 2 },
-  datos: { flexDirection: "row", gap: 8, marginTop: 16 },
-  dato: { flex: 1, backgroundColor: colores.fondo, borderRadius: 18, paddingHorizontal: 10, paddingVertical: 10, gap: 2 },
-  datoValor: { fontSize: 16, fontWeight: "800", color: colores.tinta },
-  datoTexto: { fontSize: 12, color: colores.gris },
-  segmentos: { flexDirection: "row", gap: 6, marginBottom: 14, backgroundColor: colores.blanco, borderRadius: radios.pildora, padding: 4 },
-  segmento: { flex: 1, height: 38, borderRadius: radios.pildora, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5 },
-  segmentoActivo: { backgroundColor: colores.carmesi },
-  segmentoTexto: { fontSize: 13, fontWeight: "800", color: colores.tinta },
-  burbuja: { minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colores.carmesi, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
-  burbujaTexto: { fontSize: 11, fontWeight: "800", color: colores.blanco },
-  cabeza: { flexDirection: "row", alignItems: "center", gap: 10 },
-  numero: { fontSize: 16.5, fontWeight: "800", color: colores.tinta },
-  detalle: { fontSize: 13, color: colores.gris, marginTop: 2 },
-  items: { marginTop: 12, gap: 6 },
-  item: { flexDirection: "row", alignItems: "center", gap: 10 },
-  cantidad: { minWidth: 34, height: 26, borderRadius: radios.pildora, backgroundColor: colores.carmesiSuave, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 },
-  cantidadTexto: { fontSize: 13, fontWeight: "800", color: colores.carmesiOscuro },
-  itemNombre: { flex: 1, fontSize: 14.5, color: colores.tinta, fontWeight: "600" },
-  nota: { flexDirection: "row", gap: 6, marginTop: 10, backgroundColor: "#FFF4EC", borderRadius: 14, padding: 10 },
-  notaTexto: { flex: 1, fontSize: 13, color: colores.tinta },
-  pie: { flexDirection: "row", alignItems: "center", marginTop: 12, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colores.linea },
-  servicio: { flex: 1, flexDirection: "row", alignItems: "center", gap: 6 },
-  servicioTexto: { fontSize: 13, color: colores.gris },
-  monto: { fontSize: 17, fontWeight: "800", color: colores.carmesiOscuro },
-  botones: { flexDirection: "row", gap: 10, marginTop: 14 },
-  espera: { marginTop: 12, fontSize: 13, color: colores.gris, fontStyle: "italic" },
+  pie: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colores.linea },
 });

@@ -30,3 +30,14 @@ export const pedidoActivo = (estado?: string | null) => {
   const p = infoEstado(estado).paso;
   return p >= 0 && p < 3;
 };
+
+/**
+ * El repartidor puede salir con el pedido: en los locales con encargado, solo cuando la cocina
+ * lo marcó «listo para recoger»; en los que no tienen, mientras esté confirmado o en preparación.
+ * Misma regla que motivoRechazo en backend/routes/pedidosRepartidor.js.
+ */
+export function puedeRecoger(p: { estado?: string | null; restaurante_con_cocina?: number | boolean | string | null }): boolean {
+  const estado = (p.estado || "").toLowerCase();
+  if (Number(p.restaurante_con_cocina) === 1 || p.restaurante_con_cocina === true) return estado === "listo_recojo";
+  return ["confirmado", "preparando", "listo_recojo"].includes(estado);
+}

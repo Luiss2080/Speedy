@@ -10,6 +10,7 @@ import { API_URL, avanzarPedido } from "../../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../../stores/useAuthStore";
 import { imagenes } from "../../tema/imagenes";
 import { colores, formatoMonto } from "../../tema/tokens";
+import { puedeRecoger } from "../../utils/estadosPedido";
 
 const EN_CURSO = ["confirmado", "preparando", "listo_recojo", "en_camino"];
 
@@ -50,6 +51,15 @@ export default function EntregaActivaVista() {
 
   const enCamino = p?.estado === "en_camino";
   const siguiente = enCamino ? "entregado" : "en_camino";
+  // En los locales con encargado se espera a que la cocina lo marque «listo para recoger».
+  const esperandoCocina = !!p && !enCamino && EN_CURSO.includes(p.estado) && !puedeRecoger(p);
+
+  // Mientras se espera a la cocina, se vuelve a consultar el pedido cada 10 segundos.
+  useEffect(() => {
+    if (!esperandoCocina) return;
+    const t = setInterval(() => recargar(), 10000);
+    return () => clearInterval(t);
+  }, [esperandoCocina, recargar]);
 
   const avanzar = async () => {
     // `p?.id` y no `p.id`: el React Compiler toma `p.id` como dependencia y lo lee en cada render,
@@ -87,10 +97,11 @@ export default function EntregaActivaVista() {
         pie={
           p && EN_CURSO.includes(p.estado) ? (
             <BotonDegradado
-              texto={enCamino ? "Marcar como entregado" : "Ya recogí el pedido"}
-              icono={enCamino ? "checkmark-done-outline" : "bag-check-outline"}
+              texto={enCamino ? "Marcar como entregado" : esperandoCocina ? "Esperando a la cocina" : "Ya recogí el pedido"}
+              icono={enCamino ? "checkmark-done-outline" : esperandoCocina ? "time-outline" : "bag-check-outline"}
               onPress={() => setPreguntar(true)}
               cargando={enviando}
+              deshabilitado={esperandoCocina}
             />
           ) : undefined
         }
@@ -126,6 +137,7 @@ export default function EntregaActivaVista() {
                         : p.estado === "preparando"
                           ? "La cocina lo está preparando."
                           : "El local todavía no empezó a prepararlo."}
+                      {esperandoCocina ? " Podrás salir cuando lo marquen listo para recoger." : ""}
                     </Text>
                     <ChipEstado estado={p.estado} />
                   </View>

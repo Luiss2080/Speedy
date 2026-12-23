@@ -8,13 +8,13 @@ import { Aparece, Aviso, BotonDegradado, Cargando, DialogoApp, EstadoVacio, Hoja
 import { API_URL, calificarPedido } from "../servicios/BaseDeDatos";
 import { authHeaders } from "../stores/useAuthStore";
 import { imagenes } from "../tema/imagenes";
-import { colores, radios } from "../tema/tokens";
+import { colores } from "../tema/tokens";
 
 const TEXTO = ["", "Muy mal", "Mal", "Normal", "Bien", "¡Excelente!"];
 
 function Estrellas({ valor, onCambio, tam = 40, etiqueta }: { valor: number; onCambio: (n: number) => void; tam?: number; etiqueta: string }) {
   return (
-    <View style={estilos.estrellas} accessibilityRole="adjustable" accessibilityLabel={`${etiqueta}: ${valor} de 5`}>
+    <View className="flex-row justify-center gap-[8px]" accessibilityRole="adjustable" accessibilityLabel={`${etiqueta}: ${valor} de 5`}>
       {[1, 2, 3, 4, 5].map((n) => (
         <Pressable
           key={n}
@@ -112,9 +112,9 @@ export default function CalificarVista() {
             <Aparece>
               <Hoja relleno={18}>
                 <Image source={imagenes.pedidoEntregado} style={estilos.ilustracion} resizeMode="contain" accessibilityElementsHidden />
-                <Text style={estilos.pregunta}>¿Qué tal estuvo {pedido.restaurante_nombre || "la comida"}?</Text>
+                <Text className="text-[17px] font-extrabold text-tinta text-center mb-[12px]">¿Qué tal estuvo {pedido.restaurante_nombre || "la comida"}?</Text>
                 <Estrellas valor={estrellas} onCambio={setEstrellas} etiqueta="Restaurante" />
-                <Text style={estilos.nivel}>{TEXTO[estrellas] || "Toca las estrellas"}</Text>
+                <Text className="text-center text-[14px] font-bold text-gris mt-[8px]">{TEXTO[estrellas] || "Toca las estrellas"}</Text>
               </Hoja>
             </Aparece>
 
@@ -124,7 +124,7 @@ export default function CalificarVista() {
                 <Aparece indice={1}>
                   <Hoja relleno={16}>
                     <Estrellas valor={estrellasRep} onCambio={setEstrellasRep} tam={32} etiqueta="Repartidor" />
-                    <Text style={estilos.nivel}>{TEXTO[estrellasRep] || "Opcional"}</Text>
+                    <Text className="text-center text-[14px] font-bold text-gris mt-[8px]">{TEXTO[estrellasRep] || "Opcional"}</Text>
                   </Hoja>
                 </Aparece>
               </>
@@ -134,7 +134,7 @@ export default function CalificarVista() {
             <Aparece indice={2}>
               <Hoja relleno={14}>
                 <TextInput
-                  style={estilos.comentario}
+                  className="min-h-[90px] text-[15px] text-tinta bg-campo rounded-campo p-[12px]" style={estilos.comentario}
                   placeholder="¿Qué te gustó? ¿Qué podemos mejorar?"
                   placeholderTextColor={colores.grisClaro}
                   multiline
@@ -143,11 +143,11 @@ export default function CalificarVista() {
                   onChangeText={setComentario}
                   accessibilityLabel="Comentario"
                 />
-                <Text style={estilos.contador}>{comentario.length}/500</Text>
+                <Text className="self-end text-[12px] text-gris-claro mt-[6px]">{comentario.length}/500</Text>
               </Hoja>
             </Aparece>
             {error ? (
-              <View style={{ marginTop: 14 }}>
+              <View className="mt-[14px]">
                 <Aviso tipo="error" texto={error} />
               </View>
             ) : null}
@@ -171,9 +171,5 @@ export default function CalificarVista() {
 
 const estilos = StyleSheet.create({
   ilustracion: { width: "100%", height: 140, marginBottom: 6 },
-  pregunta: { fontSize: 17, fontWeight: "800", color: colores.tinta, textAlign: "center", marginBottom: 12 },
-  estrellas: { flexDirection: "row", justifyContent: "center", gap: 8 },
-  nivel: { textAlign: "center", fontSize: 14, fontWeight: "700", color: colores.gris, marginTop: 8 },
-  comentario: { minHeight: 90, fontSize: 15, color: colores.tinta, textAlignVertical: "top", backgroundColor: colores.campo, borderRadius: radios.campo, padding: 12 },
-  contador: { alignSelf: "flex-end", fontSize: 12, color: colores.grisClaro, marginTop: 6 },
+  comentario: { textAlignVertical: "top" },
 });

@@ -31,14 +31,14 @@ export function DialogoApp({
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancelar ?? onAceptar}>
       <View className="flex-1 bg-[rgba(15,23,42,0.45)] justify-center p-[24px]">
-        <Aparece className="w-full max-w-[440px] self-center bg-white rounded-tarjeta p-[24px]" style={sombra}>
+        <Aparece className="w-full max-w-[440px] self-center bg-superficie rounded-tarjeta p-[24px]" style={sombra}>
           <View className="items-center mb-[12px]">
             <IconoMarca icono={icono} tam={56} />
           </View>
-          <Text className="text-[19px] font-extrabold text-tinta text-center" accessibilityRole="header">
+          <Text className="text-19 font-extrabold text-tinta text-center" accessibilityRole="header">
             {titulo}
           </Text>
-          <Text className="mt-[8px] text-[15px] text-gris text-center leading-[21px]">{mensaje}</Text>
+          <Text className="mt-[8px] text-15 text-gris text-center leading-21">{mensaje}</Text>
           <View className="mt-[20px] gap-[10px]">
             <BotonDegradado texto={textoAceptar} onPress={onAceptar} />
             {textoCancelar && onCancelar ? <BotonDegradado texto={textoCancelar} onPress={onCancelar} secundario /> : null}

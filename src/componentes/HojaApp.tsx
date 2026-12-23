@@ -39,12 +39,12 @@ export function HojaApp({ visible, titulo, subtitulo, onCerrar, children, pie }:
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <Animated.View className="bg-[rgba(15,23,42,0.45)]" style={[StyleSheet.absoluteFill, { opacity: anim }]} />
         <Pressable className="flex-1" onPress={onCerrar} accessibilityLabel="Cerrar" accessibilityRole="button" />
-        <Animated.View className="w-full max-w-[640px] self-center bg-white rounded-tl-[28px] rounded-tr-[28px] px-[20px] pt-[10px]" style={{ paddingBottom: 16 + bottom, transform: [{ translateY }] }}>
+        <Animated.View className="w-full max-w-[640px] self-center bg-superficie rounded-tl-[28px] rounded-tr-[28px] px-[20px] pt-[10px]" style={{ paddingBottom: 16 + bottom, transform: [{ translateY }] }}>
           <View className="self-center w-[44px] h-[5px] rounded-[3px] bg-linea mb-[14px]" />
-          <Text className="text-[19px] font-extrabold text-tinta" accessibilityRole="header">
+          <Text className="text-19 font-extrabold text-tinta" accessibilityRole="header">
             {titulo}
           </Text>
-          {subtitulo ? <Text className="text-[14px] text-gris mt-[3px]">{subtitulo}</Text> : null}
+          {subtitulo ? <Text className="text-14 text-gris mt-[3px]">{subtitulo}</Text> : null}
           <ScrollView className="max-h-[460px]" keyboardShouldPersistTaps="handled" contentContainerClassName="pt-[12px]">
             {children}
           </ScrollView>

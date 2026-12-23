@@ -2,13 +2,14 @@ import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Animated, Easing, Pressable, Text, View } from "react-native";
 
-import { colores } from "../tema/tokens";
 import { useReducirMovimiento } from "./useReducirMovimiento";
+import { useColores } from "../tema/useColores";
 
 type Props = { titulo: string; abierto: boolean; onCambio: () => void; children: ReactNode; ultima?: boolean };
 
 /** Pregunta que se abre con una animación de alto y la flecha que gira (preguntas frecuentes). */
 export function Acordeon({ titulo, abierto, onCambio, children, ultima }: Props) {
+  const colores = useColores();
   const reducir = useReducirMovimiento();
   const anim = useRef(new Animated.Value(abierto ? 1 : 0)).current;
   const [altoContenido, setAltoContenido] = useState(0);
@@ -34,7 +35,7 @@ export function Acordeon({ titulo, abierto, onCambio, children, ultima }: Props)
         accessibilityState={{ expanded: abierto }}
         accessibilityLabel={titulo}
       >
-        <Text className="flex-1 text-[15.5px] font-bold text-tinta" style={abierto && { color: colores.carmesiOscuro }}>{titulo}</Text>
+        <Text className="flex-1 text-15.5 font-bold text-tinta" style={abierto && { color: colores.carmesiOscuro }}>{titulo}</Text>
         <Animated.View style={{ transform: [{ rotate }] }}>
           <Ionicons name="chevron-down" size={18} color={abierto ? colores.carmesi : colores.gris} />
         </Animated.View>

@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { forwardRef, useState } from "react";
 import { Pressable, Text, TextInput, View, type TextInputProps } from "react-native";
 
-import { colores } from "../tema/tokens";
+import { useColores } from "../tema/useColores";
 
 type Props = TextInputProps & {
   etiqueta: string;
@@ -14,11 +14,12 @@ type Props = TextInputProps & {
 
 /** Campo en píldora con ícono a la izquierda (Campo de CrucePass). */
 export const Campo = forwardRef<TextInput, Props>(function Campo({ etiqueta, icono, clave, error, style, ...resto }, ref) {
+  const colores = useColores();
   const [visible, setVisible] = useState(false);
   const [foco, setFoco] = useState(false);
   return (
     <View className="mb-[14px]">
-      <View className={`flex-row items-center h-[54px] pl-[6px] pr-[16px] rounded-pildora border-[1.5px] ${foco ? 'border-carmesi bg-white' : 'bg-campo border-transparent'} ${!!error ? 'border-peligro' : ''}`}>
+      <View className={`flex-row items-center h-[54px] pl-[6px] pr-[16px] rounded-pildora border-[1.5px] ${foco ? 'border-carmesi bg-superficie' : 'bg-campo border-transparent'} ${!!error ? 'border-peligro' : ''}`}>
         <View className="w-[42px] h-[42px] rounded-[21px] bg-carmesi-suave items-center justify-center mr-[10px]">
           <Ionicons name={icono} size={18} color={error ? colores.peligro : colores.carmesiOscuro} />
         </View>
@@ -29,7 +30,7 @@ export const Campo = forwardRef<TextInput, Props>(function Campo({ etiqueta, ico
           placeholderTextColor={colores.grisClaro}
           secureTextEntry={clave && !visible}
           autoCapitalize={clave ? "none" : resto.autoCapitalize}
-          className="flex-1 text-[15.5px] text-tinta py-0" style={style}
+          className="flex-1 text-15.5 text-tinta py-0" style={style}
           {...resto}
           onFocus={(e) => {
             setFoco(true);
@@ -52,7 +53,7 @@ export const Campo = forwardRef<TextInput, Props>(function Campo({ etiqueta, ico
         ) : null}
       </View>
       {error ? (
-        <Text className="text-peligro text-[13px] mt-[6px] ml-[18px]" accessibilityLiveRegion="polite">
+        <Text className="text-peligro text-13 mt-[6px] ml-[18px]" accessibilityLiveRegion="polite">
           {error}
         </Text>
       ) : null}

@@ -37,7 +37,7 @@ export function RedesSociales() {
 
   return (
     <View className="items-center pt-[6px] pb-[18px] px-[20px]">
-      <Text className="text-white/70 text-[13px] font-semibold mb-[10px]">Síguenos en redes</Text>
+      <Text className="text-white/70 text-13 font-semibold mb-[10px]">Síguenos en redes</Text>
       <View className="flex-row gap-[12px]">
         {REDES.map((red) => (
           <Pulsa key={red.nombre} onPress={() => abrir(red)} accessibilityRole="link" accessibilityLabel={`Speedy en ${red.nombre}`}>

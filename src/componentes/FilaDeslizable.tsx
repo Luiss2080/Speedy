@@ -53,7 +53,7 @@ export function FilaDeslizable({ children, acciones }: { children: ReactNode; ac
             accessibilityLabel={a.texto}
           >
             <Ionicons name={a.icono} size={22} color={colores.blanco} />
-            <Text className="text-white text-[12px] font-extrabold">{a.texto}</Text>
+            <Text className="text-white text-12 font-extrabold">{a.texto}</Text>
           </Pressable>
         ))}
       </Animated.View>

@@ -26,8 +26,8 @@ export function EstadoVacio({ icono, titulo, mensaje, imagen, accion, onAccion }
           <Ionicons name={icono} size={40} color={colores.carmesi} />
         </View>
       )}
-      <Text className="mt-[14px] text-[17px] font-extrabold text-tinta text-center">{titulo}</Text>
-      {mensaje ? <Text className="mt-[6px] text-[14px] text-gris text-center leading-[20px]">{mensaje}</Text> : null}
+      <Text className="mt-[14px] text-17 font-extrabold text-tinta text-center">{titulo}</Text>
+      {mensaje ? <Text className="mt-[6px] text-14 text-gris text-center leading-20">{mensaje}</Text> : null}
       {accion && onAccion ? (
         <View className="mt-[18px] self-stretch">
           <BotonDegradado texto={accion} onPress={onAccion} secundario />

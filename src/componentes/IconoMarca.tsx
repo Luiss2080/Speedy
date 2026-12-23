@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 
-import { colores, degradadoMarca } from "../tema/tokens";
+import { degradadoMarca } from "../tema/tokens";
+import { useColores } from "../tema/useColores";
 
 type Props = {
   icono: keyof typeof Ionicons.glyphMap;
@@ -13,6 +14,7 @@ type Props = {
 
 /** Ícono blanco dentro de un cuadrado redondeado con degradado (IconoVerde de CrucePass). */
 export function IconoMarca({ icono, tam = 48, oscuro }: Props) {
+  const colores = useColores();
   return (
     <LinearGradient
       colors={oscuro ? [colores.tinta, colores.tintaFuerte] : [degradadoMarca[0], degradadoMarca[2]]}

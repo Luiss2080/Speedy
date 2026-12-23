@@ -32,10 +32,10 @@ export function BannerPromo({ etiqueta, titulo, detalle, icono, colores: tonos, 
         <View className="absolute -right-[30px] -top-[30px] w-[150px] h-[150px] rounded-[75px] bg-[rgba(255,255,255,0.14)]" />
         <View className="flex-1">
           <View className="self-start bg-white rounded-pildora px-[10px] py-[3px] mb-[8px]">
-            <Text className="text-carmesi-oscuro font-extrabold text-[11.5px]">{etiqueta}</Text>
+            <Text className="text-carmesi-fijo font-extrabold text-11.5">{etiqueta}</Text>
           </View>
-          <Text className="text-white text-[20px] font-extrabold">{titulo}</Text>
-          <Text className="text-[rgba(255,255,255,0.9)] text-[13.5px] mt-[2px]">{detalle}</Text>
+          <Text className="text-white text-20 font-extrabold">{titulo}</Text>
+          <Text className="text-[rgba(255,255,255,0.9)] text-13.5 mt-[2px]">{detalle}</Text>
         </View>
         <FontAwesome5 name={icono} size={56} color="rgba(255,255,255,0.9)" />
       </LinearGradient>

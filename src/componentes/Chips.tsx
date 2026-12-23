@@ -21,13 +21,13 @@ export function Chips<T extends string>({ opciones, valor, onCambio, desplazable
         key={o.id}
         escala={0.94}
         onPress={() => onCambio(o.id)}
-        className={`flex-row items-center gap-[6px] px-[14px] h-[40px] rounded-pildora border ${activo ? 'bg-carmesi border-carmesi' : 'bg-white border-linea'}`}
+        className={`flex-row items-center gap-[6px] px-[14px] h-[40px] rounded-pildora border ${activo ? 'bg-carmesi border-carmesi' : 'bg-superficie border-linea'}`}
         accessibilityRole="button"
         accessibilityState={{ selected: activo }}
         accessibilityLabel={o.texto}
       >
         {o.imagen ? <Image source={o.imagen} style={estilos.imagen} /> : null}
-        <Text className="text-[14px] font-bold text-tinta" style={activo && { color: colores.blanco }}>{o.texto}</Text>
+        <Text className="text-14 font-bold text-tinta" style={activo && { color: colores.blanco }}>{o.texto}</Text>
       </Pulsa>
     );
   });

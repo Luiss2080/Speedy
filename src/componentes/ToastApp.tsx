@@ -63,7 +63,7 @@ export function ToastApp() {
         className="self-center w-[92%] max-w-[520px] flex-row items-center gap-[10px] py-[14px] px-[16px] rounded-boton bg-tinta-fuerte" style={[sombraToast, { marginBottom: 76 + bottom, opacity: anim, transform: [{ translateY }] }]}
       >
         <Ionicons name={ICONOS[visible.tipo]} size={22} color={COLOR_ICONO[visible.tipo]} />
-        <Text className="flex-1 text-white text-[14.5px] leading-[19px]">{visible.texto}</Text>
+        <Text className="flex-1 text-white text-14.5 leading-19">{visible.texto}</Text>
         {visible.accion && visible.onAccion ? (
           <Pressable
             onPress={() => {
@@ -74,7 +74,7 @@ export function ToastApp() {
             accessibilityRole="button"
             accessibilityLabel={visible.accion}
           >
-            <Text className="text-naranja-claro font-extrabold text-[14.5px]">{visible.accion}</Text>
+            <Text className="text-naranja-claro font-extrabold text-14.5">{visible.accion}</Text>
           </Pressable>
         ) : null}
       </Animated.View>

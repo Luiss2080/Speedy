@@ -56,17 +56,17 @@ export function EncabezadoApp({ etiqueta, titulo, subtitulo, avatar, acciones = 
             {avatar.uri ? (
               <Image source={{ uri: avatar.uri }} style={estilos.foto} />
             ) : (
-              <Text className="text-white text-[21px] font-extrabold">{(avatar.inicial || "?").slice(0, 1).toUpperCase()}</Text>
+              <Text className="text-white text-21 font-extrabold">{(avatar.inicial || "?").slice(0, 1).toUpperCase()}</Text>
             )}
           </View>
         ) : null}
         <View className="flex-1">
-          {etiqueta ? <Text className="text-[rgba(255,255,255,0.85)] text-[13.5px]">{etiqueta}</Text> : null}
-          <Text className="text-white text-[22px] font-extrabold" numberOfLines={1} accessibilityRole="header">
+          {etiqueta ? <Text className="text-[rgba(255,255,255,0.85)] text-13.5">{etiqueta}</Text> : null}
+          <Text className="text-white text-22 font-extrabold" numberOfLines={1} accessibilityRole="header">
             {titulo}
           </Text>
           {subtitulo ? (
-            <Text className="text-[rgba(255,255,255,0.85)] text-[13.5px] mt-[1px]" numberOfLines={1}>
+            <Text className="text-[rgba(255,255,255,0.85)] text-13.5 mt-[1px]" numberOfLines={1}>
               {subtitulo}
             </Text>
           ) : null}
@@ -93,7 +93,7 @@ export function BotonRedondo({ icono, etiqueta, onPress, insignia }: AccionEncab
       <Ionicons name={icono} size={22} color={colores.blanco} />
       {insignia ? (
         <View className="absolute -top-[2px] -right-[2px] min-w-[18px] h-[18px] rounded-[9px] px-[4px] bg-white items-center justify-center">
-          <Text className="text-carmesi-oscuro text-[11px] font-extrabold">{insignia > 9 ? "9+" : insignia}</Text>
+          <Text className="text-carmesi-fijo text-11 font-extrabold">{insignia > 9 ? "9+" : insignia}</Text>
         </View>
       ) : null}
     </Pressable>

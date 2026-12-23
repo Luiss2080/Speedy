@@ -22,7 +22,7 @@ type Props = {
 /** Tarjeta blanca con esquinas de 24 y sombra suave (Hoja de CrucePass). */
 export function Hoja({ children, relleno = 16, radio = radios.tarjeta, esquina, onPress, etiqueta, style, className }: Props) {
   const contenido = (
-    <View className={"bg-white " + (className ?? "")} style={[sombra, { borderRadius: radio }, style]}>
+    <View className={"bg-superficie " + (className ?? "")} style={[sombra, { borderRadius: radio }, style]}>
       <View className="overflow-hidden" style={{ borderRadius: radio }}>
         {esquina ? (
           <LinearGradient

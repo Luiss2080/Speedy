@@ -41,7 +41,7 @@ export function Pantalla({ children, pie, solape = 28, recargando, onRecargar, .
         </View>
       </ScrollView>
       {pie ? (
-        <View className="px-[20px] pt-[12px] bg-white border-t-hairline border-t-linea" style={{ paddingBottom: 12 + bottom }}>
+        <View className="px-[20px] pt-[12px] bg-superficie border-t-hairline border-t-linea" style={{ paddingBottom: 12 + bottom }}>
           <View className="w-full self-center" style={{ maxWidth: ANCHO_MAXIMO }}>{pie}</View>
         </View>
       ) : null}

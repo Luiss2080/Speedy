@@ -4,6 +4,7 @@ import Svg, { Circle, Defs, G, LinearGradient, Rect, Stop } from "react-native-s
 
 import { colores } from "../tema/tokens";
 import { useReducirMovimiento } from "./useReducirMovimiento";
+import { useColores } from "../tema/useColores";
 
 /** Avance de 0 a 1 al aparecer (los gráficos crecen); con «reducir movimiento» queda en 1. */
 function useCrecer(clave: string, duracion = 900) {
@@ -32,6 +33,7 @@ export type Barra = { etiqueta: string; valor: number; detalle?: string };
 
 /** Barras verticales con el degradado de marca; la más alta va resaltada. */
 export function GraficoBarras({ datos, alto = 150, formato = (n: number) => String(n) }: { datos: Barra[]; alto?: number; formato?: (n: number) => string }) {
+  const colores = useColores();
   const p = useCrecer(datos.map((d) => d.valor).join(","));
   const [ancho, setAncho] = useState(0);
   const max = Math.max(1, ...datos.map((d) => d.valor));
@@ -44,7 +46,7 @@ export function GraficoBarras({ datos, alto = 150, formato = (n: number) => Stri
     <View accessible accessibilityLabel={`Gráfico de barras. ${resumen}`} onLayout={(e) => setAncho(e.nativeEvent.layout.width)}>
       <View className="flex-row h-[18px]">
         {datos.map((d, i) => (
-          <Text key={d.etiqueta} className="text-[10.5px] font-bold text-gris text-center" style={{ width: anchoBarra, marginLeft: i ? hueco : 0, opacity: p }} numberOfLines={1}>
+          <Text key={d.etiqueta} className="text-10.5 font-bold text-gris text-center" style={{ width: anchoBarra, marginLeft: i ? hueco : 0, opacity: p }} numberOfLines={1}>
             {d.valor ? formato(d.valor) : ""}
           </Text>
         ))}
@@ -77,7 +79,7 @@ export function GraficoBarras({ datos, alto = 150, formato = (n: number) => Stri
       )}
       <View className="flex-row mt-[8px]">
         {datos.map((d, i) => (
-          <Text key={d.etiqueta} className="text-[12px] text-gris text-center font-semibold" style={{ width: anchoBarra, marginLeft: i ? hueco : 0 }} numberOfLines={1}>
+          <Text key={d.etiqueta} className="text-12 text-gris text-center font-semibold" style={{ width: anchoBarra, marginLeft: i ? hueco : 0 }} numberOfLines={1}>
             {d.etiqueta}
           </Text>
         ))}
@@ -87,7 +89,8 @@ export function GraficoBarras({ datos, alto = 150, formato = (n: number) => Stri
 }
 
 export type Porcion = { etiqueta: string; valor: number };
-export const PALETA_DONA = [colores.carmesi, colores.naranja, colores.tinta, "#F59E0B", colores.grisClaro, colores.carmesiOscuro];
+// Colores fijos que se distinguen bien sobre fondo claro y oscuro.
+export const PALETA_DONA = [colores.carmesi, colores.naranja, "#0EA5E9", "#F59E0B", "#94A3B8", "#C21833"];
 
 /** Dona con leyenda; los arcos se dibujan al aparecer. */
 export function GraficoDona({
@@ -103,6 +106,7 @@ export function GraficoDona({
   subCentro?: string;
   formato?: (n: number) => string;
 }) {
+  const colores = useColores();
   const p = useCrecer(datos.map((d) => d.valor).join(","), 1100);
   const grosor = 18;
   const r = (tam - grosor) / 2;
@@ -140,10 +144,10 @@ export function GraficoDona({
         </Svg>
         {centro ? (
           <View className="items-center justify-center px-[24px]" style={StyleSheet.absoluteFill} pointerEvents="none">
-            <Text className="text-[17px] font-extrabold text-tinta" numberOfLines={1}>
+            <Text className="text-17 font-extrabold text-tinta" numberOfLines={1}>
               {centro}
             </Text>
-            {subCentro ? <Text className="text-[11.5px] text-gris">{subCentro}</Text> : null}
+            {subCentro ? <Text className="text-11.5 text-gris">{subCentro}</Text> : null}
           </View>
         ) : null}
       </View>
@@ -151,10 +155,10 @@ export function GraficoDona({
         {datos.map((d, i) => (
           <View key={d.etiqueta} className="flex-row items-center gap-[8px]">
             <View className="w-[10px] h-[10px] rounded-[5px]" style={{ backgroundColor: PALETA_DONA[i % PALETA_DONA.length] }} />
-            <Text className="flex-1 text-[13.5px] text-tinta font-semibold" numberOfLines={1}>
+            <Text className="flex-1 text-13.5 text-tinta font-semibold" numberOfLines={1}>
               {d.etiqueta}
             </Text>
-            <Text className="text-[13.5px] text-gris font-bold">{Math.round((d.valor / total) * 100)}%</Text>
+            <Text className="text-13.5 text-gris font-bold">{Math.round((d.valor / total) * 100)}%</Text>
           </View>
         ))}
       </View>

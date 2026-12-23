@@ -1,12 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { AccesoRapido, Aparece, Aviso, BotonDegradado, Cargando, ChipEstado, EstadoVacio, Grilla, Hoja, IconoMarca, Interruptor, Pantalla, TituloSeccion } from "../../componentes";
 import { API_URL } from "../../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../../stores/useAuthStore";
-import { colores, formatoMonto, radios } from "../../tema/tokens";
+import { colores, formatoMonto } from "../../tema/tokens";
 import { saludoPorHora } from "../../utils/saludo";
 import { imagenes } from "../../tema/imagenes";
 
@@ -60,11 +60,11 @@ export default function RepartidorInicioVista() {
     >
       <Aparece>
         <Hoja esquina relleno={18}>
-          <View style={estilos.filaEstado}>
+          <View className="flex-row items-center gap-[12px]">
             <IconoMarca icono={conectado ? "bicycle" : "moon-outline"} tam={52} oscuro={!conectado} />
-            <View style={{ flex: 1 }}>
-              <Text style={estilos.estadoTitulo}>{conectado ? "Disponible" : "Fuera de turno"}</Text>
-              <Text style={estilos.estadoDetalle}>
+            <View className="flex-1">
+              <Text className="text-[18px] font-extrabold text-tinta">{conectado ? "Disponible" : "Fuera de turno"}</Text>
+              <Text className="text-[13.5px] text-gris mt-[2px]">
                 {conectado ? "Te avisaremos cuando haya pedidos cerca." : "Conéctate para ver pedidos nuevos."}
               </Text>
             </View>
@@ -74,7 +74,7 @@ export default function RepartidorInicioVista() {
               accessibilityLabel="Recibir pedidos"
             />
           </View>
-          <View style={estilos.datos}>
+          <View className="flex-row gap-[10px] mt-[16px]">
             <Dato icono="cube-outline" valor={String(pedidos.length)} texto="Pedidos disponibles" />
             <Dato icono="cash-outline" valor={formatoMonto(totalDisponible)} texto="En pedidos abiertos" />
           </View>
@@ -82,14 +82,14 @@ export default function RepartidorInicioVista() {
       </Aparece>
 
       <TituloSeccion titulo="Accesos rápidos" />
-      <Aparece indice={1} style={estilos.accesos}>
-        <View style={{ flex: 1 }}>
+      <Aparece indice={1} className="flex-row gap-[10px]">
+        <View className="flex-1">
           <AccesoRapido icono="navigate-outline" titulo="Entrega" detalle="Pedido en curso" onPress={() => router.push("/repartidor/entrega" as any)} />
         </View>
-        <View style={{ flex: 1 }}>
+        <View className="flex-1">
           <AccesoRapido icono="wallet-outline" titulo="Ganancias" detalle="Tu semana" onPress={() => router.push("/(driver-tabs)/ganancias" as any)} />
         </View>
-        <View style={{ flex: 1 }}>
+        <View className="flex-1">
           <AccesoRapido icono="person-outline" titulo="Perfil" detalle="Tus datos" onPress={() => router.push("/(driver-tabs)/perfil" as any)} />
         </View>
       </Aparece>
@@ -105,22 +105,22 @@ export default function RepartidorInicioVista() {
         <EstadoVacio icono="cafe-outline" imagen={imagenes.buscandoPedidos} titulo="Buscando pedidos cerca de ti" mensaje="Tira hacia abajo para actualizar." />
       ) : (
         <Grilla>{pedidos.map((p, i) => (
-          <Aparece key={p.id} indice={i} style={{ marginBottom: 12 }}>
+          <Aparece key={p.id} indice={i} className="mb-[12px]">
             <Hoja relleno={16}>
-              <View style={estilos.filaPedido}>
-                <View style={{ flex: 1 }}>
-                  <Text style={estilos.pedidoTitulo}>Pedido #{p.id}</Text>
-                  <Text style={estilos.pedidoDetalle} numberOfLines={1}>
+              <View className="flex-row items-center">
+                <View className="flex-1">
+                  <Text className="text-[16.5px] font-extrabold text-tinta">Pedido #{p.id}</Text>
+                  <Text className="text-[13.5px] text-gris mt-[2px]" numberOfLines={1}>
                     {p.restaurante_nombre || "Restaurante"}
                   </Text>
                 </View>
-                <Text style={estilos.pedidoMonto}>{formatoMonto(parseFloat(p.total_final) || 0)}</Text>
+                <Text className="text-[18px] font-extrabold text-carmesi-oscuro">{formatoMonto(parseFloat(p.total_final) || 0)}</Text>
               </View>
               {/* Cómo va la cocina: así el repartidor sabe si el pedido ya está listo para recoger. */}
-              <View style={estilos.filaChip}>
+              <View className="flex-row mt-[8px]">
                 <ChipEstado estado={p.estado} />
               </View>
-              <View style={{ marginTop: 14 }}>
+              <View className="mt-[14px]">
                 <BotonDegradado
                   texto="Ver y aceptar"
                   icono="checkmark-circle-outline"
@@ -137,37 +137,12 @@ export default function RepartidorInicioVista() {
 
 function Dato({ icono, valor, texto }: { icono: keyof typeof Ionicons.glyphMap; valor: string; texto: string }) {
   return (
-    <View style={estilos.dato}>
+    <View className="flex-1 flex-row items-center gap-[10px] bg-[#EDF1F4] rounded-tarjeta px-[14px] py-[10px]">
       <Ionicons name={icono} size={22} color={colores.carmesi} />
       <View>
-        <Text style={estilos.datoValor}>{valor}</Text>
-        <Text style={estilos.datoTexto}>{texto}</Text>
+        <Text className="text-[17px] font-extrabold text-tinta">{valor}</Text>
+        <Text className="text-[12px] text-gris">{texto}</Text>
       </View>
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  filaEstado: { flexDirection: "row", alignItems: "center", gap: 12 },
-  estadoTitulo: { fontSize: 18, fontWeight: "800", color: colores.tinta },
-  estadoDetalle: { fontSize: 13.5, color: colores.gris, marginTop: 2 },
-  datos: { flexDirection: "row", gap: 10, marginTop: 16 },
-  dato: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    backgroundColor: "#EDF1F4",
-    borderRadius: radios.tarjeta,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-  },
-  datoValor: { fontSize: 17, fontWeight: "800", color: colores.tinta },
-  datoTexto: { fontSize: 12, color: colores.gris },
-  accesos: { flexDirection: "row", gap: 10 },
-  filaPedido: { flexDirection: "row", alignItems: "center" },
-  pedidoTitulo: { fontSize: 16.5, fontWeight: "800", color: colores.tinta },
-  pedidoDetalle: { fontSize: 13.5, color: colores.gris, marginTop: 2 },
-  filaChip: { flexDirection: "row", marginTop: 8 },
-  pedidoMonto: { fontSize: 18, fontWeight: "800", color: colores.carmesiOscuro },
-});

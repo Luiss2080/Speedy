@@ -61,10 +61,14 @@ function createPedidosRepartidorRouter(pool) {
       }
       // Si la cocina ya empezó (preparando / listo_recojo) se respeta su estado; si no, queda confirmado.
       const estado = p.estado === "pendiente" ? "confirmado" : p.estado;
-      await pool.query(
-        "UPDATE pedidos SET repartidor_id = ?, conductor_id = ?, estado = ? WHERE id = ? AND (repartidor_id IS NULL OR repartidor_id = ?)",
-        [yo, yo, estado, p.id, yo],
+      // El WHERE repite las condiciones: si otro repartidor lo tomó en el mismo instante, no se cambia nada.
+      const [r] = await pool.query(
+        "UPDATE pedidos SET repartidor_id = ?, conductor_id = ?, estado = ? WHERE id = ? AND estado = ? AND (repartidor_id IS NULL OR repartidor_id = ?)",
+        [yo, yo, estado, p.id, p.estado, yo],
       );
+      if (!r || !r.affectedRows) {
+        return res.status(409).json({ success: false, message: "Otro repartidor ya tomó este pedido." });
+      }
       await pool.query("UPDATE repartidores SET estado = 'ocupado' WHERE id = ?", [yo]);
       await avisarCambioPedido(pool, p.id, "confirmado");
       res.json({ success: true, id: p.id, estado });
@@ -84,12 +88,13 @@ function createPedidosRepartidorRouter(pool) {
       if (p.repartidor_id !== yo) return res.status(403).json({ success: false, message: "Este pedido no es tuyo." });
       const motivo = motivoRechazo(p, estado);
       if (motivo) return res.status(409).json({ success: false, message: motivo });
-      if (estado === "entregado") {
-        await pool.query("UPDATE pedidos SET estado = 'entregado', fecha_entrega_real = NOW() WHERE id = ?", [p.id]);
-        await pool.query("UPDATE repartidores SET estado = 'disponible' WHERE id = ?", [yo]);
-      } else {
-        await pool.query("UPDATE pedidos SET estado = ? WHERE id = ?", [estado, p.id]);
-      }
+      // Solo cambia si el pedido sigue en el estado leído (la cocina pudo cancelarlo mientras tanto).
+      const [r] =
+        estado === "entregado"
+          ? await pool.query("UPDATE pedidos SET estado = 'entregado', fecha_entrega_real = NOW() WHERE id = ? AND estado = ?", [p.id, p.estado])
+          : await pool.query("UPDATE pedidos SET estado = ? WHERE id = ? AND estado = ?", [estado, p.id, p.estado]);
+      if (!r || !r.affectedRows) return res.status(409).json({ success: false, message: "El pedido cambió mientras tanto. Vuelve a cargarlo." });
+      if (estado === "entregado") await pool.query("UPDATE repartidores SET estado = 'disponible' WHERE id = ?", [yo]);
       await avisarCambioPedido(pool, p.id, estado);
       res.json({ success: true, id: p.id, estado });
     } catch (e) {

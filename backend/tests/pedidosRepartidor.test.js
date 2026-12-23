@@ -38,13 +38,24 @@ async function start(pool) {
 }
 
 const token = signToken({ id: 7 });
-const conPedido = (p) =>
+const conPedido = (p, libre = true) =>
   fakePool({
     "FROM repartidores WHERE usuario_id": () => [{ id: 3 }],
     "FROM pedidos p LEFT JOIN restaurantes": () => (p ? [p] : []),
+    "UPDATE pedidos": () => ({ affectedRows: libre ? 1 : 0 }),
   });
 
 describe("repartidor acepta un pedido", () => {
+  test("dos repartidores a la vez: el segundo recibe 409 y no queda ocupado", async () => {
+    // El UPDATE condicionado no cambia ninguna fila: otro lo tomó entre la lectura y la escritura.
+    const pool = conPedido({ id: 1, estado: "pendiente", repartidor_id: null }, false);
+    const s = await start(pool);
+    const r = await s.call("/api/pedidos/1/aceptar", {}, token);
+    assert.equal(r.status, 409);
+    assert.ok(!pool.calls.some((c) => c.sql.includes("UPDATE repartidores")));
+    s.close();
+  });
+
   test("sin token: 401", async () => {
     const s = await start(conPedido({ id: 1, estado: "pendiente" }));
     assert.equal((await s.call("/api/pedidos/1/aceptar")).status, 401);
@@ -64,7 +75,7 @@ describe("repartidor acepta un pedido", () => {
     assert.equal(r.status, 200);
     assert.equal(r.body.estado, "confirmado");
     const upd = pool.calls.find((c) => c.sql.startsWith("UPDATE pedidos"));
-    assert.deepEqual(upd.params, [3, 3, "confirmado", 1, 3]);
+    assert.deepEqual(upd.params, [3, 3, "confirmado", 1, "pendiente", 3]);
     s.close();
   });
 
@@ -128,7 +139,7 @@ describe("repartidor avanza el estado", () => {
     const s = await start(pool);
     const r = await s.call("/api/pedidos/1/estado", { estado: "en_camino" }, token);
     assert.equal(r.status, 200);
-    assert.deepEqual(pool.calls.find((c) => c.sql.startsWith("UPDATE pedidos")).params, ["en_camino", 1]);
+    assert.deepEqual(pool.calls.find((c) => c.sql.startsWith("UPDATE pedidos")).params, ["en_camino", 1, "listo_recojo"]);
     s.close();
   });
 

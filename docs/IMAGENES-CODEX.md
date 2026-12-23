@@ -316,6 +316,21 @@ Ilustración plana minimalista para el estado vacío de una app móvil, estilo �
 
 ---
 
+## 9. Onboarding y soporte (segunda vuelta)
+
+Mismo estilo común de la sección 5 (plano con volumen suave, paleta carmesí #E11D48, naranja #FF7A18, tinta #1E293B, crema #FFF4EC y gris #DCE3E9, sombra elíptica, fondo transparente, sin texto, personas sin rasgos faciales). Se pegan al final las restricciones de la sección 1.
+
+- **Generar:** 1024×1024. **Final:** 600×600, PNG transparente.
+
+| Archivo | Uso | Escena |
+|---|---|---|
+| `onboarding/onboarding-1.png` | `src/vistas/OnboardingVista.tsx`, paso 1 «Todo lo que te gusta» | `Un teléfono móvil estilizado del que salen flotando una hamburguesa, una porción de pizza, un vaso de bebida sin marca y un bowl de ensalada, con destellos naranjas.` |
+| `onboarding/onboarding-2.png` | `OnboardingVista.tsx`, paso 2 «Síguelo en vivo» | `Un mapa plegado estilizado con una ruta curva punteada carmesí, un pin de tienda al inicio, un pin de casa al final y una pequeña moto de reparto con caja térmica carmesí a mitad de camino.` |
+| `onboarding/onboarding-3.png` | `OnboardingVista.tsx`, paso 3 «Paga como quieras» | `Una bolsa de delivery carmesí con un rayo naranja, al lado una tarjeta bancaria lisa sin logos y unas monedas, con un check blanco dentro de un círculo carmesí encima.` |
+| `vacios/vacio-reclamos.png` | `src/vistas/ReclamosVista.tsx`, sin reclamos | `Un portapapeles con una lista de tres casillas marcadas con check carmesí y un pequeño globo de diálogo naranja con un corazón.` |
+
+---
+
 ## 7. Checklist al recibir las imágenes
 
 - [ ] Los nombres y rutas coinciden con este documento (`assets/images/` y `assets/images/comida/`).

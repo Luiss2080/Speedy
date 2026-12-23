@@ -168,7 +168,7 @@ export default function SeguimientoVista() {
                     <Text className="text-[15px] font-bold text-tinta">{formatoMonto((Number(it.precio_unitario) || 0) * (Number(it.cantidad) || 0))}</Text>
                   </View>
                 ))}
-                <View className="bg-linea my-[10px]" style={estilos.separador} />
+                <View className="bg-linea my-[10px] h-hairline" />
                 {Number(pedido.costo_envio) ? <Fila texto="Envío" valor={formatoMonto(Number(pedido.costo_envio))} /> : null}
                 <Fila texto="Pago" valor={pedido.metodo_pago || "Efectivo"} />
                 <Fila texto="Total" valor={formatoMonto(Number(pedido.total_final) || 0)} fuerte />
@@ -204,5 +204,4 @@ function Fila({ texto, valor, fuerte }: { texto: string; valor: string; fuerte?:
 const estilos = StyleSheet.create({
   ilustracion: { width: "100%", height: 170, marginBottom: 8 },
   repartidor: { width: 52, height: 52, borderRadius: 26, backgroundColor: colores.carmesiSuave },
-  separador: { height: StyleSheet.hairlineWidth },
 });

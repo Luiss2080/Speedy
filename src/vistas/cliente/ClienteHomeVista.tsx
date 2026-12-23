@@ -17,8 +17,10 @@ import {
   TituloSeccion,
 } from "../../componentes";
 import { useCarrito } from "../../context/ContextoCarrito";
+import { useSinLeer } from "../../controladores/useSinLeer";
 import { cargarInicio } from "../../servicios/BaseDeDatos";
 import { useAuthStore } from "../../stores/useAuthStore";
+import { usePreferencias } from "../../stores/usePreferencias";
 import { colores, formatoMonto, radios, sombra } from "../../tema/tokens";
 import { saludoPorHora } from "../../utils/saludo";
 import { fuenteImagen, imagenes } from "../../tema/imagenes";
@@ -34,6 +36,13 @@ export default function ClienteHomeVista() {
   const { width } = useWindowDimensions();
   const { user } = useAuthStore();
   const { cantidadItems } = useCarrito();
+  const sinLeer = useSinLeer();
+  const cargarPreferencias = usePreferencias((s) => s.cargar);
+
+  // Las preferencias de la cuenta (avisos, vibración, animaciones) se traen al entrar.
+  useEffect(() => {
+    if (user) cargarPreferencias();
+  }, [user, cargarPreferencias]);
 
   const [categorias, setCategorias] = useState<any[]>([]);
   const [restaurantes, setRestaurantes] = useState<any[]>([]);
@@ -83,7 +92,7 @@ export default function ClienteHomeVista() {
       subtitulo="¿Qué se te antoja hoy?"
       avatar={{ inicial: nombre, uri: user?.avatar }}
       acciones={[
-        { icono: "notifications-outline", etiqueta: "Notificaciones", onPress: () => router.push("/notificaciones" as any) },
+        { icono: "notifications-outline", etiqueta: "Notificaciones", onPress: () => router.push("/notificaciones" as any), insignia: sinLeer },
         { icono: "bag-handle-outline", etiqueta: "Carrito", onPress: () => router.push("/carrito" as any), insignia: cantidadItems },
       ]}
       imagen={imagenes.cabeceraInicio}

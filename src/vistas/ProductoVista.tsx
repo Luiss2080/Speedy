@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useRouter } from "expo-router";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 
 import { Aparece, Aviso, BotonDegradado, Cargando, EstadoVacio, Hoja, Pantalla, TituloSeccion } from "../componentes";
 import { useProductoControlador } from "../controladores/useProductoControlador";
@@ -78,7 +78,7 @@ export default function ProductoVista() {
                         <Pressable
                           key={e.id}
                           onPress={() => c.toggleExtra(e.id)}
-                          style={[estilos.extra, i < p.extrasDisponibles!.length - 1 && estilos.linea]}
+                          className={`flex-row items-center gap-[12px] min-h-[52px] px-[8px] ${i < p.extrasDisponibles!.length - 1 ? 'border-b-hairline border-b-linea' : ''}`}
                           accessibilityRole="checkbox"
                           accessibilityState={{ checked: marcado }}
                           accessibilityLabel={`${e.nombre}${e.precio ? `, más ${formatoMonto(e.precio)}` : ""}`}
@@ -100,7 +100,7 @@ export default function ProductoVista() {
             <Aparece indice={2}>
               <Hoja relleno={14}>
                 <TextInput
-                  className="min-h-[80px] text-[15px] text-tinta bg-campo rounded-campo p-[12px]" style={estilos.notas}
+                  className="min-h-[80px] text-[15px] text-tinta bg-campo rounded-campo p-[12px] align-top"
                   placeholder="Por ejemplo: sin cebolla, salsa aparte…"
                   placeholderTextColor={colores.grisClaro}
                   multiline
@@ -142,9 +142,3 @@ function BotonCantidad({ icono, etiqueta, onPress, deshabilitado }: { icono: "ad
     </Pressable>
   );
 }
-
-const estilos = StyleSheet.create({
-  extra: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52, paddingHorizontal: 8 },
-  linea: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colores.linea },
-  notas: { textAlignVertical: "top" },
-});

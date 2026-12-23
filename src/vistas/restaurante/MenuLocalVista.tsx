@@ -65,7 +65,7 @@ export default function MenuLocalVista() {
       solape={32}
     >
       {error ? (
-        <View style={{ marginBottom: 12 }}>
+        <View className="mb-[12px]">
           <Aviso tipo="error" texto={error} />
         </View>
       ) : null}
@@ -80,16 +80,16 @@ export default function MenuLocalVista() {
           <View key={seccion}>
             <TituloSeccion titulo={seccion} />
             {<Grilla>{lista.map((p, i) => (
-              <Aparece key={p.id} indice={si + i} style={{ marginBottom: 10 }}>
+              <Aparece key={p.id} indice={si + i} className="mb-[10px]">
                 <Hoja relleno={10}>
-                  <View style={estilos.fila}>
+                  <View className="flex-row items-center gap-[12px]">
                     <Image source={fuenteImagen(p.imagen, "producto", p.nombre)} style={[estilos.foto, !p.disponible && { opacity: 0.45 }]} />
-                    <View style={{ flex: 1 }}>
-                      <Text style={estilos.nombre} numberOfLines={2}>
+                    <View className="flex-1">
+                      <Text className="text-[15px] font-bold text-tinta" numberOfLines={2}>
                         {p.nombre}
                       </Text>
-                      <Text style={estilos.precio}>{formatoMonto(Number(p.precio) || 0)}</Text>
-                      <Text style={[estilos.estado, { color: p.disponible ? colores.exito : colores.peligro }]}>
+                      <Text className="text-[14px] font-extrabold text-carmesi-oscuro mt-[2px]">{formatoMonto(Number(p.precio) || 0)}</Text>
+                      <Text className="text-[12px] font-bold mt-[2px]" style={{ color: p.disponible ? colores.exito : colores.peligro }}>
                         {p.disponible ? "Disponible" : "Agotado"}
                       </Text>
                     </View>
@@ -110,9 +110,5 @@ export default function MenuLocalVista() {
 }
 
 const estilos = StyleSheet.create({
-  fila: { flexDirection: "row", alignItems: "center", gap: 12 },
   foto: { width: 64, height: 64, borderRadius: 16 },
-  nombre: { fontSize: 15, fontWeight: "700", color: colores.tinta },
-  precio: { fontSize: 14, fontWeight: "800", color: colores.carmesiOscuro, marginTop: 2 },
-  estado: { fontSize: 12, fontWeight: "700", marginTop: 2 },
 });

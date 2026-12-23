@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { RefreshControl, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { colores } from "../tema/tokens";
@@ -37,19 +37,14 @@ export function Pantalla({ children, pie, solape = 28, recargando, onRecargar, .
         <EncabezadoApp {...cabecera} />
         {/* En tablet el contenido queda centrado con un ancho máximo. */}
         <View className="bg-fondo rounded-tl-[28px] rounded-tr-[28px] px-[20px] pt-[20px] min-h-[400px]" style={{ marginTop: -solape, zIndex: 1 }}>
-          <View className="w-full self-center" style={estilos.centro}>{children}</View>
+          <View className="w-full self-center" style={{ maxWidth: ANCHO_MAXIMO }}>{children}</View>
         </View>
       </ScrollView>
       {pie ? (
-        <View className="px-[20px] pt-[12px] bg-white" style={[estilos.pie, { paddingBottom: 12 + bottom }]}>
-          <View className="w-full self-center" style={estilos.centro}>{pie}</View>
+        <View className="px-[20px] pt-[12px] bg-white border-t-hairline border-t-linea" style={{ paddingBottom: 12 + bottom }}>
+          <View className="w-full self-center" style={{ maxWidth: ANCHO_MAXIMO }}>{pie}</View>
         </View>
       ) : null}
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  centro: { maxWidth: ANCHO_MAXIMO },
-  pie: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colores.linea },
-});

@@ -42,7 +42,7 @@ function createAuthRouter(pool) {
       if (!user) {
         return res
           .status(401)
-          .json({ success: false, message: "Credenciales inválidas" });
+          .json({ success: false, message: "Usuario o contraseña incorrectos." });
       }
 
       // Upgrade-on-login: las cuentas en texto plano se re-guardan con bcrypt.

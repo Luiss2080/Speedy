@@ -34,22 +34,22 @@ export default function FavoritosVista() {
             onAccion={() => router.push("/(client-tabs)/explorar" as any)}
           />
         ) : (
-          <View style={estilos.grilla}>
+          <View className="flex-row flex-wrap justify-between gap-y-[14px]">
             {favoritos.map((f, i) => (
-              <Aparece key={f.id} indice={i} style={[estilos.celda, { width: celda }]}>
+              <Aparece key={f.id} indice={i} className="w-[48%]" style={{ width: celda }}>
                 <Hoja relleno={0} onPress={() => router.push(`/producto/${f.id}` as any)} etiqueta={`${f.nombre}, ${formatoMonto(Number(f.precio) || 0)}`}>
                   <MarcadorImagen valor={f.imagen} tipo="producto" nombre={f.nombre} style={estilos.foto} />
-                  <View style={{ padding: 12 }}>
-                    <Text style={estilos.nombre} numberOfLines={2}>
+                  <View className="p-[12px]">
+                    <Text className="text-[14.5px] font-bold text-tinta min-h-[38px]" numberOfLines={2}>
                       {f.nombre}
                     </Text>
-                    <Text style={estilos.precio}>{formatoMonto(Number(f.precio) || 0)}</Text>
+                    <Text className="mt-[4px] text-[15px] font-extrabold text-carmesi-oscuro">{formatoMonto(Number(f.precio) || 0)}</Text>
                   </View>
                 </Hoja>
                 {/* El corazón va fuera de la tarjeta pulsable: un botón dentro de otro no es válido en web. */}
                 <Pressable
                   onPress={() => toggleFavorito({ id: f.id, nombre: f.nombre, imagen: f.imagen, precio: f.precio } as any)}
-                  style={estilos.corazon}
+                  className="absolute top-[10px] right-[10px] w-[34px] h-[34px] rounded-[17px] bg-white items-center justify-center"
                   hitSlop={8}
                   accessibilityRole="button"
                   accessibilityLabel={`Quitar ${f.nombre} de favoritos`}
@@ -66,20 +66,5 @@ export default function FavoritosVista() {
 }
 
 const estilos = StyleSheet.create({
-  grilla: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 14 },
-  celda: { width: "48%" },
   foto: { width: "100%", height: 120, borderTopLeftRadius: 24, borderTopRightRadius: 24 },
-  corazon: {
-    position: "absolute",
-    top: 10,
-    right: 10,
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: colores.blanco,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  nombre: { fontSize: 14.5, fontWeight: "700", color: colores.tinta, minHeight: 38 },
-  precio: { marginTop: 4, fontSize: 15, fontWeight: "800", color: colores.carmesiOscuro },
 });

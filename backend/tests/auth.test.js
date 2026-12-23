@@ -114,6 +114,24 @@ describe("auth routes", () => {
     }
   });
 
+  test("después de 8 claves malas el login responde 429, aun con la clave buena", async () => {
+    const pool = fakePool({
+      "FROM usuarios WHERE nombre": (p) => (p[0] === "a@a.com" ? [{ id: 5, password: hash }] : []),
+    });
+    const { call, close } = await start(pool);
+    try {
+      for (let i = 0; i < 8; i++) {
+        assert.equal((await call("POST", "/api/login", { usuario: "a@a.com", password: "mala" })).status, 401);
+      }
+      const r = await call("POST", "/api/login", { usuario: "a@a.com", password: "clave-segura" });
+      assert.equal(r.status, 429);
+      assert.match(r.body.message, /Demasiados intentos/);
+      assert.equal(r.body.token, undefined);
+    } finally {
+      close();
+    }
+  });
+
   test("login rejects a wrong password and an unknown user", async () => {
     const pool = fakePool({
       "FROM usuarios WHERE nombre": (p) => (p[0] === "a@a.com" ? [{ id: 5, password: hash }] : []),

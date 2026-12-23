@@ -22,18 +22,20 @@ export default function CarritoVista() {
   const [codigo, setCodigo] = useState("");
   const [errorCupon, setErrorCupon] = useState<string | null>(null);
 
+  // Las tarjetas se cargan siempre (y otra vez al abrir la hoja), no solo si ya se eligió «Tarjeta»:
+  // antes, con Efectivo elegido, la hoja de pago no mostraba ninguna tarjeta para cambiar.
   useEffect(() => {
-    if (!user || c.metodoPago !== "Tarjeta") return;
+    if (!user) return;
     fetch(`${API_URL}/pagos/${user.id}`, { headers: authHeaders() })
       .then((r) => (r.ok ? r.json() : []))
       .then((d) => {
         const lista = Array.isArray(d) ? d : [];
         setTarjetas(lista);
-        if (lista.length && !c.tarjeta) c.setTarjeta(lista.find((t: any) => t.es_principal) || lista[0]);
+        if (lista.length && !c.tarjeta && c.metodoPago === "Tarjeta") c.setTarjeta(lista.find((t: any) => t.es_principal) || lista[0]);
       })
       .catch(() => setTarjetas([]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, c.metodoPago]);
+  }, [user, c.metodoPago, verTarjetas]);
 
   const aplicar = async () => {
     setErrorCupon(null);

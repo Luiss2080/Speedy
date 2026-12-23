@@ -91,29 +91,29 @@ export default function CarritoVista() {
                 {c.items.map((i, n) => (
                   <View key={i.id} style={[estilos.item, n < c.items.length - 1 && estilos.linea]}>
                     <MarcadorImagen valor={i.imagen} tipo="producto" nombre={i.nombre} style={estilos.foto} />
-                    <View style={{ flex: 1 }}>
-                      <Text style={estilos.nombre} numberOfLines={2}>
+                    <View className="flex-1">
+                      <Text className="text-[15.5px] font-extrabold text-tinta" numberOfLines={2}>
                         {i.nombre}
                       </Text>
                       {i.extrasSeleccionados?.length ? (
-                        <Text style={estilos.extras} numberOfLines={2}>
+                        <Text className="text-[12.5px] text-gris mt-[2px]" numberOfLines={2}>
                           {i.extrasSeleccionados.map((e) => e.nombre).join(", ")}
                         </Text>
                       ) : null}
                       {i.instrucciones ? (
-                        <Text style={estilos.extras} numberOfLines={1}>
+                        <Text className="text-[12.5px] text-gris mt-[2px]" numberOfLines={1}>
                           «{i.instrucciones}»
                         </Text>
                       ) : null}
-                      <View style={estilos.filaPrecio}>
-                        <Text style={estilos.precio}>{formatoMonto(i.precio * i.cantidad)}</Text>
-                        <View style={estilos.contador}>
+                      <View className="flex-row items-center justify-between mt-[8px]">
+                        <Text className="text-[15.5px] font-extrabold text-carmesi-oscuro">{formatoMonto(i.precio * i.cantidad)}</Text>
+                        <View className="flex-row items-center gap-[6px] bg-carmesi-suave rounded-pildora p-[3px]">
                           <BotonMini
                             icono={i.cantidad === 1 ? "trash-outline" : "remove"}
                             etiqueta={i.cantidad === 1 ? `Quitar ${i.nombre}` : "Uno menos"}
                             onPress={() => (i.cantidad === 1 ? c.eliminarItem(i.id) : c.decrementar(i.id, i.cantidad))}
                           />
-                          <Text style={estilos.cantidad} accessibilityLabel={`Cantidad ${i.cantidad}`}>
+                          <Text className="min-w-[20px] text-center font-extrabold text-tinta" accessibilityLabel={`Cantidad ${i.cantidad}`}>
                             {i.cantidad}
                           </Text>
                           <BotonMini icono="add" etiqueta="Uno más" onPress={() => c.incrementar(i.id, i.cantidad)} />
@@ -126,25 +126,25 @@ export default function CarritoVista() {
             </Aparece>
 
             <TituloSeccion titulo="¿Cómo lo recibes?" />
-            <Aparece indice={1} style={estilos.opciones}>
+            <Aparece indice={1} className="flex-row gap-[12px]">
               {(["delivery", "retiro"] as const).map((t) => {
                 const activo = c.tipoServicio === t;
                 return (
                   <Pressable
                     key={t}
                     onPress={() => c.setTipoServicio(t)}
-                    style={[estilos.opcion, activo && estilos.opcionActiva]}
+                    className={`flex-1 items-center gap-[6px] py-[14px] border-[2px] ${activo ? 'border-carmesi bg-carmesi-suave' : 'bg-white border-linea'}`} style={estilos.opcion}
                     accessibilityRole="radio"
                     accessibilityState={{ checked: activo }}
                   >
                     <Ionicons name={t === "delivery" ? "bicycle" : "storefront"} size={22} color={activo ? colores.carmesi : colores.gris} />
-                    <Text style={[estilos.opcionTexto, activo && { color: colores.carmesiOscuro }]}>{t === "delivery" ? "Delivery" : "Retiro en local"}</Text>
+                    <Text className="text-[14px] font-bold text-gris" style={activo && { color: colores.carmesiOscuro }}>{t === "delivery" ? "Delivery" : "Retiro en local"}</Text>
                   </Pressable>
                 );
               })}
             </Aparece>
 
-            <Aparece indice={2} style={{ marginTop: 12 }}>
+            <Aparece indice={2} className="mt-[12px]">
               <Hoja relleno={12}>
                 {c.tipoServicio === "delivery" ? (
                   <OpcionHoja
@@ -170,17 +170,17 @@ export default function CarritoVista() {
             <Aparece indice={3}>
               <Hoja relleno={14}>
                 {c.cupon ? (
-                  <View style={estilos.cupon}>
+                  <View className="flex-row items-center gap-[10px]">
                     <Ionicons name="pricetag" size={18} color={colores.exito} />
-                    <Text style={estilos.cuponTexto}>Cupón {c.cupon.codigo || ""} aplicado</Text>
+                    <Text className="flex-1 text-[15px] font-bold text-exito">Cupón {c.cupon.codigo || ""} aplicado</Text>
                     <Pressable onPress={c.removerCupon} accessibilityRole="button" accessibilityLabel="Quitar cupón" hitSlop={8}>
-                      <Text style={estilos.quitar}>Quitar</Text>
+                      <Text className="text-[14px] font-bold text-peligro">Quitar</Text>
                     </Pressable>
                   </View>
                 ) : (
-                  <View style={estilos.cupon}>
+                  <View className="flex-row items-center gap-[10px]">
                     <TextInput
-                      style={estilos.cuponCampo}
+                      className="flex-1 h-[48px] rounded-campo bg-campo px-[14px] text-[15px] text-tinta"
                       placeholder="Código de cupón"
                       placeholderTextColor={colores.grisClaro}
                       autoCapitalize="characters"
@@ -189,14 +189,14 @@ export default function CarritoVista() {
                       onSubmitEditing={aplicar}
                       accessibilityLabel="Código de cupón"
                     />
-                    <Pressable onPress={aplicar} style={estilos.aplicar} accessibilityRole="button">
-                      <Text style={estilos.aplicarTexto}>Aplicar</Text>
+                    <Pressable onPress={aplicar} className="h-[48px] px-[18px] rounded-campo bg-tinta justify-center" accessibilityRole="button">
+                      <Text className="text-white font-extrabold">Aplicar</Text>
                     </Pressable>
                   </View>
                 )}
-                {errorCupon ? <Text style={estilos.errorCupon}>{errorCupon}</Text> : null}
+                {errorCupon ? <Text className="text-peligro text-[13px] mt-[6px]">{errorCupon}</Text> : null}
                 <TextInput
-                  style={estilos.notas}
+                  className="mt-[12px] min-h-[64px] text-[15px] text-tinta bg-campo rounded-campo p-[12px]" style={estilos.notas}
                   placeholder="Notas para el repartidor (timbre, referencia…)"
                   placeholderTextColor={colores.grisClaro}
                   multiline
@@ -214,13 +214,13 @@ export default function CarritoVista() {
                 <Fila texto="Subtotal" valor={formatoMonto(c.subTotal)} />
                 {c.descuento > 0 ? <Fila texto="Descuento" valor={formatoMonto(-c.descuento)} color={colores.exito} /> : null}
                 <Fila texto="Envío" valor={c.envio ? formatoMonto(c.envio) : "Gratis"} />
-                <View style={estilos.separador} />
+                <View className="bg-linea my-[8px]" style={estilos.separador} />
                 <Fila texto="Total" valor={formatoMonto(c.totalPagar)} fuerte />
               </Hoja>
             </Aparece>
 
             {c.falta || c.error ? (
-              <View style={{ marginTop: 14 }}>
+              <View className="mt-[14px]">
                 <Aviso tipo={c.error ? "error" : "info"} texto={c.error || c.falta || ""} />
               </View>
             ) : null}
@@ -294,16 +294,16 @@ export default function CarritoVista() {
 
 function Fila({ texto, valor, fuerte, color }: { texto: string; valor: string; fuerte?: boolean; color?: string }) {
   return (
-    <View style={estilos.fila}>
-      <Text style={[estilos.filaTexto, fuerte && estilos.fuerte]}>{texto}</Text>
-      <Text style={[estilos.filaValor, fuerte && estilos.fuerte, color ? { color } : null]}>{valor}</Text>
+    <View className="flex-row justify-between py-[5px]">
+      <Text className={`${fuerte ? 'text-[18px] font-extrabold text-tinta' : 'text-[15px] text-gris'}`}>{texto}</Text>
+      <Text className={`${fuerte ? 'text-[18px] font-extrabold text-tinta' : 'text-[15px] text-tinta font-semibold'}`} style={color ? { color } : null}>{valor}</Text>
     </View>
   );
 }
 
 function BotonMini({ icono, etiqueta, onPress }: { icono: keyof typeof Ionicons.glyphMap; etiqueta: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} style={estilos.mini} hitSlop={6} accessibilityRole="button" accessibilityLabel={etiqueta}>
+    <Pressable onPress={onPress} className="w-[32px] h-[32px] rounded-campo bg-white items-center justify-center" hitSlop={6} accessibilityRole="button" accessibilityLabel={etiqueta}>
       <Ionicons name={icono} size={16} color={colores.carmesiOscuro} />
     </Pressable>
   );
@@ -313,28 +313,7 @@ const estilos = StyleSheet.create({
   item: { flexDirection: "row", gap: 12, padding: 8, paddingVertical: 12 },
   linea: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colores.linea },
   foto: { width: 72, height: 72, borderRadius: 16 },
-  nombre: { fontSize: 15.5, fontWeight: "800", color: colores.tinta },
-  extras: { fontSize: 12.5, color: colores.gris, marginTop: 2 },
-  filaPrecio: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 8 },
-  precio: { fontSize: 15.5, fontWeight: "800", color: colores.carmesiOscuro },
-  contador: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: colores.carmesiSuave, borderRadius: radios.pildora, padding: 3 },
-  mini: { width: 32, height: 32, borderRadius: 16, backgroundColor: colores.blanco, alignItems: "center", justifyContent: "center" },
-  cantidad: { minWidth: 20, textAlign: "center", fontWeight: "800", color: colores.tinta },
-  opciones: { flexDirection: "row", gap: 12 },
-  opcion: { flex: 1, alignItems: "center", gap: 6, paddingVertical: 14, borderRadius: radios.tarjeta - 6, backgroundColor: colores.blanco, borderWidth: 2, borderColor: colores.linea },
-  opcionActiva: { borderColor: colores.carmesi, backgroundColor: colores.carmesiSuave },
-  opcionTexto: { fontSize: 14, fontWeight: "700", color: colores.gris },
-  cupon: { flexDirection: "row", alignItems: "center", gap: 10 },
-  cuponTexto: { flex: 1, fontSize: 15, fontWeight: "700", color: colores.exito },
-  quitar: { fontSize: 14, fontWeight: "700", color: colores.peligro },
-  cuponCampo: { flex: 1, height: 48, borderRadius: radios.campo, backgroundColor: colores.campo, paddingHorizontal: 14, fontSize: 15, color: colores.tinta },
-  aplicar: { height: 48, paddingHorizontal: 18, borderRadius: radios.campo, backgroundColor: colores.tinta, justifyContent: "center" },
-  aplicarTexto: { color: colores.blanco, fontWeight: "800" },
-  errorCupon: { color: colores.peligro, fontSize: 13, marginTop: 6 },
-  notas: { marginTop: 12, minHeight: 64, fontSize: 15, color: colores.tinta, textAlignVertical: "top", backgroundColor: colores.campo, borderRadius: radios.campo, padding: 12 },
-  fila: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 5 },
-  filaTexto: { fontSize: 15, color: colores.gris },
-  filaValor: { fontSize: 15, color: colores.tinta, fontWeight: "600" },
-  fuerte: { fontSize: 18, fontWeight: "800", color: colores.tinta },
-  separador: { height: StyleSheet.hairlineWidth, backgroundColor: colores.linea, marginVertical: 8 },
+  opcion: { borderRadius: radios.tarjeta - 6 },
+  notas: { textAlignVertical: "top" },
+  separador: { height: StyleSheet.hairlineWidth },
 });

@@ -60,7 +60,7 @@ export default function PerfilCompletoVista() {
         </Hoja>
       </Aparece>
 
-      <Aparece indice={4} style={{ marginTop: 16 }}>
+      <Aparece indice={4} className="mt-[16px]">
         <CerrarSesion />
       </Aparece>
       <VersionApp />

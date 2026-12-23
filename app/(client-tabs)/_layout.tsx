@@ -31,6 +31,7 @@ export default function TabLayout() {
         name="inicio"
         options={{
           title: "Inicio",
+          tabBarAccessibilityLabel: "Inicio: restaurantes y promociones",
           tabBarIcon: ({ color }) => (
             <IconSymbol size={24} name="house.fill" color={color} />
           ),
@@ -40,6 +41,7 @@ export default function TabLayout() {
         name="explorar"
         options={{
           title: "Explorar",
+          tabBarAccessibilityLabel: "Explorar platos",
           tabBarIcon: ({ color }) => (
             <IconSymbol size={24} name="paperplane.fill" color={color} />
           ),
@@ -49,6 +51,7 @@ export default function TabLayout() {
         name="pedidos"
         options={{
           title: "Pedidos",
+          tabBarAccessibilityLabel: "Mis pedidos",
           tabBarIcon: ({ color }) => (
             <FontAwesome5 name="receipt" size={20} color={color} solid />
           ),
@@ -58,6 +61,7 @@ export default function TabLayout() {
         name="perfil"
         options={{
           title: "Perfil",
+          tabBarAccessibilityLabel: "Mi perfil",
           tabBarIcon: ({ color }) => (
             <IconSymbol size={24} name="person.fill" color={color} />
           ),

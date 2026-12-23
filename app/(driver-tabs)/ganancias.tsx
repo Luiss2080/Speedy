@@ -68,7 +68,7 @@ export default function DriverGanancias() {
             <Pressable
               key={p.id}
               onPress={() => setPeriodo(p.id)}
-              className={`px-[16px] h-[38px] rounded-pildora justify-center border ${activo ? 'bg-carmesi border-carmesi' : 'bg-superficie border-linea'}`}
+              className={`px-[16px] h-[44px] rounded-pildora justify-center border ${activo ? 'bg-carmesi border-carmesi' : 'bg-superficie border-linea'}`}
               accessibilityRole="button"
               accessibilityState={{ selected: activo }}
             >

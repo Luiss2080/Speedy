@@ -21,6 +21,7 @@ export function Chips<T extends string>({ opciones, valor, onCambio, desplazable
         key={o.id}
         escala={0.94}
         onPress={() => onCambio(o.id)}
+        hitSlop={4}
         className={`flex-row items-center gap-[6px] px-[14px] h-[40px] rounded-pildora border ${activo ? 'bg-carmesi border-carmesi' : 'bg-superficie border-linea'}`}
         accessibilityRole="button"
         accessibilityState={{ selected: activo }}

@@ -28,15 +28,18 @@ export default function RestauranteTabsLayout() {
     >
       <Tabs.Screen
         name="cocina"
-        options={{ title: "Pedidos", tabBarIcon: ({ color, size }) => <Ionicons name="receipt-outline" size={size} color={color} /> }}
+        options={{ title: "Pedidos",
+          tabBarAccessibilityLabel: "Pedidos de la cocina", tabBarIcon: ({ color, size }) => <Ionicons name="receipt-outline" size={size} color={color} /> }}
       />
       <Tabs.Screen
         name="menu"
-        options={{ title: "Menú", tabBarIcon: ({ color, size }) => <Ionicons name="restaurant-outline" size={size} color={color} /> }}
+        options={{ title: "Menú",
+          tabBarAccessibilityLabel: "Menú del local", tabBarIcon: ({ color, size }) => <Ionicons name="restaurant-outline" size={size} color={color} /> }}
       />
       <Tabs.Screen
         name="perfil"
-        options={{ title: "Perfil", tabBarIcon: ({ color, size }) => <Ionicons name="person-circle-outline" size={size} color={color} /> }}
+        options={{ title: "Perfil",
+          tabBarAccessibilityLabel: "Mi perfil", tabBarIcon: ({ color, size }) => <Ionicons name="person-circle-outline" size={size} color={color} /> }}
       />
     </Tabs>
   );

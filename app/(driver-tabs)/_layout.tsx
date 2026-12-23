@@ -35,6 +35,7 @@ export default function DriverTabsLayout() {
         name="index"
         options={{
           title: "Inicio",
+          tabBarAccessibilityLabel: "Inicio: pedidos disponibles",
           tabBarIcon: ({ color }) => (
             <FontAwesome5 name="shipping-fast" size={24} color={color} />
           ),
@@ -44,6 +45,7 @@ export default function DriverTabsLayout() {
         name="ganancias"
         options={{
           title: "Ganancias",
+          tabBarAccessibilityLabel: "Mis ganancias",
           tabBarIcon: ({ color }) => (
             <FontAwesome5 name="chart-line" size={24} color={color} />
           ),
@@ -53,6 +55,7 @@ export default function DriverTabsLayout() {
         name="perfil"
         options={{
           title: "Perfil",
+          tabBarAccessibilityLabel: "Mi perfil",
           tabBarIcon: ({ color }) => (
             <FontAwesome5 name="user-circle" size={24} color={color} />
           ),

@@ -194,7 +194,7 @@ export default function DireccionesVista() {
               <Pressable
                 key={t}
                 onPress={() => setTitulo(t === "Otra" ? "" : t)}
-                className={`flex-row items-center gap-[6px] px-[14px] h-[38px] rounded-pildora border ${activo ? 'bg-carmesi border-carmesi' : 'border-linea'}`}
+                className={`flex-row items-center gap-[6px] px-[14px] h-[44px] rounded-pildora border ${activo ? 'bg-carmesi border-carmesi' : 'border-linea'}`}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: activo }}
               >

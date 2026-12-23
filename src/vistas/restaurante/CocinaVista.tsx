@@ -187,7 +187,7 @@ export default function CocinaVista() {
                 setFiltro(f.id);
                 setAviso(null);
               }}
-              className={`flex-1 h-[38px] rounded-pildora flex-row items-center justify-center gap-[5px] ${activo ? 'bg-carmesi' : ''}`}
+              className={`flex-1 h-[44px] rounded-pildora flex-row items-center justify-center gap-[5px] ${activo ? 'bg-carmesi' : ''}`}
               accessibilityRole="tab"
               accessibilityState={{ selected: activo }}
               accessibilityLabel={`${f.texto}: ${n}`}

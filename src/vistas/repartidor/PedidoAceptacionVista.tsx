@@ -59,14 +59,14 @@ export default function PedidoAceptacionVista() {
         ) : (
           <>
             {!disponible ? (
-              <View style={{ marginBottom: 14 }}>
+              <View className="mb-[14px]">
                 <Aviso tipo="aviso" texto="Este pedido ya no está disponible." />
               </View>
             ) : null}
             <Aparece>
               <Hoja relleno={16}>
                 <Parada icono="storefront" color={colores.carmesi} titulo={p.restaurante_nombre || "Restaurante"} detalle={p.restaurante_direccion || "Recoges aquí"} etiqueta="Recoger" />
-                <View style={estilos.raya} />
+                <View className="w-[2px] h-[22px] bg-linea ml-[18px] my-[4px]" />
                 {p.tipo_servicio === "retiro" ? (
                   <Parada icono="walk" color={colores.gris} titulo="El cliente lo recoge" detalle="No hay entrega a domicilio" etiqueta="Retiro" />
                 ) : (
@@ -79,26 +79,26 @@ export default function PedidoAceptacionVista() {
             <Aparece indice={1}>
               <Hoja relleno={16}>
                 {items.map((it) => (
-                  <View key={it.id} style={estilos.item}>
-                    <Text style={estilos.cantidad}>{it.cantidad}×</Text>
-                    <Text style={estilos.nombre}>{it.nombre_producto_snapshot || "Plato"}</Text>
+                  <View key={it.id} className="flex-row items-center gap-[8px] py-[4px]">
+                    <Text className="w-[30px] text-[15px] font-extrabold text-carmesi-oscuro">{it.cantidad}×</Text>
+                    <Text className="flex-1 text-[15px] text-tinta">{it.nombre_producto_snapshot || "Plato"}</Text>
                   </View>
                 ))}
-                <View style={estilos.separador} />
-                <View style={estilos.item}>
+                <View className="bg-linea my-[10px]" style={estilos.separador} />
+                <View className="flex-row items-center gap-[8px] py-[4px]">
                   <Ionicons name={/tarjeta/i.test(p.metodo_pago || "") ? "card-outline" : "cash-outline"} size={18} color={colores.gris} />
-                  <Text style={estilos.nombre}>{/tarjeta/i.test(p.metodo_pago || "") ? "Ya pagado con tarjeta" : `Cobrar ${formatoMonto(Number(p.total_final) || 0)} en efectivo`}</Text>
+                  <Text className="flex-1 text-[15px] text-tinta">{/tarjeta/i.test(p.metodo_pago || "") ? "Ya pagado con tarjeta" : `Cobrar ${formatoMonto(Number(p.total_final) || 0)} en efectivo`}</Text>
                 </View>
                 {p.notas ? (
-                  <View style={estilos.item}>
+                  <View className="flex-row items-center gap-[8px] py-[4px]">
                     <Ionicons name="chatbubble-ellipses-outline" size={18} color={colores.gris} />
-                    <Text style={estilos.nombre}>«{p.notas}»</Text>
+                    <Text className="flex-1 text-[15px] text-tinta">«{p.notas}»</Text>
                   </View>
                 ) : null}
               </Hoja>
             </Aparece>
             {error ? (
-              <View style={{ marginTop: 14 }}>
+              <View className="mt-[14px]">
                 <Aviso tipo="error" texto={error} />
               </View>
             ) : null}
@@ -121,28 +121,19 @@ export default function PedidoAceptacionVista() {
 
 function Parada({ icono, color, titulo, detalle, etiqueta }: { icono: keyof typeof Ionicons.glyphMap; color: string; titulo: string; detalle: string; etiqueta: string }) {
   return (
-    <View style={estilos.parada} accessible accessibilityLabel={`${etiqueta}: ${titulo}, ${detalle}`}>
-      <View style={[estilos.paradaIcono, { backgroundColor: color }]}>
+    <View className="flex-row gap-[12px] items-start" accessible accessibilityLabel={`${etiqueta}: ${titulo}, ${detalle}`}>
+      <View className="w-[38px] h-[38px] rounded-[19px] items-center justify-center" style={{ backgroundColor: color }}>
         <Ionicons name={icono} size={18} color={colores.blanco} />
       </View>
-      <View style={{ flex: 1 }}>
-        <Text style={estilos.paradaEtiqueta}>{etiqueta}</Text>
-        <Text style={estilos.paradaTitulo}>{titulo}</Text>
-        <Text style={estilos.paradaDetalle}>{detalle}</Text>
+      <View className="flex-1">
+        <Text className="text-[12px] font-extrabold text-gris-claro uppercase tracking-[0.5px]">{etiqueta}</Text>
+        <Text className="text-[16px] font-extrabold text-tinta mt-[1px]">{titulo}</Text>
+        <Text className="text-[13.5px] text-gris mt-[2px]">{detalle}</Text>
       </View>
     </View>
   );
 }
 
 const estilos = StyleSheet.create({
-  parada: { flexDirection: "row", gap: 12, alignItems: "flex-start" },
-  paradaIcono: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" },
-  paradaEtiqueta: { fontSize: 12, fontWeight: "800", color: colores.grisClaro, textTransform: "uppercase", letterSpacing: 0.5 },
-  paradaTitulo: { fontSize: 16, fontWeight: "800", color: colores.tinta, marginTop: 1 },
-  paradaDetalle: { fontSize: 13.5, color: colores.gris, marginTop: 2 },
-  raya: { width: 2, height: 22, backgroundColor: colores.linea, marginLeft: 18, marginVertical: 4 },
-  item: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4 },
-  cantidad: { width: 30, fontSize: 15, fontWeight: "800", color: colores.carmesiOscuro },
-  nombre: { flex: 1, fontSize: 15, color: colores.tinta },
-  separador: { height: StyleSheet.hairlineWidth, backgroundColor: colores.linea, marginVertical: 10 },
+  separador: { height: StyleSheet.hairlineWidth },
 });

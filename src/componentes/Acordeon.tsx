@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Animated, Easing, Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Easing, Pressable, Text, View } from "react-native";
 
 import { colores } from "../tema/tokens";
 import { useReducirMovimiento } from "./useReducirMovimiento";
@@ -26,10 +26,10 @@ export function Acordeon({ titulo, abierto, onCambio, children, ultima }: Props)
   const rotate = anim.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "180deg"] });
 
   return (
-    <View style={[estilos.caja, !ultima && estilos.linea]}>
+    <View className={`px-[12px] py-[4px] ${!ultima ? 'border-b-hairline border-b-linea' : ''}`}>
       <Pressable
         onPress={onCambio}
-        style={({ pressed }) => [estilos.fila, pressed && { opacity: 0.7 }]}
+        className="flex-row items-center min-h-[52px] gap-[10px] active:opacity-70"
         accessibilityRole="button"
         accessibilityState={{ expanded: abierto }}
         accessibilityLabel={titulo}
@@ -48,9 +48,3 @@ export function Acordeon({ titulo, abierto, onCambio, children, ultima }: Props)
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  caja: { paddingHorizontal: 12, paddingVertical: 4 },
-  linea: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colores.linea },
-  fila: { flexDirection: "row", alignItems: "center", minHeight: 52, gap: 10 },
-});

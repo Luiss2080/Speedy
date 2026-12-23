@@ -3,19 +3,7 @@ import { Stack, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import {
-  Aparece,
-  Aviso,
-  Chips,
-  ContadorAnimado,
-  EstadoVacio,
-  Esqueleto,
-  GraficoBarras,
-  GraficoDona,
-  Hoja,
-  Pantalla,
-  TituloSeccion,
-} from "../componentes";
+import { Aparece, Aviso, Chips, ContadorAnimado, EstadoVacio, Esqueleto, GraficoBarras, GraficoDona, Hoja, Pantalla, TituloSeccion } from "../componentes";
 import { API_URL } from "../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../stores/useAuthStore";
 import { imagenes } from "../tema/imagenes";
@@ -94,13 +82,13 @@ export default function EstadisticasVista() {
         </Aparece>
 
         {estado === "cargando" ? (
-          <View style={{ gap: 12, marginTop: 16 }} accessibilityRole="progressbar" accessibilityLabel="Cargando tus estadísticas…">
+          <View className="gap-[12px] mt-[16px]" accessibilityRole="progressbar" accessibilityLabel="Cargando tus estadísticas…">
             <Esqueleto alto={120} radio={24} />
             <Esqueleto alto={220} radio={24} />
             <Esqueleto alto={180} radio={24} />
           </View>
         ) : estado === "error" ? (
-          <View style={{ marginTop: 16 }}>
+          <View className="mt-[16px]">
             <Aviso tipo="error" texto="No pudimos cargar tus pedidos." accion="Reintentar" onAccion={() => { setEstado("cargando"); cargar(); }} />
           </View>
         ) : !pedidos.length ? (
@@ -114,11 +102,11 @@ export default function EstadisticasVista() {
           />
         ) : (
           <>
-            <Aparece indice={1} style={{ marginTop: 16 }}>
+            <Aparece indice={1} className="mt-[16px]">
               <Hoja esquina>
-                <Text style={estilos.etiqueta}>Gastaste en {PERIODOS.find((p) => p.id === periodo)?.texto.replace("1 año", "el último año")}</Text>
+                <Text className="text-[14px] text-gris">Gastaste en {PERIODOS.find((p) => p.id === periodo)?.texto.replace("1 año", "el último año")}</Text>
                 <ContadorAnimado valor={resumen.gastado} formato={(n) => formatoMonto(n)} style={estilos.monto} />
-                <View style={estilos.datos}>
+                <View className="flex-row gap-[10px] mt-[14px]">
                   <Dato icono="receipt-outline" valor={resumen.pedidos} texto={resumen.pedidos === 1 ? "pedido" : "pedidos"} />
                   <Dato icono="checkmark-done-outline" valor={resumen.entregados} texto="entregados" />
                   <Dato icono="pricetag-outline" valor={resumen.promedio} texto="promedio" monto />
@@ -131,8 +119,8 @@ export default function EstadisticasVista() {
               <Hoja>
                 <GraficoBarras datos={barras} formato={(n) => (n >= 100 ? String(Math.round(n)) : n.toFixed(0))} />
                 {mejorMes.valor ? (
-                  <Text style={estilos.nota}>
-                    El mes en que más gastaste fue <Text style={estilos.notaFuerte}>{mejorMes.etiqueta}</Text>, con {formatoMonto(mejorMes.valor)}.
+                  <Text className="mt-[14px] text-[13.5px] text-gris leading-[19px]">
+                    El mes en que más gastaste fue <Text className="font-extrabold text-tinta">{mejorMes.etiqueta}</Text>, con {formatoMonto(mejorMes.valor)}.
                   </Text>
                 ) : null}
               </Hoja>
@@ -149,7 +137,7 @@ export default function EstadisticasVista() {
                     formato={(n) => formatoMonto(n)}
                   />
                 ) : (
-                  <Text style={estilos.nota}>No hay pedidos en este periodo.</Text>
+                  <Text className="mt-[14px] text-[13.5px] text-gris leading-[19px]">No hay pedidos en este periodo.</Text>
                 )}
               </Hoja>
             </Aparece>
@@ -162,21 +150,15 @@ export default function EstadisticasVista() {
 
 function Dato({ icono, valor, texto, monto }: { icono: keyof typeof Ionicons.glyphMap; valor: number; texto: string; monto?: boolean }) {
   return (
-    <View style={estilos.dato}>
+    <View className="flex-1 bg-fondo rounded-campo p-[10px] gap-[2px]">
       <Ionicons name={icono} size={18} color={colores.carmesi} />
       <ContadorAnimado valor={valor} formato={(n) => (monto ? formatoMonto(n) : String(Math.round(n)))} style={estilos.datoValor} />
-      <Text style={estilos.datoTexto}>{texto}</Text>
+      <Text className="text-[12px] text-gris">{texto}</Text>
     </View>
   );
 }
 
 const estilos = StyleSheet.create({
-  etiqueta: { fontSize: 14, color: colores.gris },
   monto: { fontSize: 32, fontWeight: "800", color: colores.tinta, marginTop: 2 },
-  datos: { flexDirection: "row", gap: 10, marginTop: 14 },
-  dato: { flex: 1, backgroundColor: colores.fondo, borderRadius: 16, padding: 10, gap: 2 },
   datoValor: { fontSize: 16, fontWeight: "800", color: colores.tinta },
-  datoTexto: { fontSize: 12, color: colores.gris },
-  nota: { marginTop: 14, fontSize: 13.5, color: colores.gris, lineHeight: 19 },
-  notaFuerte: { fontWeight: "800", color: colores.tinta },
 });

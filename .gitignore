@@ -47,3 +47,4 @@ app-example
 .env.*
 !.env.example
 CREDENCIALES.md
+migration_error.log

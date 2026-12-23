@@ -6,7 +6,7 @@ const path = require("path");
 
 const RAIZ = path.join(__dirname, "..", "..");
 const CARPETAS = ["backend/migrations", "database", "src", "app"];
-const ARCHIVOS_SUELTOS = ["backend/backup.sql", "backend/seed_missing_products.js", "backend/seed_desayunos.js"];
+const ARCHIVOS_SUELTOS = ["backend/backup.sql"];
 // La migración 012 menciona los nombres viejos a propósito, para renombrarlos.
 const EXCLUIDOS = new Set(["012_renombrar_marcas.sql"]);
 

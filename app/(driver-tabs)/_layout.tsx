@@ -5,10 +5,14 @@ import { HapticTab } from "@/components/haptic-tab";
 import React from "react";
 import { colores } from "../../src/tema/tokens";
 import { useReducirMovimiento } from "../../src/componentes/useReducirMovimiento";
+import { useDisposicion } from "../../src/componentes/useDisposicion";
 
 export default function DriverTabsLayout() {
   // Al cambiar de pestaña la pantalla entra con un pequeño desplazamiento (sin él si se pidió reducir movimiento).
   const reducir = useReducirMovimiento();
+  // En tablet las pestañas quedan agrupadas al centro (no repartidas en todo el ancho).
+  const { ancho } = useDisposicion();
+  const margenTabs = Math.max(0, (ancho - 720) / 2);
   return (
     <Tabs
       screenOptions={{
@@ -22,6 +26,7 @@ export default function DriverTabsLayout() {
           borderTopRightRadius: 20,
           height: 60,
           paddingBottom: 5,
+          paddingHorizontal: margenTabs,
         },
       }}
     >

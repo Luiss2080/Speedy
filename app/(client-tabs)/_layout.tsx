@@ -7,10 +7,14 @@ import { HapticTab } from "@/components/haptic-tab";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { colores } from "../../src/tema/tokens";
 import { useReducirMovimiento } from "../../src/componentes/useReducirMovimiento";
+import { useDisposicion } from "../../src/componentes/useDisposicion";
 
 export default function TabLayout() {
   // Al cambiar de pestaña la pantalla entra con un pequeño desplazamiento (sin él si se pidió reducir movimiento).
   const reducir = useReducirMovimiento();
+  // En tablet las pestañas quedan agrupadas al centro (no repartidas en todo el ancho).
+  const { ancho } = useDisposicion();
+  const margenTabs = Math.max(0, (ancho - 720) / 2);
   return (
     <Tabs
       screenOptions={{
@@ -19,12 +23,7 @@ export default function TabLayout() {
         tabBarInactiveTintColor: colores.grisClaro,
         headerShown: false,
         tabBarButton: HapticTab,
-        tabBarStyle: Platform.select({
-          ios: {
-            position: "absolute",
-          },
-          default: {},
-        }),
+        tabBarStyle: [Platform.select({ ios: { position: "absolute" as const }, default: {} }), { paddingHorizontal: margenTabs }],
       }}
     >
       <Tabs.Screen

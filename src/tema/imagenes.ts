@@ -23,6 +23,10 @@ export const imagenes = {
   vacioGanancias: require("../../assets/images/vacios/vacio-ganancias.png"),
   vacioNotificaciones: require("../../assets/images/vacios/vacio-notificaciones.png"),
   vacioPedidos: require("../../assets/images/vacios/vacio-pedidos.png"),
+  vacioReclamos: require("../../assets/images/vacios/vacio-reclamos.png"),
+  onboarding1: require("../../assets/images/onboarding/onboarding-1.png"),
+  onboarding2: require("../../assets/images/onboarding/onboarding-2.png"),
+  onboarding3: require("../../assets/images/onboarding/onboarding-3.png"),
 } as const;
 
 export const comida: Record<string, ImageSourcePropType> = {

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { RefreshControl, ScrollView, View } from "react-native";
+import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { colores } from "../tema/tokens";
@@ -24,7 +24,8 @@ type Props = React.ComponentProps<typeof EncabezadoApp> & {
 export function Pantalla({ children, pie, solape = 28, recargando, onRecargar, ...cabecera }: Props) {
   const { bottom } = useSafeAreaInsets();
   return (
-    <View className="flex-1 bg-fondo">
+    // KeyboardAvoidingView: en iPhone el teclado no tapa los campos ni el botón del pie (en Android lo hace el sistema).
+    <KeyboardAvoidingView className="flex-1 bg-fondo" behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView
         contentContainerStyle={{ paddingBottom: (pie ? 16 : 32) + bottom }}
         keyboardShouldPersistTaps="handled"
@@ -45,6 +46,6 @@ export function Pantalla({ children, pie, solape = 28, recargando, onRecargar, .
           <View className="w-full self-center" style={{ maxWidth: ANCHO_MAXIMO }}>{pie}</View>
         </View>
       ) : null}
-    </View>
+    </KeyboardAvoidingView>
   );
 }

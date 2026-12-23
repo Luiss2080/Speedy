@@ -4,7 +4,7 @@ import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { create } from "zustand";
 
-import { colores, radios } from "../tema/tokens";
+import { colores } from "../tema/tokens";
 import { useReducirMovimiento } from "./useReducirMovimiento";
 
 type Tipo = "info" | "exito" | "error";
@@ -60,10 +60,10 @@ export function ToastApp() {
       <Animated.View
         accessibilityLiveRegion="polite"
         accessibilityRole="alert"
-        style={[estilos.toast, { marginBottom: 76 + bottom, opacity: anim, transform: [{ translateY }] }]}
+        className="self-center w-[92%] max-w-[520px] flex-row items-center gap-[10px] py-[14px] px-[16px] rounded-boton bg-tinta-fuerte" style={[estilos.toast, { marginBottom: 76 + bottom, opacity: anim, transform: [{ translateY }] }]}
       >
         <Ionicons name={ICONOS[visible.tipo]} size={22} color={COLOR_ICONO[visible.tipo]} />
-        <Text style={estilos.texto}>{visible.texto}</Text>
+        <Text className="flex-1 text-white text-[14.5px] leading-[19px]">{visible.texto}</Text>
         {visible.accion && visible.onAccion ? (
           <Pressable
             onPress={() => {
@@ -74,7 +74,7 @@ export function ToastApp() {
             accessibilityRole="button"
             accessibilityLabel={visible.accion}
           >
-            <Text style={estilos.accion}>{visible.accion}</Text>
+            <Text className="text-naranja-claro font-extrabold text-[14.5px]">{visible.accion}</Text>
           </Pressable>
         ) : null}
       </Animated.View>
@@ -83,23 +83,5 @@ export function ToastApp() {
 }
 
 const estilos = StyleSheet.create({
-  toast: {
-    alignSelf: "center",
-    width: "92%",
-    maxWidth: 520,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    borderRadius: radios.boton,
-    backgroundColor: colores.tintaFuerte,
-    shadowColor: "#000",
-    shadowOpacity: 0.25,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 8,
-  },
-  texto: { flex: 1, color: colores.blanco, fontSize: 14.5, lineHeight: 19 },
-  accion: { color: colores.naranjaClaro, fontWeight: "800", fontSize: 14.5 },
+  toast: { shadowColor: "#000", shadowOpacity: 0.25, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 8 },
 });

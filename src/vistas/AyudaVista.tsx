@@ -9,7 +9,7 @@ import { colores } from "../tema/tokens";
 const PREGUNTAS = [
   {
     p: "¿Cómo sigo mi pedido?",
-    r: "Entra a Pedidos y toca el pedido en curso. Verás en el mapa dónde está el repartidor y cuánto falta.",
+    r: "Entra a Pedidos y toca el pedido en curso. Verás en qué paso va (en la cocina, en camino o entregado), quién es tu repartidor y su teléfono. La pantalla se actualiza sola.",
   },
   {
     p: "¿Puedo cancelar un pedido?",
@@ -61,7 +61,7 @@ export default function AyudaVista() {
         <Aparece indice={1}>
           <Hoja relleno={12}>
             <OpcionHoja icono="call-outline" titulo="Llámanos" detalle="De 8:00 a 23:00, todos los días" onPress={() => Linking.openURL("tel:+59170000000")} />
-            <OpcionHoja icono="logo-whatsapp" titulo="WhatsApp" detalle="Respuesta en minutos" onPress={() => Linking.openURL("https://wa.me/59170000000")} />
+            <OpcionHoja icono="chatbubbles-outline" titulo="Mensaje de texto" detalle="Respuesta en minutos" onPress={() => Linking.openURL("sms:+59170000000")} />
             <OpcionHoja icono="mail-outline" titulo="Correo" detalle="soporte@speedy.app" onPress={() => Linking.openURL("mailto:soporte@speedy.app")} ultima />
           </Hoja>
         </Aparece>

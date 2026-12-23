@@ -8,6 +8,7 @@ import { StatusBar } from "expo-status-bar";
 import "react-native-reanimated";
 import { CarritoProvider } from "../src/context/ContextoCarrito";
 import { FavoritosProvider } from "../src/context/ContextoFavoritos";
+import { ToastApp } from "../src/componentes/ToastApp";
 
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useEffect } from "react";
@@ -47,6 +48,7 @@ export default function RootLayout() {
               options={{ headerShown: false }}
             />
           </Stack>
+          <ToastApp />
           <StatusBar style="auto" />
         </ThemeProvider>
       </CarritoProvider>

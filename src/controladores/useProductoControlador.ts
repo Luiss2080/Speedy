@@ -4,15 +4,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useCarrito } from "../context/ContextoCarrito";
 import { useFavoritos } from "../context/ContextoFavoritos";
-import type { Extra, Producto } from "../modelos/tipos";
+import type { Producto } from "../modelos/tipos";
 import { API_URL } from "../servicios/BaseDeDatos";
+import { precioConExtras } from "../utils/carrito";
 
 export type ProductoDetalle = Producto & { restaurante_id?: number; disponible?: boolean };
 
-/** Precio de una unidad con los extras elegidos. */
-export function precioConExtras(base: number, extras: Extra[] = [], elegidos: string[] = []): number {
-  return base + extras.filter((e) => elegidos.includes(e.id)).reduce((s, e) => s + (Number(e.precio) || 0), 0);
-}
 
 export const useProductoControlador = () => {
   const { id } = useLocalSearchParams<{ id: string }>();

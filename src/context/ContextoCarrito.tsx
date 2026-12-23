@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { ItemCarrito } from "../modelos/tipos";
 import { API_URL } from "../servicios/BaseDeDatos";
+import { descuentoCupon, redondear, subtotalCarrito } from "../utils/carrito";
 
 type ContextoCarritoType = {
   items: ItemCarrito[];
@@ -164,24 +165,10 @@ export const CarritoProvider = ({
     setEnvioBase(0);
   };
 
-  const subTotal = items.reduce(
-    (sum, item) => sum + item.precio * item.cantidad,
-    0,
-  );
-
-  // Calculate Discount
-  let descuento = 0;
-  if (cupon) {
-    if (cupon.tipo === "porcentaje") {
-      descuento = subTotal * (cupon.descuento / 100);
-    } else if (cupon.tipo === "monto_fijo") {
-      descuento = cupon.descuento;
-    }
-    // envio_gratis is handled in costoEnvio variable directly or separately
-  }
-
-  // Ensure total doesn't go negative
-  const total = Math.max(0, subTotal - descuento);
+  // Subtotal y descuento del cupón (nunca mayor que el subtotal): src/utils/carrito.ts.
+  const subTotal = subtotalCarrito(items);
+  const descuento = descuentoCupon(cupon, subTotal);
+  const total = redondear(subTotal - descuento);
 
   return (
     <ContextoCarrito.Provider

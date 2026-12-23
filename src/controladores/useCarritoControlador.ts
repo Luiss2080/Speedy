@@ -5,15 +5,10 @@ import { useContext, useEffect, useState } from "react";
 import { ContextoCarrito } from "../context/ContextoCarrito";
 import { API_URL, crearPedido } from "../servicios/BaseDeDatos";
 import { authHeaders, useAuthStore } from "../stores/useAuthStore";
+import { redondear } from "../utils/carrito";
+import { faltaParaPedir } from "../utils/formularios";
 import { metodoPagoTarjeta } from "../utils/tarjetas";
 
-/** Qué falta para poder confirmar el pedido (null si está todo). */
-export function faltaParaPedir(o: { cantidad: number; tipoServicio: string; direccion: unknown; metodoPago: string; tarjeta: unknown }): string | null {
-  if (o.cantidad === 0) return "Tu carrito está vacío.";
-  if (o.tipoServicio === "delivery" && !o.direccion) return "Elige a qué dirección te llevamos el pedido.";
-  if (o.metodoPago === "Tarjeta" && !o.tarjeta) return "Elige una tarjeta o cambia a efectivo.";
-  return null;
-}
 
 export const useCarritoControlador = () => {
   const router = useRouter();
@@ -48,7 +43,7 @@ export const useCarritoControlador = () => {
   }, [user?.id, tipoServicio, items.length > 0]);
 
   const envio = tipoServicio === "retiro" ? 0 : costoEnvio;
-  const totalPagar = total + envio;
+  const totalPagar = redondear(total + envio);
   const falta = faltaParaPedir({ cantidad: items.length, tipoServicio, direccion: direccionEntrega, metodoPago, tarjeta });
 
   const toque = () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});

@@ -211,12 +211,12 @@ CREATE TABLE IF NOT EXISTS direcciones (
 CREATE TABLE IF NOT EXISTS tarjetas (
   id INT AUTO_INCREMENT PRIMARY KEY,
   usuario_id INT NOT NULL,
-  marca VARCHAR(20), -- Visa, Mastercard
+  marca VARCHAR(20),
   ultimos_cuatro CHAR(4),
-  token_pasarela VARCHAR(255), -- Token seguro (Stripe/Culqi)
+  token_pasarela VARCHAR(255), -- Token de la pasarela de pago
   expiracion_mes CHAR(2),
   expiracion_anio CHAR(4),
-  es_billetera DEFAULT FALSE, -- Apple Pay / Google Pay
+  es_billetera DEFAULT FALSE, -- Billetera del teléfono
   FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
 );
 

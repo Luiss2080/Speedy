@@ -39,8 +39,22 @@ describe("datos de la cuenta", () => {
     const r = await s.call("POST", "/api/direcciones", { titulo: "Casa", direccion: "Av. Blanco Galindo 123" }, yo);
     assert.equal(r.status, 201);
     assert.equal(r.body.id, 8);
-    assert.equal((await s.call("POST", "/api/pagos", { marca: "Visa", ultimos_digitos: "12" }, yo)).status, 400);
-    assert.equal((await s.call("POST", "/api/pagos", { marca: "Visa", ultimos_digitos: "4242" }, yo)).status, 201);
+    assert.equal((await s.call("POST", "/api/pagos", { clase: "credito", ultimos_digitos: "12" }, yo)).status, 400);
+    assert.equal((await s.call("POST", "/api/pagos", { clase: "credito", ultimos_digitos: "4242" }, yo)).status, 201);
+    s.close();
+  });
+
+  test("tarjetas: solo crédito o débito, sin la red de pago", async () => {
+    const pool = fakePool();
+    const s = await start(createCuentaRouter(pool));
+    assert.equal((await s.call("POST", "/api/pagos", { ultimos_digitos: "4242" }, yo)).status, 400);
+    assert.equal((await s.call("POST", "/api/pagos", { clase: "prepago", ultimos_digitos: "4242" }, yo)).status, 400);
+    assert.equal((await s.call("POST", "/api/pagos", { clase: "debito", ultimos_digitos: "1881" }, yo)).status, 201);
+    const insert = pool.calls.at(-1);
+    assert.match(insert.sql, /\(usuario_id, clase, ultimos_digitos\)/);
+    assert.deepEqual(insert.params, [5, "debito", "1881"]);
+    await s.call("GET", "/api/pagos", null, yo);
+    assert.doesNotMatch(pool.calls.at(-1).sql, /SELECT \*|marca/);
     s.close();
   });
 });

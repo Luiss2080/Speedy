@@ -1,6 +1,10 @@
 const express = require("express");
 const { requireAuth } = require("../auth");
 
+// Tipos de tarjeta que se guardan. No se guarda la red de pago ni el número completo.
+const CLASES_TARJETA = ["credito", "debito"];
+const TARJETAS_SQL = "SELECT id, clase, ultimos_digitos, fecha_agregado FROM metodos_pago WHERE usuario_id = ? ORDER BY id";
+
 // Datos de la cuenta del usuario conectado: favoritos, notificaciones, direcciones y tarjetas.
 // El usuario siempre sale del token (req.userId), nunca del cuerpo ni de la URL.
 function createCuentaRouter(pool) {
@@ -67,25 +71,25 @@ function createCuentaRouter(pool) {
     res.status(201).json({ success: true, id: r.insertId });
   }));
 
-  // --- Tarjetas (solo marca y 4 últimos números) ---
+  // --- Tarjetas (solo el tipo, crédito o débito, y los 4 últimos números; nunca la red ni el número) ---
   router.get("/pagos", requireAuth, ok(async (req, res) => {
-    const [rows] = await pool.query("SELECT * FROM metodos_pago WHERE usuario_id = ?", [req.userId]);
+    const [rows] = await pool.query(TARJETAS_SQL, [req.userId]);
     res.json(rows);
   }));
 
   // Compatibilidad con /pagos/:usuario_id: solo el propio usuario.
   router.get("/pagos/:usuario_id", requireAuth, ok(async (req, res) => {
     if (Number(req.params.usuario_id) !== req.userId) return res.status(403).json({ success: false, message: "Prohibido" });
-    const [rows] = await pool.query("SELECT * FROM metodos_pago WHERE usuario_id = ?", [req.userId]);
+    const [rows] = await pool.query(TARJETAS_SQL, [req.userId]);
     res.json(rows);
   }));
 
   router.post("/pagos", requireAuth, ok(async (req, res) => {
-    const { marca, ultimos_digitos } = req.body || {};
-    if (!marca || !/^\d{4}$/.test(String(ultimos_digitos || ""))) {
-      return res.status(400).json({ success: false, message: "Escribe la marca y los 4 últimos números." });
+    const { clase, ultimos_digitos } = req.body || {};
+    if (!CLASES_TARJETA.includes(clase) || !/^\d{4}$/.test(String(ultimos_digitos || ""))) {
+      return res.status(400).json({ success: false, message: "Elige crédito o débito y escribe los 4 últimos números." });
     }
-    await pool.query("INSERT INTO metodos_pago (usuario_id, marca, ultimos_digitos) VALUES (?, ?, ?)", [req.userId, marca, ultimos_digitos]);
+    await pool.query("INSERT INTO metodos_pago (usuario_id, clase, ultimos_digitos) VALUES (?, ?, ?)", [req.userId, clase, ultimos_digitos]);
     res.status(201).json({ success: true });
   }));
 
@@ -97,4 +101,4 @@ function createCuentaRouter(pool) {
   return router;
 }
 
-module.exports = { createCuentaRouter };
+module.exports = { createCuentaRouter, CLASES_TARJETA };

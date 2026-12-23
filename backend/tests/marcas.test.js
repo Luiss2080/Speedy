@@ -15,6 +15,8 @@ const MARCAS = [
   "KFC", "Twister", "Starbucks", "Frappuccino", "Dunkin", "Munchkin", "Bembos", "Chilis", "Chili's",
   "Freshii", "Pardos", "Seven Soup", "La Bistecca", "Gelarti", "Edo Sushi", "Coca-Cola", "Coca Cola",
   "Pepsi", "7Up", "Inka Cola", "Inca Kola", "Oreo", "PedidosYa", "Rappi", "Uber Eats",
+  // Redes y pasarelas de pago: las tarjetas solo dicen «Crédito» o «Débito».
+  "Visa", "Mastercard", "Master Card", "Amex", "American Express", "Diners", "Maestro", "Stripe", "Culqi", "PayPal", "Apple Pay", "Google Pay",
 ];
 const HOSTS = ["upload.wikimedia.org", "pbs.twimg.com", "media-cdn.tripadvisor.com", "i.imgur.com"];
 

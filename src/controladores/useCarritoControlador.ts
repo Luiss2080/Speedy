@@ -54,8 +54,8 @@ export const useCarritoControlador = () => {
     setError(null);
     const res = await crearPedido({
       restaurante_id: restauranteId,
-      // Con cupón de envío gratis el servidor cobra la tarifa y se descuenta igual.
-      descuento: ctx.descuento + (ctx.cupon?.tipo === "envio_gratis" && tipoServicio === "delivery" ? ctx.envioBase : 0),
+      // Solo el código: el servidor revisa el cupón y calcula el descuento (no se manda ningún monto).
+      cupon: ctx.cupon?.codigo || undefined,
       items: items.map((i) => ({ producto_id: Number(i.producto_id), cantidad: i.cantidad, precio: i.precio })),
       metodo_pago: metodoPago === "Tarjeta" && tarjeta ? metodoPagoTarjeta(tarjeta) : metodoPago,
       notas,

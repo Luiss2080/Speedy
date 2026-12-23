@@ -164,16 +164,16 @@ export default function NotificacionesVista() {
           <Chips opciones={filtros} valor={filtro} onCambio={setFiltro} desplazable />
         </Aparece>
         {estado === "listo" && visibles.length ? (
-          <Text style={estilos.ayuda}>Desliza una notificación a la izquierda para marcarla o borrarla.</Text>
+          <Text className="text-[12.5px] text-gris-claro mt-[10px]">Desliza una notificación a la izquierda para marcarla o borrarla.</Text>
         ) : null}
 
-        <View style={{ marginTop: 4 }}>
+        <View className="mt-[4px]">
           {estado === "cargando" ? (
-            <View style={{ marginTop: 12 }}>
+            <View className="mt-[12px]">
               <Cargando texto="Cargando tus notificaciones…" />
             </View>
           ) : estado === "error" ? (
-            <View style={{ marginTop: 12 }}>
+            <View className="mt-[12px]">
               <Aviso tipo="error" texto="No pudimos cargar tus notificaciones." accion="Reintentar" onAccion={() => { setEstado("cargando"); cargar(); }} />
             </View>
           ) : visibles.length === 0 ? (
@@ -190,7 +190,7 @@ export default function NotificacionesVista() {
               <View key={g.titulo}>
                 <TituloSeccion titulo={g.titulo} />
                 {<Grilla>{g.items.map((n) => (
-                  <Aparece key={n.id} indice={indice++} style={{ marginBottom: 12 }}>
+                  <Aparece key={n.id} indice={indice++} className="mb-[12px]">
                     <FilaDeslizable
                       acciones={[
                         {
@@ -274,24 +274,24 @@ function FilaNotificacion({ n, onPress, onMenu }: { n: Notificacion; onPress: ()
   const tipo = tipoNotificacion(n);
   return (
     <Hoja relleno={14}>
-      <View style={estilos.fila}>
+      <View className="flex-row gap-[10px] items-start">
         {/* El toque marca como leída; las opciones van en su propio botón (un botón dentro de otro no es válido en web). */}
-        <Pulsa onPress={onPress} escala={0.98} estiloBoton={{ flex: 1 }} style={estilos.contenido} accessibilityLabel={`${n.leido ? "" : "Sin leer. "}${n.titulo}. ${n.mensaje}`}>
+        <Pulsa onPress={onPress} escala={0.98} estiloBoton={{ flex: 1 }} className="flex-1 flex-row gap-[12px] items-start" accessibilityLabel={`${n.leido ? "" : "Sin leer. "}${n.titulo}. ${n.mensaje}`}>
           <View style={[estilos.icono, n.leido ? estilos.iconoLeido : null]}>
             <Ionicons name={ICONOS[tipo]} size={20} color={n.leido ? colores.gris : colores.carmesi} />
           </View>
-          <View style={{ flex: 1 }}>
-            <View style={estilos.cabecera}>
-              <Text style={[estilos.titulo, !!n.leido && { fontWeight: "700", color: colores.gris }]} numberOfLines={1}>
+          <View className="flex-1">
+            <View className="flex-row items-center gap-[8px]">
+              <Text className="flex-1 text-[15.5px] font-extrabold text-tinta" style={!!n.leido && { fontWeight: "700", color: colores.gris }} numberOfLines={1}>
                 {n.titulo}
               </Text>
-              <Text style={estilos.tiempo}>{haceCuanto(n.fecha)}</Text>
+              <Text className="text-[12px] text-gris-claro">{haceCuanto(n.fecha)}</Text>
             </View>
-            <Text style={estilos.mensaje}>{n.mensaje}</Text>
+            <Text className="mt-[3px] text-[14px] text-gris leading-[19px]">{n.mensaje}</Text>
           </View>
         </Pulsa>
-        <View style={{ alignItems: "center", gap: 10 }}>
-          {!n.leido ? <View style={estilos.punto} /> : <View style={{ height: 10 }} />}
+        <View className="items-center gap-[10px]">
+          {!n.leido ? <View className="w-[10px] h-[10px] rounded-[5px] bg-carmesi mt-[4px]" /> : <View className="h-[10px]" />}
           <Pressable onPress={onMenu} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Opciones de ${n.titulo}`}>
             <Ionicons name="ellipsis-vertical" size={18} color={colores.grisClaro} />
           </Pressable>
@@ -302,14 +302,6 @@ function FilaNotificacion({ n, onPress, onMenu }: { n: Notificacion; onPress: ()
 }
 
 const estilos = StyleSheet.create({
-  ayuda: { fontSize: 12.5, color: colores.grisClaro, marginTop: 10 },
-  fila: { flexDirection: "row", gap: 10, alignItems: "flex-start" },
-  contenido: { flex: 1, flexDirection: "row", gap: 12, alignItems: "flex-start" },
   icono: { width: 44, height: 44, borderRadius: 14, backgroundColor: colores.carmesiSuave, alignItems: "center", justifyContent: "center" },
   iconoLeido: { backgroundColor: "#EDF1F4" },
-  cabecera: { flexDirection: "row", alignItems: "center", gap: 8 },
-  titulo: { flex: 1, fontSize: 15.5, fontWeight: "800", color: colores.tinta },
-  tiempo: { fontSize: 12, color: colores.grisClaro },
-  mensaje: { marginTop: 3, fontSize: 14, color: colores.gris, lineHeight: 19 },
-  punto: { width: 10, height: 10, borderRadius: 5, backgroundColor: colores.carmesi, marginTop: 4 },
 });

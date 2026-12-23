@@ -1,28 +1,37 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { Aparece, Aviso, Cargando, Chips, EstadoVacio, Hoja, MarcadorImagen, Pantalla } from "../../componentes";
-import { CATEGORIAS_EXPLORAR, useExplorarControlador } from "../../controladores/useExplorarControlador";
+import { useExplorarControlador } from "../../controladores/useExplorarControlador";
 import { comida, imagenes } from "../../tema/imagenes";
 import { colores, formatoMonto, radios, sombra } from "../../tema/tokens";
 
+// Foto de cada chip: la de la categoría o la de un plato típico.
 const IMAGEN_CATEGORIA: Record<string, string> = {
   Hamburguesas: "comida/cat-hamburguesas",
   Pizza: "comida/cat-pizza",
   Pollo: "comida/cat-pollo",
+  Sopas: "comida/sopa-mani",
+  Mexicana: "comida/fajitas",
+  Japonesa: "comida/acevichado-roll",
+  Carnes: "comida/bife-angosto",
+  Pastas: "comida/fettuccine-huancaina",
+  Saludable: "comida/cat-saludable",
+  Cafetería: "comida/cappuccino",
   Bebidas: "comida/cat-bebidas",
   Postres: "comida/cat-postres",
-  Saludable: "comida/cat-saludable",
-  Tradicional: "comida/cat-tradicional",
+  Acompañamientos: "comida/papas-queso",
 };
-
-const OPCIONES = CATEGORIAS_EXPLORAR.map((c) => ({ id: c, texto: c, imagen: IMAGEN_CATEGORIA[c] ? comida[IMAGEN_CATEGORIA[c]] : undefined }));
 
 export default function ExplorarCompletoVista() {
   const router = useRouter();
-  const { busqueda, setBusqueda, categoriaActiva, setCategoriaActiva, filtrados, total, estado, reintentar, recargar } = useExplorarControlador();
+  const { busqueda, setBusqueda, categoriaActiva, setCategoriaActiva, filtrados, categorias, total, estado, reintentar, recargar } = useExplorarControlador();
+  const opciones = useMemo(
+    () => categorias.map((c) => ({ id: c, texto: c, imagen: IMAGEN_CATEGORIA[c] ? comida[IMAGEN_CATEGORIA[c]] : undefined })),
+    [categorias],
+  );
   const [recargando, setRecargando] = useState(false);
 
   return (
@@ -61,7 +70,7 @@ export default function ExplorarCompletoVista() {
       </Aparece>
 
       <Aparece indice={1} style={{ marginTop: 14 }}>
-        <Chips opciones={OPCIONES} valor={categoriaActiva as (typeof CATEGORIAS_EXPLORAR)[number]} onCambio={setCategoriaActiva} desplazable />
+        <Chips opciones={opciones} valor={categoriaActiva} onCambio={setCategoriaActiva} desplazable />
       </Aparece>
 
       <View style={{ marginTop: 16 }}>

@@ -9,6 +9,7 @@ import {
   Aviso,
   BotonDegradado,
   Cargando,
+  ChipEstado,
   EstadoVacio,
   Hoja,
   IconoMarca,
@@ -128,6 +129,10 @@ export default function RepartidorInicioVista() {
                 </View>
                 <Text style={estilos.pedidoMonto}>{formatoMonto(parseFloat(p.total_final) || 0)}</Text>
               </View>
+              {/* Cómo va la cocina: así el repartidor sabe si el pedido ya está listo para recoger. */}
+              <View style={estilos.filaChip}>
+                <ChipEstado estado={p.estado} />
+              </View>
               <View style={{ marginTop: 14 }}>
                 <BotonDegradado
                   texto="Ver y aceptar"
@@ -176,5 +181,6 @@ const estilos = StyleSheet.create({
   filaPedido: { flexDirection: "row", alignItems: "center" },
   pedidoTitulo: { fontSize: 16.5, fontWeight: "800", color: colores.tinta },
   pedidoDetalle: { fontSize: 13.5, color: colores.gris, marginTop: 2 },
+  filaChip: { flexDirection: "row", marginTop: 8 },
   pedidoMonto: { fontSize: 18, fontWeight: "800", color: colores.carmesiOscuro },
 });

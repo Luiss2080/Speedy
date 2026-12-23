@@ -134,7 +134,7 @@ export default function CalificarVista() {
             <Aparece indice={2}>
               <Hoja relleno={14}>
                 <TextInput
-                  className="min-h-[90px] text-[15px] text-tinta bg-campo rounded-campo p-[12px]" style={estilos.comentario}
+                  className="min-h-[90px] text-[15px] text-tinta bg-campo rounded-campo p-[12px] align-top"
                   placeholder="¿Qué te gustó? ¿Qué podemos mejorar?"
                   placeholderTextColor={colores.grisClaro}
                   multiline
@@ -171,5 +171,4 @@ export default function CalificarVista() {
 
 const estilos = StyleSheet.create({
   ilustracion: { width: "100%", height: 140, marginBottom: 6 },
-  comentario: { textAlignVertical: "top" },
 });

@@ -49,7 +49,7 @@ export function EncabezadoApp({ etiqueta, titulo, subtitulo, avatar, acciones = 
           <View className="absolute rounded-pildora bg-[rgba(255,255,255,0.12)]" style={{ width: 90, height: 90, right: 90, top: top + alto - 70 }} />
         </>
       )}
-      <View className="flex-row items-center px-[20px] gap-[10px] w-full self-center" style={[estilos.fila, { paddingTop: top + 14 }]}>
+      <View className="flex-row items-center px-[20px] gap-[10px] w-full self-center" style={{ maxWidth: ANCHO_MAXIMO + 40, paddingTop: top + 14 }}>
         {onAtras ? <BotonRedondo icono="chevron-back" etiqueta="Volver" onPress={onAtras} /> : null}
         {avatar ? (
           <View className="w-[50px] h-[50px] rounded-[25px] bg-[rgba(255,255,255,0.25)] border-[2px] border-[rgba(255,255,255,0.6)] items-center justify-center overflow-hidden" accessibilityElementsHidden>
@@ -101,6 +101,5 @@ export function BotonRedondo({ icono, etiqueta, onPress, insignia }: AccionEncab
 }
 
 const estilos = StyleSheet.create({
-  fila: { maxWidth: ANCHO_MAXIMO + 40 },
   foto: { width: "100%", height: "100%" },
 });

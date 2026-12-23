@@ -110,7 +110,12 @@ function TarjetaPedido({ p, indice, onPress }: { p: any; indice: number; onPress
     : "";
   return (
     <Aparece indice={indice} style={{ marginBottom: 12 }}>
-      <Hoja relleno={14} onPress={onPress} etiqueta={`Pedido ${p.codigo_seguimiento || p.id} de ${p.restaurante_nombre || "restaurante"}`}>
+      {/* Los pedidos en curso se abren con su botón (un botón dentro de otro no es válido en web). */}
+      <Hoja
+        relleno={14}
+        onPress={activo ? undefined : onPress}
+        etiqueta={activo ? undefined : `Pedido ${p.codigo_seguimiento || p.id} de ${p.restaurante_nombre || "restaurante"}`}
+      >
         <View style={estilos.fila}>
           <MarcadorImagen valor={p.restaurante_logo} tipo="portada" nombre={p.restaurante_nombre} style={estilos.logo} />
           <View style={{ flex: 1 }}>

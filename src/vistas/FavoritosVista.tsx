@@ -36,15 +36,6 @@ export default function FavoritosVista() {
               <Aparece key={f.id} indice={i} style={estilos.celda}>
                 <Hoja relleno={0} onPress={() => router.push(`/producto/${f.id}` as any)} etiqueta={`${f.nombre}, ${formatoMonto(Number(f.precio) || 0)}`}>
                   <MarcadorImagen valor={f.imagen} tipo="producto" nombre={f.nombre} style={estilos.foto} />
-                  <Pressable
-                    onPress={() => toggleFavorito({ id: f.id, nombre: f.nombre, imagen: f.imagen, precio: f.precio } as any)}
-                    style={estilos.corazon}
-                    hitSlop={8}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Quitar ${f.nombre} de favoritos`}
-                  >
-                    <Ionicons name="heart" size={18} color={colores.carmesi} />
-                  </Pressable>
                   <View style={{ padding: 12 }}>
                     <Text style={estilos.nombre} numberOfLines={2}>
                       {f.nombre}
@@ -52,6 +43,16 @@ export default function FavoritosVista() {
                     <Text style={estilos.precio}>{formatoMonto(Number(f.precio) || 0)}</Text>
                   </View>
                 </Hoja>
+                {/* El corazón va fuera de la tarjeta pulsable: un botón dentro de otro no es válido en web. */}
+                <Pressable
+                  onPress={() => toggleFavorito({ id: f.id, nombre: f.nombre, imagen: f.imagen, precio: f.precio } as any)}
+                  style={estilos.corazon}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Quitar ${f.nombre} de favoritos`}
+                >
+                  <Ionicons name="heart" size={18} color={colores.carmesi} />
+                </Pressable>
               </Aparece>
             ))}
           </View>

@@ -156,6 +156,16 @@ Cada tarea se hace en uno o más commits pequeños. Antes de cada commit se corr
 - **Funcionalidad**: el carrito se guarda en el dispositivo y propone la primera dirección; el servidor rechaza precios menores que el del plato (antes se podía pagar Bs 1); editar perfil guarda el teléfono; editar el perfil ya no borra los datos del vehículo del repartidor; mensaje de login más claro.
 - **Pruebas**: 56 en el backend.
 
+### Quinta vuelta (23/12/2026): más funciones, animaciones, tablet y sin emojis
+
+- **Pantallas nuevas:** Onboarding (3 pasos con imágenes de Codex), Estadísticas del cliente, Reclamos con seguimiento, Preferencias, Acerca de (términos y privacidad), Promociones y Ventas del restaurante.
+- **Pantallas renovadas:** Notificaciones (filtros, agrupadas, deslizar, menú, deshacer), Historial (buscador, ordenar, repetir, compartir, reclamar), Ayuda (acordeón animado, buscador, temas), Ganancias del repartidor (gráfico semanal).
+- **Backend:** migraciones 024 (reclamos y preferencias) y 025 (cupones, idempotente); rutas `soporte.js`, `cupones.js`, notificaciones una por una, `restaurante/estadisticas` y avisos automáticos de estado (`notificar.js`). `demo:reiniciar` vacía reclamos y preferencias y crea un reclamo en revisión para Ana.
+- **Componentes:** Esqueleto con brillo (reemplaza al spinner en `Cargando`), ToastApp con «Deshacer», ContadorAnimado, GraficoBarras y GraficoDona (`react-native-svg`), Acordeon, FilaDeslizable, HojaApp con resorte, Grilla y `useDisposicion`. Pulsa en chips y opciones; transición entre pestañas. Todo respeta «reducir movimiento» del sistema y de Preferencias.
+- **Tablet:** contenido centrado con 960 px de ancho máximo y listas en 2 o 3 columnas desde 768 px; revisado con capturas a 412×915 y 820×1180.
+- **Sin emojis** en el código, los scripts y los documentos (se quitaron de los `console.log` del backend, del README y de ARCHITECTURE).
+- Tarea 15 (capturas en el README) sigue pendiente. Tarea 12: hecha con `node --test` (sin Jest).
+
 ## Notas
 
 - `backend/migrate.js` ya no borra la tabla `_migrations` (corregido en 41a0e26).

@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, StyleSheet, Text, View, type TextInput } from "react-native";
+import { KeyboardAvoidingView, Platform, Text, View, type TextInput } from "react-native";
 
 import { Aparece, Aviso, BotonDegradado, Campo, DialogoApp, Hoja, Pantalla } from "../componentes";
 import { cambiarClave } from "../servicios/BaseDeDatos";
@@ -44,7 +44,7 @@ export default function CambiarClaveVista() {
   const limpiar = (campo: keyof ErroresClave) => errores[campo] && setErrores({ ...errores, [campo]: undefined });
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <Pantalla
         etiqueta="Seguridad"
         titulo="Cambiar contraseña"
@@ -102,24 +102,24 @@ export default function CambiarClaveVista() {
           </Hoja>
         </Aparece>
 
-        <Aparece indice={1} style={{ marginTop: 16 }}>
+        <Aparece indice={1} className="mt-[16px]">
           <Hoja relleno={18}>
-            <Text style={estilos.reglasTitulo}>La contraseña nueva debe tener</Text>
+            <Text className="text-[15px] font-bold text-tinta mb-[10px]">La contraseña nueva debe tener</Text>
             {reglas.map((r) => (
-              <View key={r.texto} style={estilos.regla} accessibilityLabel={`${r.texto}: ${r.cumple ? "cumple" : "falta"}`}>
+              <View key={r.texto} className="flex-row items-center gap-[10px] py-[4px]" accessibilityLabel={`${r.texto}: ${r.cumple ? "cumple" : "falta"}`}>
                 <Ionicons
                   name={r.cumple ? "checkmark-circle" : "ellipse-outline"}
                   size={20}
                   color={r.cumple ? colores.exito : colores.grisClaro}
                 />
-                <Text style={[estilos.reglaTexto, r.cumple && { color: colores.tinta }]}>{r.texto}</Text>
+                <Text className="text-[14px] text-gris" style={r.cumple && { color: colores.tinta }}>{r.texto}</Text>
               </View>
             ))}
           </Hoja>
         </Aparece>
 
         {errorServidor ? (
-          <View style={{ marginTop: 16 }}>
+          <View className="mt-[16px]">
             <Aviso tipo="error" texto={errorServidor} />
           </View>
         ) : null}
@@ -139,9 +139,3 @@ export default function CambiarClaveVista() {
     </KeyboardAvoidingView>
   );
 }
-
-const estilos = StyleSheet.create({
-  reglasTitulo: { fontSize: 15, fontWeight: "700", color: colores.tinta, marginBottom: 10 },
-  regla: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 4 },
-  reglaTexto: { fontSize: 14, color: colores.gris },
-});

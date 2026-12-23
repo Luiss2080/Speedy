@@ -1,14 +1,14 @@
 <div align="center">
   <img src="docs/assets/logo.svg" width="96" alt="Logo de Speedy" />
   <h1>Speedy</h1>
-  <p><b>App móvil de delivery de comida con vistas de cliente y de repartidor, hecha con React Native (Expo) y una API Express + MySQL.</b></p>
+  <p><b>App móvil de delivery de comida con vistas de cliente, repartidor, restaurante y soporte, hecha con React Native (Expo) y una API Express + MySQL.</b></p>
   <img src="https://img.shields.io/badge/estado-prototipo%20funcional-orange?style=for-the-badge" alt="Estado: prototipo funcional" />
   <img src="https://img.shields.io/badge/Expo-54-000020?style=for-the-badge&logo=expo" alt="Expo 54" />
   <img src="https://img.shields.io/badge/React%20Native-0.81-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React Native 0.81" />
   <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript 5.9" />
   <img src="https://img.shields.io/badge/Express-4-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Express 4" />
   <img src="https://img.shields.io/badge/MySQL-mysql2-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL" />
-  <img src="https://img.shields.io/badge/tests%20backend-72-brightgreen?style=for-the-badge" alt="72 pruebas del backend" />
+  <img src="https://img.shields.io/badge/tests-110%20%2B%2049-brightgreen?style=for-the-badge" alt="110 pruebas del backend y 49 de la app" />
   <img src="https://img.shields.io/badge/licencia-MIT-green?style=for-the-badge" alt="Licencia MIT" />
   <p>
     <a href="#-inicio-rápido">Inicio rápido</a> ·
@@ -23,12 +23,23 @@ Speedy es un **prototipo** de app de delivery: el cliente explora restaurantes y
 
 ## Vista rápida
 
-No se incluyen capturas: la app necesita un emulador o dispositivo y una base MySQL con datos sembrados. Flujo principal tal como está implementado:
+Capturas tomadas en el navegador (React Native Web, 412 × 915) contra la base de demostración. Más en [`docs/capturas/`](docs/capturas/).
+
+| Login | Inicio | Restaurante | Seguimiento |
+| --- | --- | --- | --- |
+| <img src="docs/capturas/telefono-claro/01-login.png" width="190" alt="Login con acceso rápido" /> | <img src="docs/capturas/telefono-claro/02-inicio.png" width="190" alt="Inicio del cliente" /> | <img src="docs/capturas/telefono-claro/03-restaurante.png" width="190" alt="Menú de un restaurante" /> | <img src="docs/capturas/telefono-claro/05-seguimiento.png" width="190" alt="Seguimiento del pedido" /> |
+
+| Tema oscuro | Pedidos (oscuro) | Soporte: responder | Soporte: resuelto |
+| --- | --- | --- | --- |
+| <img src="docs/capturas/telefono-oscuro/01-inicio.png" width="190" alt="Inicio en tema oscuro" /> | <img src="docs/capturas/telefono-oscuro/03-pedidos.png" width="190" alt="Mis pedidos en tema oscuro" /> | <img src="docs/capturas/telefono-oscuro/05-soporte-responder.png" width="190" alt="Soporte responde un reclamo" /> | <img src="docs/capturas/telefono-oscuro/06-soporte-resuelto.png" width="190" alt="Reclamo resuelto" /> |
+
+Flujo principal tal como está implementado:
 
 ```text
 Login / Registro ──► rol cliente ─────► Inicio · Explorar · Pedidos · Perfil
                  ├─► rol repartidor ──► Inicio · Ganancias · Perfil
-                 └─► rol restaurante ─► Pedidos (cocina) · Menú · Perfil
+                 ├─► rol restaurante ─► Pedidos (cocina) · Menú · Perfil
+                 └─► rol soporte ─────► Reclamos · Perfil
 
 Cliente:    Restaurante ─► Producto ─► Carrito ─► (cupón) ─► Hacer pedido ─► Seguimiento ─► Calificar
 Restaurante: Nuevo ─► Preparar ─► Listo para recoger ─► (retiro: entregado en el local)
@@ -39,7 +50,8 @@ Repartidor: Pedidos disponibles ─► Aceptar ─► Ya lo recogí (en camino) 
 
 | Característica | Detalle |
 | --- | --- |
-| Tres roles | Tras el login se abre `app/(client-tabs)`, `app/(driver-tabs)` o `app/(restaurante-tabs)` según `usuarios.rol` (`cliente` / `repartidor` / `restaurante`). |
+| Cuatro roles | Tras el login se abre `app/(client-tabs)`, `app/(driver-tabs)`, `app/(restaurante-tabs)` o `app/(soporte-tabs)` según `usuarios.rol` (`cliente` / `repartidor` / `restaurante` / `soporte`). |
+| Soporte | `/api/soporte/reclamos` (solo rol `soporte`, migración 026): bandeja con filtros, pasar a revisión y responder (con respuesta sugerida); el cliente recibe una notificación. |
 | Panel del restaurante | `/api/restaurante/*` (cuenta con `restaurantes.propietario_id`): pedidos del local por etapa, pasar a `preparando` y `listo_recojo`, rechazar, entregar los de retiro, abrir/cerrar el local y marcar platos agotados. |
 | Registro | `POST /api/registro`: cliente nuevo con contraseña de 8 o más caracteres con letras y números (bcrypt). |
 | Catálogo | Categorías, restaurantes y productos con extras (`/api/categorias`, `/api/restaurantes`, `/api/productos?categoria=`, `/api/productos/categorias`). Cada plato guarda su categoría en `productos.categoria` (migración 021) y Explorar la usa tal cual. Las imágenes son locales (`assets/images/…`). |
@@ -52,8 +64,8 @@ Repartidor: Pedidos disponibles ─► Aceptar ─► Ya lo recogí (en camino) 
 | Notificaciones | Avisos automáticos cuando el pedido cambia de estado (`backend/notificar.js`, respeta las preferencias). Filtros, agrupadas por fecha, deslizar para marcar o borrar con «Deshacer», insignia en el inicio. |
 | Historial | Buscador, filtros con conteo, ordenar por fecha o monto, agrupado por fecha, repetir pedido con los precios de hoy, compartir y reclamar. |
 | Estadísticas | Cliente: gasto por mes (barras) y por local (dona). Repartidor: ganancias de los últimos 7 días. Restaurante: ventas por día y platos más pedidos (`GET /api/restaurante/estadisticas`). Gráficos con `react-native-svg`. |
-| Ayuda y reclamos | Preguntas frecuentes en acordeón con buscador y temas. Reclamos de pedido (`/api/reclamos`, migración 024) con seguimiento recibido → en revisión → resuelto y respuesta de soporte. |
-| Preferencias | `/api/preferencias` (migración 024): avisos de pedidos y promociones, vibración y reducir animaciones, guardados en la cuenta. Acerca de con versión, términos y privacidad. |
+| Ayuda y reclamos | Preguntas frecuentes en acordeón con buscador y temas. Reclamos de pedido (`/api/reclamos`, migración 024) con seguimiento recibido → en revisión → resuelto, respuesta de soporte y aviso de «respuesta en menos de 24 h». Cancelar un pedido que nadie tomó y borrar direcciones. |
+| Preferencias | `/api/preferencias` (migración 024): avisos de pedidos y promociones, vibración y reducir animaciones, guardados en la cuenta. Tema Claro / Oscuro / Sistema y tamaño del texto (4 escalas), guardados en el dispositivo. Acerca de con versión, términos y privacidad. |
 | Bienvenida | Onboarding de tres pasos la primera vez, con «Saltar». |
 | Celular y tablet | `useDisposicion` (ancho real con `useWindowDimensions`): desde 768 px el contenido se centra con ancho máximo de 960 px, las listas van en 2 o 3 columnas y las hojas, diálogos, toast y pestañas se centran. |
 | Interfaz | Tema propio (`src/tema/`), componentes al estilo de CrucePass (`src/componentes/`), estados de carga, error y vacío, `DialogoApp`/`HojaApp` en lugar de `Alert` y animaciones que respetan «reducir movimiento». |
@@ -169,15 +181,15 @@ La app busca la API en la IP de la computadora que sirve Metro, en el puerto 300
 ## Pruebas
 
 ```bash
-cd backend && npm test     # 72 pruebas con node:test y un pool MySQL falso
-npm test                   # 22 pruebas de la app (lógica pura, node --test sin dependencias nuevas)
+cd backend && npm test     # 110 pruebas con node:test y un pool MySQL falso
+npm test                   # 49 pruebas de la app (lógica pura y revisiones estáticas, node --test)
 npx tsc --noEmit           # tipos de la app
 npm run lint               # expo lint
 ```
 
-Las pruebas cubren contraseñas y JWT, login, registro, perfil (con teléfono) y cambio de contraseña, rutas de la cuenta, pedidos (incluido el precio mínimo de cada plato), rutas del repartidor (incluida la espera a «listo para recoger»), el panel del restaurante, el catálogo por categoría, las cuentas de encargado y reseñas. También revisan que las consultas solo usen columnas del esquema, que las claves de imagen existan y que no haya marcas reales (tampoco redes de pago).
+Las pruebas cubren contraseñas y JWT, login, registro, perfil (con teléfono) y cambio de contraseña, rutas de la cuenta, pedidos (incluido el precio mínimo de cada plato), rutas del repartidor (incluida la espera a «listo para recoger»), el panel del restaurante, el catálogo por categoría, las cuentas de encargado, reseñas, el precio con extras, las carreras al aceptar, el límite de intentos del login, el panel de soporte, cancelar pedidos y borrar direcciones. También revisan que las consultas solo usen columnas del esquema, que las claves de imagen existan y que no haya marcas reales (tampoco redes de pago).
 
-Las pruebas de la app (`tests/*.test.ts`) cubren los totales del carrito con extras y cupones, las validaciones de los formularios, el formato del dinero y de las tarjetas, los estados del pedido y las categorías de Explorar. Node 24 quita los tipos de TypeScript, así que no hace falta Jest ni tsx.
+Las pruebas de la app (`tests/*.test.ts`) cubren los totales del carrito con extras y cupones, las validaciones de los formularios, el formato del dinero y de las tarjetas, los estados del pedido, las categorías de Explorar, el tema y el tamaño de texto, los reclamos y que no vuelvan los `any`, los `console.log` ni los botones de menos de 44 px. Node 24 quita los tipos de TypeScript, así que no hace falta Jest ni tsx.
 
 ## Seguridad
 
@@ -185,16 +197,18 @@ Estado real, **no apto para producción**:
 
 - Contraseñas con bcrypt (8 o más caracteres con letras y números para las nuevas). Las cuentas antiguas en texto plano se aceptan una vez y se vuelven a guardar con hash. `POST /api/login` y `POST /api/registro` devuelven un JWT (HS256, 12 h) firmado con `JWT_SECRET`.
 - Piden token y toman el usuario del token, no del cuerpo ni de la URL: perfil, cambio de contraseña, favoritos, direcciones, tarjetas, notificaciones, pedidos (crear, listar y detalle), acciones del repartidor y reseñas. Catálogo y cupones son públicos.
+- El servidor calcula el precio de cada línea con el plato y sus extras (409 si la app manda otro), limita la cantidad a 1–50 y calcula totales y descuentos.
+- Aceptar un pedido y los cambios de la cocina son `UPDATE` condicionados al estado leído: dos repartidores a la vez no pueden quedarse con el mismo pedido.
+- `POST /api/login`: 8 intentos fallidos en 15 min por usuario (30 por IP) → 429.
+- Los errores de MySQL no llegan al cliente («Error en el servidor»); cuerpo JSON de hasta 100 kB.
 - CORS limitado a los orígenes de `CORS_ORIGINS`; las apps nativas no envían `Origin`.
-- `backend/.env` no se versiona. Las migraciones 014, 016 y 022 dejan contraseñas de demo conocidas: no las apliques en producción.
+- `backend/.env` no se versiona. Las migraciones 014, 016, 022 y 026 dejan contraseñas de demo conocidas: no las apliques en producción.
 
 ## Lo que todavía no existe
 
 - Tiempo real: el seguimiento consulta el estado cada 15 s. No hay WebSockets, GPS del repartidor ni mapa.
 - Pagos reales (las tarjetas solo se guardan).
 - Notificaciones push: las notificaciones son filas de la base (se crean solas al cambiar el estado del pedido).
-- Un panel para que soporte responda los reclamos (hoy se cambia el estado en la base).
-- Tema oscuro y tamaño de texto propio de la app.
 - Pruebas de interfaz de la app (hoy solo se prueba la lógica pura), CI y guía de despliegue.
 
 ## Licencia

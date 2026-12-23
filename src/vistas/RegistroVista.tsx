@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Text, View, type TextInput } from "react-native";
 
 import { Aparece, Aviso, BotonDegradado, Campo, Hoja, Pantalla } from "../componentes";
+import { FilaCampos } from "../componentes/FilaCampos";
 import { registrarUsuario } from "../servicios/BaseDeDatos";
 import { useAuthStore } from "../stores/useAuthStore";
 import { colores } from "../tema/tokens";
@@ -57,6 +58,7 @@ export default function RegistroVista() {
       >
         <Aparece>
           <Hoja relleno={20}>
+            <FilaCampos>
             <Campo
               etiqueta="Nombre y apellido"
               icono="person-outline"
@@ -86,7 +88,10 @@ export default function RegistroVista() {
               returnKeyType="next"
               error={errores.email}
             />
+            </FilaCampos>
             <Campo etiqueta="Teléfono (opcional)" icono="call-outline" value={telefono} onChangeText={setTelefono} keyboardType="phone-pad" textContentType="telephoneNumber" />
+            <FilaCampos>
+            <View>
             <Campo
               ref={refClave}
               etiqueta="Contraseña"
@@ -110,6 +115,7 @@ export default function RegistroVista() {
                 </View>
               ))}
             </View>
+            </View>
             <Campo
               ref={refConfirmar}
               etiqueta="Repite la contraseña"
@@ -125,6 +131,7 @@ export default function RegistroVista() {
               onSubmitEditing={crear}
               error={errores.confirmar}
             />
+            </FilaCampos>
           </Hoja>
         </Aparece>
         {errorServidor ? (

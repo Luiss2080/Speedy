@@ -51,7 +51,7 @@ export function DialogoApp({
 
 const estilos = StyleSheet.create({
   fondo: { flex: 1, backgroundColor: "rgba(15,23,42,0.45)", justifyContent: "center", padding: 24 },
-  caja: { backgroundColor: colores.blanco, borderRadius: radios.tarjeta, padding: 24, ...sombra },
+  caja: { width: "100%", maxWidth: 440, alignSelf: "center", backgroundColor: colores.blanco, borderRadius: radios.tarjeta, padding: 24, ...sombra },
   icono: { alignItems: "center", marginBottom: 12 },
   titulo: { fontSize: 19, fontWeight: "800", color: colores.tinta, textAlign: "center" },
   mensaje: { marginTop: 8, fontSize: 15, color: colores.gris, textAlign: "center", lineHeight: 21 },

@@ -84,7 +84,9 @@ export function ToastApp() {
 
 const estilos = StyleSheet.create({
   toast: {
-    marginHorizontal: 16,
+    alignSelf: "center",
+    width: "92%",
+    maxWidth: 520,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,

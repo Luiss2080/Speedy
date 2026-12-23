@@ -59,6 +59,9 @@ export function HojaApp({ visible, titulo, subtitulo, onCerrar, children, pie }:
 const estilos = StyleSheet.create({
   velo: { backgroundColor: "rgba(15,23,42,0.45)" },
   hoja: {
+    width: "100%",
+    maxWidth: 640,
+    alignSelf: "center",
     backgroundColor: colores.blanco,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,

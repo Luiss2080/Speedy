@@ -44,6 +44,21 @@ describe("datos de la cuenta", () => {
     s.close();
   });
 
+  test("borrar una dirección la oculta solo si es del usuario; la lista no muestra las ocultas", async () => {
+    let pool = fakePool({ "UPDATE direcciones": () => ({ affectedRows: 1 }) });
+    let s = await start(createCuentaRouter(pool));
+    assert.equal((await s.call("DELETE", "/api/direcciones/4", null, yo)).status, 200);
+    assert.deepEqual(pool.calls.at(-1).params, ["4", 5]);
+    assert.equal((await s.call("DELETE", "/api/direcciones/abc", null, yo)).status, 400);
+    assert.equal((await s.call("DELETE", "/api/direcciones/4")).status, 401);
+    await s.call("GET", "/api/direcciones", null, yo);
+    assert.match(pool.calls.at(-1).sql, /oculta = FALSE/);
+    s.close();
+    s = await start(createCuentaRouter(fakePool({ "UPDATE direcciones": () => ({ affectedRows: 0 }) })));
+    assert.equal((await s.call("DELETE", "/api/direcciones/4", null, yo)).status, 404);
+    s.close();
+  });
+
   test("tarjetas: solo crédito o débito, sin la red de pago", async () => {
     const pool = fakePool();
     const s = await start(createCuentaRouter(pool));

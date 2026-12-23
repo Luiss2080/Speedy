@@ -82,7 +82,7 @@ function createCuentaRouter(pool) {
 
   // --- Direcciones ---
   router.get("/direcciones", requireAuth, ok(async (req, res) => {
-    const [rows] = await pool.query("SELECT *, calle_numero AS direccion FROM direcciones WHERE usuario_id = ?", [req.userId]);
+    const [rows] = await pool.query("SELECT *, calle_numero AS direccion FROM direcciones WHERE usuario_id = ? AND oculta = FALSE", [req.userId]);
     res.json(rows);
   }));
 
@@ -96,6 +96,14 @@ function createCuentaRouter(pool) {
       [req.userId, String(titulo).trim(), direccion.trim(), referencia || null],
     );
     res.status(201).json({ success: true, id: r.insertId });
+  }));
+
+  // Borrar: se oculta (los pedidos viejos siguen mostrando a dónde se entregaron).
+  router.delete("/direcciones/:id", requireAuth, ok(async (req, res) => {
+    if (!idValido(req.params.id)) return res.status(400).json({ success: false, message: "Id no válido" });
+    const [r] = await pool.query("UPDATE direcciones SET oculta = TRUE WHERE id = ? AND usuario_id = ? AND oculta = FALSE", [req.params.id, req.userId]);
+    if (!r || !r.affectedRows) return res.status(404).json({ success: false, message: "Esa dirección no es tuya." });
+    res.json({ success: true });
   }));
 
   // --- Tarjetas (solo el tipo, crédito o débito, y los 4 últimos números; nunca la red ni el número) ---

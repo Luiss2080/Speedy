@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { colores, degradadoMarca } from "../tema/tokens";
 import { ImagenFondo } from "./ImagenFondo";
+import { ANCHO_MAXIMO } from "./useDisposicion";
 
 export type AccionEncabezado = { icono: keyof typeof Ionicons.glyphMap; etiqueta: string; onPress: () => void; insignia?: number };
 
@@ -101,7 +102,7 @@ export function BotonRedondo({ icono, etiqueta, onPress, insignia }: AccionEncab
 
 const estilos = StyleSheet.create({
   mancha: { position: "absolute", borderRadius: 999, backgroundColor: "rgba(255,255,255,0.12)" },
-  fila: { flexDirection: "row", alignItems: "center", paddingHorizontal: 20, gap: 10 },
+  fila: { flexDirection: "row", alignItems: "center", paddingHorizontal: 20, gap: 10, width: "100%", maxWidth: ANCHO_MAXIMO + 40, alignSelf: "center" },
   avatar: {
     width: 50,
     height: 50,

@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { colores } from "../tema/tokens";
 import { EncabezadoApp } from "./EncabezadoApp";
+import { ANCHO_MAXIMO } from "./useDisposicion";
 
 type Props = React.ComponentProps<typeof EncabezadoApp> & {
   children: ReactNode;
@@ -34,9 +35,16 @@ export function Pantalla({ children, pie, solape = 28, recargando, onRecargar, .
         }
       >
         <EncabezadoApp {...cabecera} />
-        <View style={[estilos.hoja, { marginTop: -solape, zIndex: 1 }]}>{children}</View>
+        {/* En tablet el contenido queda centrado con un ancho máximo. */}
+        <View style={[estilos.hoja, { marginTop: -solape, zIndex: 1 }]}>
+          <View style={estilos.centro}>{children}</View>
+        </View>
       </ScrollView>
-      {pie ? <View style={[estilos.pie, { paddingBottom: 12 + bottom }]}>{pie}</View> : null}
+      {pie ? (
+        <View style={[estilos.pie, { paddingBottom: 12 + bottom }]}>
+          <View style={estilos.centro}>{pie}</View>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -51,6 +59,7 @@ const estilos = StyleSheet.create({
     paddingTop: 20,
     minHeight: 400,
   },
+  centro: { width: "100%", maxWidth: ANCHO_MAXIMO, alignSelf: "center" },
   pie: {
     paddingHorizontal: 20,
     paddingTop: 12,

@@ -1,0 +1,110 @@
+const { test, describe } = require("node:test");
+const assert = require("node:assert/strict");
+
+const { signToken } = require("../auth");
+const { createSoporteRouter } = require("../routes/soporte");
+const { createCuentaRouter } = require("../routes/cuenta");
+const { fakePool, start } = require("./ayuda/servidor");
+
+const yo = signToken({ id: 5 });
+
+describe("reclamos", () => {
+  test("sin token: 401", async () => {
+    const s = await start(createSoporteRouter(fakePool()));
+    for (const [m, p] of [["GET", "/api/reclamos"], ["POST", "/api/reclamos"], ["GET", "/api/preferencias"], ["PUT", "/api/preferencias"]]) {
+      assert.equal((await s.call(m, p, {})).status, 401, `${m} ${p}`);
+    }
+    s.close();
+  });
+
+  test("valida motivo y detalle", async () => {
+    const s = await start(createSoporteRouter(fakePool()));
+    assert.equal((await s.call("POST", "/api/reclamos", { motivo: "x", detalle: "Faltó la bebida del combo" }, yo)).status, 400);
+    assert.equal((await s.call("POST", "/api/reclamos", { motivo: "faltante", detalle: "corto" }, yo)).status, 400);
+    assert.equal((await s.call("POST", "/api/reclamos", { motivo: "faltante", detalle: "a".repeat(1001) }, yo)).status, 400);
+    s.close();
+  });
+
+  test("no deja reclamar por un pedido ajeno", async () => {
+    const s = await start(createSoporteRouter(fakePool({ "FROM pedidos": () => [] })));
+    const r = await s.call("POST", "/api/reclamos", { pedido_id: 9, motivo: "faltante", detalle: "Faltó la bebida del combo" }, yo);
+    assert.equal(r.status, 404);
+    s.close();
+  });
+
+  test("crea el reclamo con el usuario del token y deja una notificación", async () => {
+    const pool = fakePool({ "FROM pedidos": () => [{ id: 3 }], "INSERT INTO reclamos": () => ({ insertId: 12 }) });
+    const s = await start(createSoporteRouter(pool));
+    const r = await s.call("POST", "/api/reclamos", { usuario_id: 99, pedido_id: 3, motivo: "faltante", detalle: "  Faltó la bebida del combo  " }, yo);
+    assert.equal(r.status, 201);
+    assert.equal(r.body.id, 12);
+    const insert = pool.calls.find((c) => c.sql.includes("INSERT INTO reclamos"));
+    assert.deepEqual(insert.params, [5, 3, "faltante", "Faltó la bebida del combo"]);
+    const aviso = pool.calls.at(-1);
+    assert.match(aviso.sql, /INSERT INTO notificaciones/);
+    assert.equal(aviso.params[0], 5);
+    s.close();
+  });
+
+  test("lista solo los reclamos propios", async () => {
+    const pool = fakePool();
+    const s = await start(createSoporteRouter(pool));
+    assert.equal((await s.call("GET", "/api/reclamos?usuario_id=99", null, yo)).status, 200);
+    assert.deepEqual(pool.calls.at(-1).params, [5]);
+    s.close();
+  });
+});
+
+describe("preferencias", () => {
+  test("sin fila guardada devuelve los valores por defecto", async () => {
+    const s = await start(createSoporteRouter(fakePool()));
+    const r = await s.call("GET", "/api/preferencias", null, yo);
+    assert.deepEqual(r.body, { notif_pedidos: true, notif_promos: true, vibracion: true, reducir_animaciones: false });
+    s.close();
+  });
+
+  test("convierte los 0/1 de MySQL a booleanos", async () => {
+    const s = await start(createSoporteRouter(fakePool({ "FROM preferencias_usuario": () => [{ notif_pedidos: 1, notif_promos: 0, vibracion: 0, reducir_animaciones: 1 }] })));
+    const r = await s.call("GET", "/api/preferencias", null, yo);
+    assert.deepEqual(r.body, { notif_pedidos: true, notif_promos: false, vibracion: false, reducir_animaciones: true });
+    s.close();
+  });
+
+  test("guarda solo las claves conocidas y booleanas", async () => {
+    const pool = fakePool();
+    const s = await start(createSoporteRouter(pool));
+    assert.equal((await s.call("PUT", "/api/preferencias", { notif_promos: "no" }, yo)).status, 400);
+    assert.equal((await s.call("PUT", "/api/preferencias", { otra: true }, yo)).status, 400);
+    assert.equal((await s.call("PUT", "/api/preferencias", { notif_promos: false }, yo)).status, 200);
+    const q = pool.calls.at(-1);
+    assert.match(q.sql, /ON DUPLICATE KEY UPDATE notif_promos = VALUES\(notif_promos\)$/m);
+    assert.deepEqual(q.params, [5, true, false, true, false]);
+    s.close();
+  });
+});
+
+describe("notificaciones una por una", () => {
+  test("marcar, borrar y restaurar usan el usuario del token", async () => {
+    const pool = fakePool({ "INSERT INTO notificaciones": () => ({ insertId: 40 }) });
+    const s = await start(createCuentaRouter(pool));
+    assert.equal((await s.call("PUT", "/api/notificaciones/abc/leida", {}, yo)).status, 400);
+    assert.equal((await s.call("PUT", "/api/notificaciones/7/leida", {}, yo)).status, 200);
+    assert.deepEqual(pool.calls.at(-1).params, [true, "7", 5]);
+    assert.equal((await s.call("PUT", "/api/notificaciones/7/leida", { leido: false }, yo)).status, 200);
+    assert.deepEqual(pool.calls.at(-1).params, [false, "7", 5]);
+    assert.equal((await s.call("DELETE", "/api/notificaciones/7", null, yo)).status, 200);
+    assert.deepEqual(pool.calls.at(-1).params, ["7", 5]);
+    assert.equal((await s.call("POST", "/api/notificaciones/restaurar", { mensaje: "x" }, yo)).status, 400);
+    const r = await s.call("POST", "/api/notificaciones/restaurar", { titulo: "Hola", mensaje: "x", leido: true, fecha: "2026-01-02T10:00:00Z" }, yo);
+    assert.equal(r.status, 201);
+    assert.equal(pool.calls.at(-1).params[0], 5);
+    s.close();
+  });
+
+  test("sin token: 401", async () => {
+    const s = await start(createCuentaRouter(fakePool()));
+    assert.equal((await s.call("DELETE", "/api/notificaciones/7", null)).status, 401);
+    assert.equal((await s.call("PUT", "/api/notificaciones/7/leida", {})).status, 401);
+    s.close();
+  });
+});

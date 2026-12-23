@@ -340,7 +340,7 @@ function TarjetaPedido({
             <Ionicons name="ellipsis-vertical" size={18} color={colores.grisClaro} />
           </Pressable>
         </View>
-        <View className="bg-linea my-[12px]" style={estilos.separador} />
+        <View className="bg-linea my-[12px] h-hairline" />
         <View className="flex-row items-center gap-[12px]">
           <Text className="flex-1 text-[14px] text-gris font-semibold">Pedido #{p.codigo_seguimiento || p.id}</Text>
           <Text className="text-[17px] font-extrabold text-tinta">{formatoMonto(totalPedido(p))}</Text>
@@ -359,5 +359,4 @@ function TarjetaPedido({
 
 const estilos = StyleSheet.create({
   logo: { width: 48, height: 48, borderRadius: 14 },
-  separador: { height: StyleSheet.hairlineWidth },
 });

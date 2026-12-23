@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useRef, useState } from "react";
-import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { create } from "zustand";
 
@@ -56,11 +56,11 @@ export function ToastApp() {
   if (!visible) return null;
   const translateY = anim.interpolate({ inputRange: [0, 1], outputRange: [80, 0] });
   return (
-    <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, { justifyContent: "flex-end" }]}>
+    <View pointerEvents="box-none" className="absolute inset-0 justify-end">
       <Animated.View
         accessibilityLiveRegion="polite"
         accessibilityRole="alert"
-        className="self-center w-[92%] max-w-[520px] flex-row items-center gap-[10px] py-[14px] px-[16px] rounded-boton bg-tinta-fuerte" style={[estilos.toast, { marginBottom: 76 + bottom, opacity: anim, transform: [{ translateY }] }]}
+        className="self-center w-[92%] max-w-[520px] flex-row items-center gap-[10px] py-[14px] px-[16px] rounded-boton bg-tinta-fuerte" style={[sombraToast, { marginBottom: 76 + bottom, opacity: anim, transform: [{ translateY }] }]}
       >
         <Ionicons name={ICONOS[visible.tipo]} size={22} color={COLOR_ICONO[visible.tipo]} />
         <Text className="flex-1 text-white text-[14.5px] leading-[19px]">{visible.texto}</Text>
@@ -82,6 +82,5 @@ export function ToastApp() {
   );
 }
 
-const estilos = StyleSheet.create({
-  toast: { shadowColor: "#000", shadowOpacity: 0.25, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 8 },
-});
+/** Sombra más marcada que la de las tarjetas: el aviso flota sobre la pantalla. */
+const sombraToast = { shadowColor: "#000", shadowOpacity: 0.25, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 8 } as const;

@@ -106,7 +106,8 @@ export const CarritoProvider = ({
       const res = await fetch(`${API_URL}/cupones/validar`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ codigo }),
+        // El servidor revisa el pedido mínimo del cupón con el subtotal actual.
+        body: JSON.stringify({ codigo, subtotal: subTotal }),
       });
       const data = await res.json();
       if (data.success) {

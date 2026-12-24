@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript 5.9" />
   <img src="https://img.shields.io/badge/Express-4-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Express 4" />
   <img src="https://img.shields.io/badge/MySQL-mysql2-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL" />
-  <img src="https://img.shields.io/badge/tests-0-lightgrey?style=for-the-badge" alt="Sin tests" />
+  <img src="https://img.shields.io/badge/tests%20backend-9%20pasan-brightgreen?style=for-the-badge" alt="9 tests del backend pasan" />
   <img src="https://img.shields.io/badge/licencia-MIT-green?style=for-the-badge" alt="Licencia MIT" />
   <p>
     <a href="#-inicio-rápido">Inicio rápido</a> ·
@@ -23,7 +23,24 @@ Speedy es un **prototipo** de app de delivery: el cliente explora restaurantes y
 
 ## 🎬 Vista rápida
 
-No se incluyen capturas: la app necesita un emulador o dispositivo y una base MySQL con datos sembrados. Flujo principal tal como está implementado:
+Capturas reales de la **versión web** de la app (390 × 844) conectada a la API con una base local y datos de ejemplo. Las fotos de productos, restaurantes y perfil se cargan de sitios externos; aquí se ven **imágenes de relleno** en su lugar.
+
+<table>
+ <tr>
+  <td align="center" valign="top"><img src="docs/screenshots/acceso.png" width="240" alt="Inicio de sesión de Speedy"><br><sub>Inicio de sesión</sub></td>
+  <td align="center" valign="top"><img src="docs/screenshots/inicio.png" width="240" alt="Inicio del cliente con promociones, categorías y restaurantes"><br><sub>Inicio del cliente</sub></td>
+  <td align="center" valign="top"><img src="docs/screenshots/explorar.png" width="240" alt="Explorar productos con buscador y categorías"><br><sub>Explorar productos</sub></td>
+  <td align="center" valign="top"><img src="docs/screenshots/producto.png" width="240" alt="Detalle de un producto con cantidad e instrucciones"><br><sub>Detalle del producto</sub></td>
+ </tr>
+ <tr>
+  <td align="center" valign="top"><img src="docs/screenshots/carrito.png" width="240" alt="Carrito con delivery o retiro, dirección, pago y notas"><br><sub>Carrito y datos de entrega</sub></td>
+  <td align="center" valign="top"><img src="docs/screenshots/pedidos.png" width="240" alt="Historial de pedidos con su estado y total"><br><sub>Historial de pedidos</sub></td>
+  <td align="center" valign="top"><img src="docs/screenshots/perfil.png" width="240" alt="Perfil del cliente con contacto y opciones de cuenta"><br><sub>Perfil del cliente</sub></td>
+  <td align="center" valign="top"><img src="docs/screenshots/ganancias.png" width="240" alt="Ganancias del repartidor con importes de ejemplo"><br><sub>Ganancias del repartidor (datos fijos)</sub></td>
+ </tr>
+</table>
+
+Flujo principal tal como está implementado:
 
 ```text
 Login (usuario/correo + contraseña) ──► rol cliente ─────► Inicio · Explorar · Pedidos · Perfil
@@ -38,14 +55,14 @@ Repartidor: Pedido ─► Aceptar ─► Entrega activa ─► Completar   (pant
 | Característica | Detalle |
 | --- | --- |
 | Dos roles | Tras el login se abre `app/(client-tabs)` o `app/(driver-tabs)` según `usuarios.rol` (`cliente` / `repartidor`). |
-| Catálogo | Categorías, restaurantes y productos (con detalle) leídos de la API (`/api/categorias`, `/api/restaurantes`, `/api/productos`). |
+| Catálogo | Categorías, restaurantes y productos (con detalle) leídos de la API (`/api/categorias`, `/api/restaurantes`, `/api/productos`). La pantalla de detalle de un restaurante todavía muestra un menú fijo de ejemplo (`useRestauranteControlador.ts`). |
 | Carrito | Estado en `ContextoCarrito` y pantalla de carrito; el pedido se envía a `POST /api/pedidos`. |
 | Pedidos | El backend crea el pedido y su detalle dentro de una transacción MySQL y asigna un repartidor `disponible` si es delivery. Listado y detalle de pedidos. |
 | Cupones | `POST /api/cupones/validar` reconoce tres códigos fijos escritos en el código (`WELCOME20`, `ENVIOFREE`, `SPEEDY5`); no lee la tabla `cupones`. |
 | Favoritos, direcciones, métodos de pago, notificaciones | Endpoints propios en la API y pantallas correspondientes en `app/`. |
 | Sesión persistente | Store de Zustand con `AsyncStorage` (`useAuthStore`). |
 | Seguimiento con mapa | `react-native-maps` con una animación **simulada en el cliente** (temporizador de 20 s); no lee la posición real de un repartidor. |
-| Ganancias del repartidor | Consulta pedidos `entregado` por repartidor a la API. |
+| Ganancias del repartidor | La pestaña **Ganancias** muestra importes fijos de ejemplo. Existe otra vista (`GananciasVista.tsx`) que consulta la API, pero la pestaña aún no la usa. |
 
 ## 🏗️ Arquitectura
 
@@ -112,7 +129,9 @@ docs/               Documentación (estructura, comandos, esquema de BD, guía m
    ```
 5. En un dispositivo físico la app deduce la IP del servidor desde Expo; si aparece `Network request failed`, fija tu IP en `src/servicios/BaseDeDatos.ts` (ver `ARCHITECTURE.md`).
 
-> No pude ejecutar estos pasos en esta revisión (requieren MySQL y un dispositivo); los comandos salen de `package.json`, `backend/package.json` y `backend/migrate.js`.
+> **Probado** con MariaDB 10.11 y la versión web; no se probó en un teléfono. `node migrate.js` se detiene en `002_add_order_details.sql` porque la columna `metodo_pago` ya existe en `001_initial_schema.sql`. Para seguir, aplica los `.sql` de `backend/migrations/` en orden alfabético con `mysql --force`, que omite ese error.
+>
+> Para la versión web también hubo que reemplazar `react-native-maps` por un componente vacío y usar la versión CommonJS de `zustand` en la configuración de Metro; esos ajustes no están en el repositorio.
 
 <details>
 <summary>Variables de entorno (backend/.env)</summary>
@@ -147,7 +166,8 @@ Estado real, **no apto para producción**:
 - Flujo de repartidor conectado: `PedidoAceptacionVista` usa datos de ejemplo y no llama a la API; no hay endpoint para cambiar el estado de un pedido.
 - Cupones desde base de datos: **es una demo por diseño**. Hoy `POST /api/cupones/validar` acepta tres códigos fijos escritos en `server.js` (`WELCOME20`, `ENVIOFREE`, `SPEEDY5`) y no lee la tabla `cupones`.
 - Pagos reales: los métodos de pago solo se guardan y listan.
-- Pruebas automatizadas, CI y guía de despliegue.
+- Detalle de restaurante y ganancias del repartidor conectados a la API: hoy muestran datos fijos.
+- Pruebas de la app, CI y guía de despliegue (el backend sí tiene 9 pruebas).
 - El README anterior era la plantilla de `create-expo-app` y no describía el proyecto.
 
 ## 📄 Licencia

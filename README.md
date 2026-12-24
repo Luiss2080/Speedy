@@ -13,9 +13,10 @@
   <p>
     <a href="#-inicio-rápido">Inicio rápido</a> ·
     <a href="#-características">Características</a> ·
-    <a href="#-arquitectura">Arquitectura</a> ·
+    <a href="#️-arquitectura">Arquitectura</a> ·
     <a href="#-pruebas">Pruebas</a> ·
-    <a href="#-lo-que-todavía-no-existe">Limitaciones</a>
+    <a href="#-lo-que-todavía-no-existe">Limitaciones</a> ·
+    <a href="#-contribuir">Contribuir</a>
   </p>
 </div>
 
@@ -169,6 +170,10 @@ Estado real, **no apto para producción**:
 - Detalle de restaurante y ganancias del repartidor conectados a la API: hoy muestran datos fijos.
 - Pruebas de la app, CI y guía de despliegue (el backend sí tiene 9 pruebas).
 - El README anterior era la plantilla de `create-expo-app` y no describía el proyecto.
+
+## 🤝 Contribuir
+
+¡Las contribuciones son bienvenidas! Para errores o ideas, abre un [issue](../../issues/new). Para cambios de código, haz un fork, crea una rama y envía un pull request explicando qué cambia y cómo lo probaste.
 
 ## 📄 Licencia
 

@@ -48,3 +48,6 @@ app-example
 !.env.example
 CREDENCIALES.md
 migration_error.log
+
+# APK de prueba compilados localmente
+/apk/

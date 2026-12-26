@@ -13,27 +13,35 @@
   <p>
     <a href="#-inicio-rápido">Inicio rápido</a> ·
     <a href="#-características">Características</a> ·
-    <a href="#-arquitectura">Arquitectura</a> ·
+    <a href="#️-arquitectura">Arquitectura</a> ·
     <a href="#-pruebas">Pruebas</a> ·
-    <a href="#-lo-que-todavía-no-existe">Limitaciones</a>
+    <a href="#-lo-que-todavía-no-existe">Limitaciones</a> ·
+    <a href="#-contribuir">Contribuir</a>
   </p>
 </div>
 
 Speedy es un **prototipo** de app de delivery: el cliente explora restaurantes y productos, arma un carrito, crea pedidos y guarda favoritos, direcciones y métodos de pago; el repartidor tiene su propio conjunto de pantallas. Consta de una app Expo (Expo Router) y un backend Express + MySQL en `backend/`. Todo el recorrido funciona contra la API: pedir, seguir, aceptar, entregar y calificar. Las rutas con datos de usuario piden token. **No es** una plataforma lista para producción (ver [limitaciones](#-lo-que-todavía-no-existe)).
 
-## Vista rápida
+## 🎬 Vista rápida
 
-Capturas tomadas en el navegador (React Native Web, 412 × 915) contra la base de demostración. Más en [`docs/capturas/`](docs/capturas/).
+Capturas reales de la app en el navegador (412 × 915) contra la base de demostración.
 
-| Login | Inicio | Restaurante | Seguimiento |
-| --- | --- | --- | --- |
-| <img src="docs/capturas/telefono-claro/01-login.png" width="190" alt="Login con acceso rápido" /> | <img src="docs/capturas/telefono-claro/02-inicio.png" width="190" alt="Inicio del cliente" /> | <img src="docs/capturas/telefono-claro/03-restaurante.png" width="190" alt="Menú de un restaurante" /> | <img src="docs/capturas/telefono-claro/05-seguimiento.png" width="190" alt="Seguimiento del pedido" /> |
+<table>
+ <tr>
+  <td align="center" valign="top"><img src="docs/capturas/telefono-claro/01-login.png" width="240" alt="Inicio de sesión"><br><sub>Inicio de sesión</sub></td>
+  <td align="center" valign="top"><img src="docs/capturas/telefono-claro/02-inicio.png" width="240" alt="Inicio del cliente"><br><sub>Inicio del cliente</sub></td>
+  <td align="center" valign="top"><img src="docs/capturas/telefono-claro/03-restaurante.png" width="240" alt="Menú de un restaurante"><br><sub>Menú de un restaurante</sub></td>
+  <td align="center" valign="top"><img src="docs/capturas/telefono-claro/04-producto.png" width="240" alt="Detalle del producto"><br><sub>Detalle del producto</sub></td>
+ </tr>
+ <tr>
+  <td align="center" valign="top"><img src="docs/capturas/telefono-claro/05-seguimiento.png" width="240" alt="Seguimiento del pedido"><br><sub>Seguimiento del pedido</sub></td>
+  <td align="center" valign="top"><img src="docs/capturas/telefono-claro/06-perfil.png" width="240" alt="Perfil"><br><sub>Perfil</sub></td>
+  <td align="center" valign="top"><img src="docs/capturas/telefono-oscuro/03-pedidos.png" width="240" alt="Pedidos, tema oscuro"><br><sub>Pedidos, tema oscuro</sub></td>
+  <td align="center" valign="top"><img src="docs/capturas/telefono-oscuro/05-soporte-responder.png" width="240" alt="Soporte responde un reclamo"><br><sub>Soporte responde un reclamo</sub></td>
+ </tr>
+</table>
 
-| Tema oscuro | Pedidos (oscuro) | Soporte: responder | Soporte: resuelto |
-| --- | --- | --- | --- |
-| <img src="docs/capturas/telefono-oscuro/01-inicio.png" width="190" alt="Inicio en tema oscuro" /> | <img src="docs/capturas/telefono-oscuro/03-pedidos.png" width="190" alt="Mis pedidos en tema oscuro" /> | <img src="docs/capturas/telefono-oscuro/05-soporte-responder.png" width="190" alt="Soporte responde un reclamo" /> | <img src="docs/capturas/telefono-oscuro/06-soporte-resuelto.png" width="190" alt="Reclamo resuelto" /> |
-
-Flujo principal tal como está implementado:
+Más capturas en [`docs/capturas/`](docs/capturas/).
 
 ```text
 Login / Registro ──► rol cliente ─────► Inicio · Explorar · Pedidos · Perfil
@@ -46,7 +54,7 @@ Restaurante: Nuevo ─► Preparar ─► Listo para recoger ─► (retiro: ent
 Repartidor: Pedidos disponibles ─► Aceptar ─► Ya lo recogí (en camino) ─► Entregado ─► Ganancias
 ```
 
-## Características
+## ✨ Características
 
 | Característica | Detalle |
 | --- | --- |
@@ -70,7 +78,7 @@ Repartidor: Pedidos disponibles ─► Aceptar ─► Ya lo recogí (en camino) 
 | Celular y tablet | `useDisposicion` (ancho real con `useWindowDimensions`): desde 768 px el contenido se centra con ancho máximo de 960 px, las listas van en 2 o 3 columnas y las hojas, diálogos, toast y pestañas se centran. |
 | Interfaz | Tema propio (`src/tema/`), componentes al estilo de CrucePass (`src/componentes/`), estados de carga, error y vacío, `DialogoApp`/`HojaApp` en lugar de `Alert` y animaciones que respetan «reducir movimiento». |
 
-## Arquitectura
+## 🏗️ Arquitectura
 
 ```mermaid
 flowchart LR
@@ -114,7 +122,7 @@ docs/               Documentación (estructura, comandos, esquema de BD, guía m
 ```
 </details>
 
-## Inicio rápido
+## 🚀 Inicio rápido
 
 | Requisito | Notas |
 | --- | --- |
@@ -178,7 +186,7 @@ La app busca la API en la IP de la computadora que sirve Metro, en el puerto 300
 | `CORS_ORIGINS` | Orígenes web permitidos (separados por comas) | `http://localhost:8081,http://localhost:19006` |
 </details>
 
-## Pruebas
+## 🧪 Pruebas
 
 ```bash
 cd backend && npm test     # 110 pruebas con node:test y un pool MySQL falso
@@ -191,7 +199,7 @@ Las pruebas cubren contraseñas y JWT, login, registro, perfil (con teléfono) y
 
 Las pruebas de la app (`tests/*.test.ts`) cubren los totales del carrito con extras y cupones, las validaciones de los formularios, el formato del dinero y de las tarjetas, los estados del pedido, las categorías de Explorar, el tema y el tamaño de texto, los reclamos y que no vuelvan los `any`, los `console.log` ni los botones de menos de 44 px. Node 24 quita los tipos de TypeScript, así que no hace falta Jest ni tsx.
 
-## Seguridad
+## 🔒 Seguridad
 
 Estado real, **no apto para producción**:
 
@@ -204,14 +212,18 @@ Estado real, **no apto para producción**:
 - CORS limitado a los orígenes de `CORS_ORIGINS`; las apps nativas no envían `Origin`.
 - `backend/.env` no se versiona. Las migraciones 014, 016, 022 y 026 dejan contraseñas de demo conocidas: no las apliques en producción.
 
-## Lo que todavía no existe
+## 🚧 Lo que todavía no existe
 
 - Tiempo real: el seguimiento consulta el estado cada 15 s. No hay WebSockets, GPS del repartidor ni mapa.
 - Pagos reales (las tarjetas solo se guardan).
 - Notificaciones push: las notificaciones son filas de la base (se crean solas al cambiar el estado del pedido).
 - Pruebas de interfaz de la app (hoy solo se prueba la lógica pura), CI y guía de despliegue.
 
-## Licencia
+## 🤝 Contribuir
+
+¡Las contribuciones son bienvenidas! Para errores o ideas, abre un [issue](../../issues/new). Para cambios de código, crea una rama, haz commits pequeños y envía un pull request explicando qué cambia y cómo lo probaste.
+
+## 📄 Licencia
 
 [MIT](LICENSE).
 

@@ -26,7 +26,7 @@ Speedy es un **prototipo** de app de delivery: el cliente explora restaurantes y
 ## 🎬 Vista rápida
 
 <p align="center">
-  <img src="docs/screenshots/tablet-inicio.png" width="50%" alt="Inicio del cliente de Speedy con saludo, buscador, banners de envío gratis y 2x1 en pizzas, accesos rápidos, categorías y locales recomendados" />
+  <img src="docs/screenshots/tablet-inicio-vista.png" width="85%" alt="Inicio del cliente de Speedy con saludo, buscador, banners de envío gratis y 2x1 en pizzas, accesos rápidos, categorías y locales recomendados" />
 </p>
 
 <sub>Capturas reales de la app en el navegador (Expo web, Chromium headless) contra la base de demostración: tableta 820 px de ancho, celular 390 × 844 a doble densidad.</sub>

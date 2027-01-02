@@ -10,6 +10,7 @@
   <img src="https://img.shields.io/badge/MySQL-mysql2-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL" />
   <img src="https://img.shields.io/badge/tests-110%20%2B%2049-brightgreen?style=for-the-badge" alt="110 pruebas del backend y 49 de la app" />
   <img src="https://img.shields.io/badge/licencia-MIT-green?style=for-the-badge" alt="Licencia MIT" />
+  <img src="https://img.shields.io/github/last-commit/Luiss2080/Speedy" alt="Último commit" />
   <p>
     <a href="#-inicio-rápido">Inicio rápido</a> ·
     <a href="#-características">Características</a> ·
@@ -24,24 +25,33 @@ Speedy es un **prototipo** de app de delivery: el cliente explora restaurantes y
 
 ## 🎬 Vista rápida
 
-Capturas reales de la app en el navegador (412 × 915) contra la base de demostración.
+<p align="center">
+  <img src="docs/screenshots/tablet-inicio.png" width="50%" alt="Inicio del cliente de Speedy con saludo, buscador, banners de envío gratis y 2x1 en pizzas, accesos rápidos, categorías y locales recomendados" />
+</p>
 
-<table>
- <tr>
-  <td align="center" valign="top"><img src="docs/capturas/telefono-claro/01-login.png" width="240" alt="Inicio de sesión"><br><sub>Inicio de sesión</sub></td>
-  <td align="center" valign="top"><img src="docs/capturas/telefono-claro/02-inicio.png" width="240" alt="Inicio del cliente"><br><sub>Inicio del cliente</sub></td>
-  <td align="center" valign="top"><img src="docs/capturas/telefono-claro/03-restaurante.png" width="240" alt="Menú de un restaurante"><br><sub>Menú de un restaurante</sub></td>
-  <td align="center" valign="top"><img src="docs/capturas/telefono-claro/04-producto.png" width="240" alt="Detalle del producto"><br><sub>Detalle del producto</sub></td>
- </tr>
- <tr>
-  <td align="center" valign="top"><img src="docs/capturas/telefono-claro/05-seguimiento.png" width="240" alt="Seguimiento del pedido"><br><sub>Seguimiento del pedido</sub></td>
-  <td align="center" valign="top"><img src="docs/capturas/telefono-claro/06-perfil.png" width="240" alt="Perfil"><br><sub>Perfil</sub></td>
-  <td align="center" valign="top"><img src="docs/capturas/telefono-oscuro/03-pedidos.png" width="240" alt="Pedidos, tema oscuro"><br><sub>Pedidos, tema oscuro</sub></td>
-  <td align="center" valign="top"><img src="docs/capturas/telefono-oscuro/05-soporte-responder.png" width="240" alt="Soporte responde un reclamo"><br><sub>Soporte responde un reclamo</sub></td>
- </tr>
-</table>
+<sub>Capturas reales de la app en el navegador (Expo web, Chromium headless) contra la base de demostración: tableta 820 px de ancho, celular 390 × 844 a doble densidad.</sub>
 
-Más capturas en [`docs/capturas/`](docs/capturas/).
+| Explorar platos | Detalle del plato con extras |
+|---|---|
+| <img src="docs/screenshots/tablet-explorar.png" alt="Explorar con 27 platos, buscador, filtros por categoría y precios en Bs" /> | <img src="docs/screenshots/tablet-producto.png" alt="Hamburguesa Doble Brava con adicionales, bebidas, indicaciones para la cocina y botón Agregar con el monto" /> |
+| **Carrito** | **Seguimiento del pedido** |
+| <img src="docs/screenshots/tablet-carrito.png" alt="Carrito con delivery o retiro, dirección, método de pago, cupón, notas y resumen con subtotal, envío y total en Bs" /> | <img src="docs/screenshots/tablet-seguimiento.png" alt="Pedido entregado con línea de tiempo, datos del repartidor, dirección de entrega y detalle del pedido" /> |
+| **Historial de pedidos** | **Estadísticas de gasto** |
+| <img src="docs/screenshots/tablet-pedidos.png" alt="Historial con buscador, filtros por estado, pedidos entregados y botón Repetir pedido" /> | <img src="docs/screenshots/tablet-estadisticas.png" alt="Estadísticas con gasto total, pedidos entregados, promedio, gasto por mes y reparto por local" /> |
+
+**Versión móvil (390×844)**
+
+| Acceso | Inicio | Menú de un local |
+|---|---|---|
+| <img src="docs/screenshots/movil-acceso.png" width="260" alt="Inicio de sesión de Speedy con acceso rápido de prueba por rol" /> | <img src="docs/screenshots/movil-inicio.png" width="260" alt="Inicio del cliente en celular con buscador, banner de envío gratis, accesos rápidos y categorías" /> | <img src="docs/screenshots/movil-restaurante.png" width="260" alt="Menú del Horno Napolitano con calificación, tiempo de entrega, envío en Bs y platos" /> |
+
+**Otros roles** (repartidor, soporte y restaurante, con las cuentas de demostración)
+
+| Repartidor | Soporte | Menú del restaurante |
+|---|---|---|
+| <img src="docs/screenshots/panel-repartidor.png" width="260" alt="Inicio del repartidor con estado Disponible, pedidos disponibles y accesos a entrega, ganancias y perfil" /> | <img src="docs/screenshots/panel-soporte.png" width="260" alt="Bandeja de soporte con reclamos por estado y un reclamo en revisión" /> | <img src="docs/screenshots/panel-menu.png" width="260" alt="Menú del local con platos por categoría y interruptor de disponibilidad" /> |
+
+Más capturas (tema oscuro, tableta y texto grande) en [`docs/capturas/`](docs/capturas/).
 
 ```text
 Login / Registro ──► rol cliente ─────► Inicio · Explorar · Pedidos · Perfil
